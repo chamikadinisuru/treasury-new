@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: treasury-app
+  namespace: treasury-nwp
+  labels:
+    app: treasury-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: treasury-app
+  template:
+    metadata:
+      labels:
+        app: treasury-app
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/nwpc/treasury-nwp:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          env:
+            - name: APP_ENV
+              value: "production"
+            - name: APP_DEBUG
+              value: "false"
+            - name: BASE_URL
+              value: "/"
+            - name: DB_HOST
+              value: "treasury-db-svc"
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_NAME
+              value: "treasury_nwp"
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: treasury-secrets
+                  key: DB_USER
+            - name: DB_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: treasury-secrets
+                  key: DB_PASS
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: treasury-app-svc
+  namespace: treasury-nwp
+spec:
+  type: ClusterIP
+  selector:
+    app: treasury-app
+  ports:
+    - port: 80
+      targetPort: 80

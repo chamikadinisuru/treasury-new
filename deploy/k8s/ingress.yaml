@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: treasury-ingress
+  namespace: treasury-nwp
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/proxy-body-size: 64m
+spec:
+  tls:
+    - hosts:
+        - treasury.nw.gov.lk
+      secretName: treasury-tls-cert
+  rules:
+    - host: treasury.nw.gov.lk
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: treasury-app-svc
+                port:
+                  number: 80

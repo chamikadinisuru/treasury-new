@@ -1,0 +1,81 @@
+version: '3.8'
+
+# ==============================================================================
+# Department of Provincial Treasury - North Western Province
+# Multi-Container Production / Staging DevOps Stack
+# ==============================================================================
+
+services:
+  # Web Application Service (PHP 8.2 + Apache)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: treasury_app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      APP_NAME: "${APP_NAME:-Provincial Treasury NWP}"
+      APP_ENV: "${APP_ENV:-production}"
+      APP_DEBUG: "${APP_DEBUG:-false}"
+      BASE_URL: "${BASE_URL:-/}"
+      DB_HOST: "db"
+      DB_PORT: "3306"
+      DB_NAME: "${DB_NAME:-treasury_nwp}"
+      DB_USER: "${DB_USER:-treasury_user}"
+      DB_PASS: "${DB_PASS:?Set DB_PASS in .env}"
+      DB_CHARSET: "utf8mb4"
+    volumes:
+      # Mount user uploads directory for persistence across container deployments
+      - uploads_data:/var/www/html/assets/downloads
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - treasury_network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  # Database Service (MySQL 8.0)
+  db:
+    image: mysql:8.0
+    container_name: treasury_db
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}"
+      MYSQL_DATABASE: "${DB_NAME:-treasury_nwp}"
+      MYSQL_USER: "${DB_USER:-treasury_user}"
+      MYSQL_PASSWORD: "${DB_PASS:?Set DB_PASS in .env}"
+    volumes:
+      # Persistent MySQL Database Storage
+      - db_data:/var/lib/mysql
+      # Auto-initialization on first run using the complete SQL dump
+      - ./treasurynwp_dump.sql:/docker-entrypoint-initdb.d/01_treasury_init.sql:ro
+    ports:
+      - "127.0.0.1:${DB_PORT:-3306}:3306"
+    networks:
+      - treasury_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+# Persistent Volumes
+volumes:
+  db_data:
+    driver: local
+  uploads_data:
+    driver: local
+
+# Internal Isolated Network
+networks:
+  treasury_network:
+    driver: bridge

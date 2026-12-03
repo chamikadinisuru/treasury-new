@@ -1,0 +1,15 @@
+.git
+.gitignore
+.dockerignore
+.env
+treasury.zip
+*.zip
+*.tar.gz
+*.sql.gz
+README.md
+DEPLOYMENT.md
+deploy/
+k8s/
+.github/
+scratch/
+node_modules/

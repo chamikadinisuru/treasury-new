@@ -1,0 +1,49 @@
+# ==============================================================================
+# Environment & Secret Files (NEVER commit real secrets)
+# ==============================================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+secrets.*
+deploy/k8s/secrets.yaml
+!deploy/k8s/secrets.yaml.example
+
+# ==============================================================================
+# Large Archives, Logs & Backups
+# ==============================================================================
+treasury.zip
+*.zip
+*.tar.gz
+*.rar
+*.log
+
+# ==============================================================================
+# Operating System & IDE Files
+# ==============================================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# ==============================================================================
+# Scratch, Local Debug Scripts & Build Artifacts
+# ==============================================================================
+scratch/
+query
+check_astra.php
+node_modules/
+vendor/
+
+# ==============================================================================
+# Database Runtime & Temporary Dump Files (excluding repo init dump)
+# ==============================================================================
+*.sql.gz
+*.sqlite
+*.sqlite3

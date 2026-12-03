@@ -1,0 +1,77 @@
+name: Treasury NWP CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  # Job 1: Automated Linting & PHP Syntax Validation
+  lint-and-validate:
+    name: Lint & Syntax Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP Environment
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, intl, pdo_mysql, gd, zip
+
+      - name: Validate PHP Syntax Across All Files
+        run: |
+          echo "Scanning all PHP files for syntax errors..."
+          find . -type f -name "*.php" ! -path "./vendor/*" ! -path "./node_modules/*" ! -path "./scratch/*" -print0 | while IFS= read -r -d '' file; do
+            php -l "$file" || exit 1
+          done
+          echo "All PHP files passed syntax validation!"
+
+  # Job 2: Build & Verify Docker Image
+  build-docker:
+    name: Build Docker Container
+    needs: lint-and-validate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          tags: treasury-nwp:latest
+
+  # Job 3: Automated Server Deployment (Triggered on push to main branch)
+  deploy:
+    name: Deploy to Production
+    needs: [lint-and-validate, build-docker]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Deploy to Cloud / VPS via SSH
+        # Requires SERVER_HOST, SERVER_USER, and SERVER_SSH_KEY in GitHub Secrets
+        if: env.SERVER_HOST != ''
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            cd /opt/treasury-new || cd /var/www/treasury-new
+            git pull origin main
+            docker compose down
+            docker compose up -d --build
+            docker system prune -f
