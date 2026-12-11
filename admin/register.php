@@ -82,6 +82,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             overflow: hidden;
         }
 
+        @font-face {
+            font-family: 'Iskoola Pota';
+            src: local('Iskoola Pota'), local('IskoolaPota'), url('<?php echo base_url('assets/fonts/iskpota.ttf'); ?>') format('truetype');
+            font-weight: 100 900;
+            font-style: normal;
+            unicode-range: U+0D80-0DFF, U+200C-200D;
+            font-display: swap;
+        }
+
         .auth-page {
             position: relative;
             height: 100vh;
@@ -89,11 +98,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             display: flex;
             align-items: center;
             justify-content: center;
-            background: radial-gradient(ellipse at top center, #38BDF8 0%, #0284C7 38%, #0369A1 72%, #075985 100%);
+            background: radial-gradient(ellipse at top center, #881337 0%, #6E1320 38%, #4E0D17 72%, #3D0912 100%);
             overflow: hidden;
             padding: 10px 16px;
             box-sizing: border-box;
-            font-family: 'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif;
+            font-family: 'Iskoola Pota', 'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif;
         }
 
         /* Subtle Blueprint Tech Grid */
@@ -113,7 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             pointer-events: none;
         }
 
-        /* Luminous Animated Mesh Blobs matching the #0284C7 Button Palette */
+        /* Luminous Animated Mesh Blobs matching the Maroon & Gold Palette */
         .auth-orbs {
             position: absolute;
             top: 0;
@@ -133,31 +142,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             mix-blend-mode: screen;
         }
 
-        /* Orb 1: Bright Cyan / Sky Blue Glow */
+        /* Orb 1: Warm Treasury Gold Glow */
         .auth-orb-1 {
             width: 520px;
             height: 520px;
-            background: radial-gradient(circle, #38BDF8 0%, rgba(56, 189, 248, 0) 70%);
+            background: radial-gradient(circle, #ECAC58 0%, rgba(236, 172, 88, 0) 70%);
             top: -120px;
             right: 5%;
             animation: floatOrb1 18s ease-in-out infinite alternate;
         }
 
-        /* Orb 2: Vibrant #0284C7 Button Match */
+        /* Orb 2: Vibrant Maroon Glow */
         .auth-orb-2 {
             width: 500px;
             height: 500px;
-            background: radial-gradient(circle, #0284C7 0%, rgba(2, 132, 199, 0) 70%);
+            background: radial-gradient(circle, #881337 0%, rgba(136, 19, 55, 0) 70%);
             bottom: -80px;
             left: 5%;
             animation: floatOrb2 22s ease-in-out infinite alternate;
         }
 
-        /* Orb 3: Soft Azure Light */
+        /* Orb 3: Soft Rose Light */
         .auth-orb-3 {
             width: 440px;
             height: 440px;
-            background: radial-gradient(circle, #7DD3FC 0%, rgba(125, 211, 252, 0) 70%);
+            background: radial-gradient(circle, #FDA4AF 0%, rgba(253, 164, 175, 0) 70%);
             top: 25%;
             left: -100px;
             animation: floatOrb3 20s ease-in-out infinite alternate;
@@ -222,9 +231,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             0% { transform: translateX(0); }
             100% { transform: translateX(-50%); }
         }
-        .auth-wave-1 { fill: rgba(255, 255, 255, 0.12); }
-        .auth-wave-2 { fill: rgba(56, 189, 248, 0.35); }
-        .auth-wave-3 { fill: rgba(2, 132, 199, 0.65); }
+        .auth-wave-1 { fill: rgba(236, 172, 88, 0.22); }
+        .auth-wave-2 { fill: rgba(136, 19, 55, 0.45); }
+        .auth-wave-3 { fill: rgba(61, 9, 18, 0.85); }
 
         /* Crisp Glassmorphic Auth Card - Spacious View */
         .auth-card {
@@ -235,11 +244,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             -webkit-backdrop-filter: blur(28px) saturate(190%);
             border-radius: 20px;
             box-shadow: 
-                0 25px 60px -10px rgba(7, 25, 47, 0.4),
-                0 0 35px rgba(56, 189, 248, 0.35),
+                0 25px 60px -10px rgba(61, 9, 18, 0.45),
+                0 0 35px rgba(236, 172, 88, 0.25),
                 inset 0 1.5px 1.5px #FFFFFF,
                 inset 0 -1px 1px rgba(0, 0, 0, 0.04);
-            max-width: 580px;
+            max-width: 640px;
             width: 100%;
             padding: 26px 36px 20px 36px;
             box-sizing: border-box;
@@ -250,8 +259,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .auth-card:hover {
             box-shadow: 
-                0 25px 60px -10px rgba(7, 25, 47, 0.48),
-                0 0 40px rgba(56, 189, 248, 0.45),
+                0 30px 70px -10px rgba(61, 9, 18, 0.52),
+                0 0 45px rgba(236, 172, 88, 0.35),
                 inset 0 1.5px 1.5px #FFFFFF;
         }
 
@@ -280,8 +289,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             top: 0;
             left: 0;
             right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #ECAC58 0%, #0284C7 50%, #6E1320 100%);
+            height: 5px;
+            background: linear-gradient(90deg, #ECAC58 0%, #881337 50%, #4E0D17 100%);
             z-index: 3;
         }
 
@@ -301,12 +310,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             gap: 10px;
             margin-bottom: 6px;
         }
-        .auth-crest { height: 38px; width: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)); }
-        .auth-logo { height: 36px; width: 36px; border-radius: 50%; border: 2px solid #ECAC58; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+        .auth-crest { height: 42px; width: auto; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.16)); object-fit: contain; }
+        .auth-logo { height: 42px; width: auto; border-radius: 0; border: none; background: transparent; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.16)); object-fit: contain; }
         .auth-title {
-            font-size: 1.20rem;
+            font-size: 1.22rem;
             font-weight: 800;
-            color: #103466;
+            color: #4E0D17;
             margin: 0 0 2px 0;
             line-height: 1.2;
         }
@@ -354,24 +363,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         .auth-input:focus, .auth-select:focus {
             outline: none;
-            border-color: #ECAC58;
+            border-color: #881337;
             background: #FFFFFF;
-            box-shadow: 0 0 0 3px rgba(236, 172, 88, 0.25), 0 3px 8px rgba(236, 172, 88, 0.12);
+            box-shadow: 0 0 0 4px rgba(136, 19, 55, 0.16), 0 3px 10px rgba(78, 13, 23, 0.1);
         }
         .auth-grid-2 {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 14px;
+            align-items: end;
+        }
+        .auth-grid-2 > .auth-field {
+            min-width: 0;
         }
         .auth-submit-btn {
             width: 100%;
             padding: 11px 18px;
-            background: linear-gradient(135deg, #ECAC58 0%, #D9953F 100%);
-            color: #07192F;
+            background: linear-gradient(135deg, #4E0D17 0%, #6E1320 55%, #881337 100%);
+            color: #FFFFFF;
             font-size: 0.88rem;
             font-weight: 700;
-            border: none;
-            border-radius: 9px;
+            border: 1.5px solid #ECAC58;
+            border-radius: 10px;
             cursor: pointer;
             transition: all 0.25s ease;
             display: flex;
@@ -379,12 +392,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             justify-content: center;
             gap: 8px;
             margin-top: 10px;
-            box-shadow: 0 4px 14px rgba(236, 172, 88, 0.38);
+            box-shadow: 0 4px 14px rgba(78, 13, 23, 0.35);
         }
         .auth-submit-btn:hover {
-            background: linear-gradient(135deg, #D9953F 0%, #B87826 100%);
-            box-shadow: 0 6px 18px rgba(236, 172, 88, 0.45);
-            transform: translateY(-1px);
+            background: linear-gradient(135deg, #6E1320 0%, #881337 100%);
+            box-shadow: 0 8px 24px rgba(78, 13, 23, 0.45);
+            transform: translateY(-2px);
         }
         .auth-footer-links {
             margin-top: 10px;
@@ -399,7 +412,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             margin-top: 4px !important;
         }
         .auth-footer-links a {
-            color: #0284C7;
+            color: #881337;
             font-weight: 700;
             text-decoration: none;
         }
@@ -433,11 +446,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             -webkit-backdrop-filter: blur(16px);
             border: 1.5px solid rgba(255, 255, 255, 0.95);
             border-radius: 9999px;
-            color: #103466;
+            color: #4E0D17;
             font-size: 0.86rem;
             font-weight: 700;
             text-decoration: none;
-            box-shadow: 0 8px 20px rgba(7, 25, 47, 0.15), 0 2px 6px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 8px 20px rgba(61, 9, 18, 0.18), 0 2px 6px rgba(0, 0, 0, 0.05);
             cursor: pointer;
             transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
             user-select: none;
@@ -446,9 +459,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .auth-top-action-btn:hover {
             background: #FFFFFF;
-            color: #0284C7;
+            color: #881337;
             transform: translateY(-2px);
-            box-shadow: 0 12px 28px rgba(7, 25, 47, 0.22);
+            box-shadow: 0 12px 28px rgba(61, 9, 18, 0.28);
         }
 
         .auth-top-lang-dropdown {
@@ -486,7 +499,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             border: none;
             background: transparent;
             border-radius: 8px;
-            color: #103466;
+            color: #4E0D17;
             font-size: 0.85rem;
             font-weight: 700;
             cursor: pointer;
@@ -496,18 +509,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .auth-lang-opt:hover {
-            background: #F0F9FF;
-            color: #0284C7;
+            background: #FFF1F2;
+            color: #881337;
         }
 
         .auth-lang-opt.active {
-            background: #E0F2FE;
-            color: #0369A1;
+            background: #FFE4E6;
+            color: #6E1320;
         }
 
         .auth-check {
             margin-left: auto;
-            color: #0284C7;
+            color: #881337;
             font-weight: 800;
         }
 
@@ -517,6 +530,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         @media (max-width: 600px) {
+            html, body {
+                height: auto;
+                overflow-y: auto;
+            }
+            .auth-page {
+                height: auto;
+                max-height: none;
+                min-height: 100vh;
+                padding: 74px 14px 28px;
+            }
+            .auth-grid-2 {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
             .auth-top-bar {
                 top: 14px;
                 left: 14px;

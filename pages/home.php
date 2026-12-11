@@ -81,9 +81,15 @@ $lang = get_current_lang();
                                 <span><?php echo htmlspecialchars($item['file_size'] ?: '2.4 MB'); ?></span>
                             </div>
                         </div>
-                        <a href="<?php echo base_url($item['file_path']); ?>" target="_blank" class="featured-card-btn">
-                            <span><?php echo t('downloadPdfBtn'); ?></span> <span>📄</span>
-                        </a>
+                        <?php if (is_protected_download_category($item['category'] ?? '')): ?>
+                            <a href="#" class="featured-card-btn" data-protected-doc="1" data-doc-id="<?php echo (int)$item['id']; ?>" data-doc-title="<?php echo htmlspecialchars($doc_title); ?>" onclick="return nwpOpenPinModal(this, event);">
+                                <span>🔒 <?php echo t('downloadPdfBtn'); ?></span> <span>📄</span>
+                            </a>
+                        <?php else: ?>
+                            <a href="<?php echo base_url($item['file_path']); ?>" target="_blank" class="featured-card-btn">
+                                <span><?php echo t('downloadPdfBtn'); ?></span> <span>📄</span>
+                            </a>
+                        <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
             </div>
@@ -97,8 +103,8 @@ $lang = get_current_lang();
         </div>
 
         <div style="text-align: center; margin-top: 26px;">
-            <a href="<?php echo base_url('downloads.php'); ?>" class="nwp-btn nwp-btn-gold" style="box-shadow: 0 4px 14px rgba(217, 119, 6, 0.28);">
-                <span>📁</span> <span data-i18n="viewAllCircularsBtn"><?php echo t('viewAllCircularsBtn'); ?></span> ➔
+            <a href="<?php echo base_url('downloads.php'); ?>" class="nwp-btn nwp-btn-maroon">
+                <span>📁</span> <span data-i18n="viewAllCircularsBtn"><?php echo t('viewAllCircularsBtn'); ?></span>
             </a>
         </div>
     </section>
@@ -113,12 +119,12 @@ $lang = get_current_lang();
         </div>
 
         <div class="divisions-preview-grid">
-            <div class="division-card reveal-on-scroll reveal-delay-1" id="card-budget" style="cursor: pointer;" onclick="window.location.href='<?php echo base_url('divisions.php#budget'); ?>'">
-                <div class="division-icon">📊</div>
-                <h3 class="division-title" data-i18n="dept1Title"><?php echo t('dept1Title'); ?></h3>
-                <p class="division-desc" data-i18n="dept1Desc"><?php echo t('dept1Desc'); ?></p>
+            <div class="division-card reveal-on-scroll reveal-delay-1" id="card-accounts" style="cursor: pointer;" onclick="window.location.href='<?php echo base_url('divisions.php#accounts'); ?>'">
+                <div class="division-icon">📑</div>
+                <h3 class="division-title" data-i18n="dept3Title"><?php echo t('dept3Title'); ?></h3>
+                <p class="division-desc" data-i18n="dept3Desc"><?php echo t('dept3Desc'); ?></p>
                 <div class="division-action-wrap" style="display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 14px;">
-                    <a href="<?php echo base_url('divisions.php#budget'); ?>" class="division-link" onclick="event.stopPropagation();">
+                    <a href="<?php echo base_url('divisions.php#accounts'); ?>" class="division-link" onclick="event.stopPropagation();">
                         <span data-i18n="viewDetailsBtn"><?php echo t('viewDetailsBtn'); ?></span> ➔
                     </a>
                 </div>
@@ -135,31 +141,45 @@ $lang = get_current_lang();
                 </div>
             </div>
 
-            <div class="division-card reveal-on-scroll reveal-delay-3" id="card-accounts" style="cursor: pointer;" onclick="window.location.href='<?php echo base_url('divisions.php#accounts'); ?>'">
-                <div class="division-icon">📑</div>
-                <h3 class="division-title" data-i18n="dept3Title"><?php echo t('dept3Title'); ?></h3>
-                <p class="division-desc" data-i18n="dept3Desc"><?php echo t('dept3Desc'); ?></p>
+            <div class="division-card reveal-on-scroll reveal-delay-3" id="card-budget" style="cursor: pointer;" onclick="window.location.href='<?php echo base_url('divisions.php#budget'); ?>'">
+                <div class="division-icon">📊</div>
+                <h3 class="division-title" data-i18n="dept1Title"><?php echo t('dept1Title'); ?></h3>
+                <p class="division-desc" data-i18n="dept1Desc"><?php echo t('dept1Desc'); ?></p>
                 <div class="division-action-wrap" style="display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 14px;">
-                    <a href="<?php echo base_url('divisions.php#accounts'); ?>" class="division-link" onclick="event.stopPropagation();">
+                    <a href="<?php echo base_url('divisions.php#budget'); ?>" class="division-link" onclick="event.stopPropagation();">
                         <span data-i18n="viewDetailsBtn"><?php echo t('viewDetailsBtn'); ?></span> ➔
                     </a>
                 </div>
             </div>
-
-            <div class="division-card reveal-on-scroll reveal-delay-4" id="card-audit" style="cursor: pointer;" onclick="window.location.href='<?php echo base_url('divisions.php#audit'); ?>'">
-                <div class="division-icon">🛡️</div>
-                <h3 class="division-title" data-i18n="dept4Title"><?php echo t('dept4Title'); ?></h3>
-                <p class="division-desc" data-i18n="dept4Desc"><?php echo t('dept4Desc'); ?></p>
+            <?php
+            try {
+                $extra_home_divs = $db->query("SELECT * FROM treasury_divisions WHERE link NOT IN ('divisions.php#budget', 'divisions.php#revenue', 'divisions.php#accounts') ORDER BY division_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($extra_home_divs as $ed):
+                    $ed_slug = 'div-' . (int)$ed['id'];
+                    if (!empty($ed['link']) && strpos($ed['link'], '#') !== false) {
+                        $parsed_hash = trim(substr($ed['link'], strpos($ed['link'], '#') + 1));
+                        if ($parsed_hash !== '') $ed_slug = preg_replace('/[^a-zA-Z0-9_-]/', '', $parsed_hash);
+                    }
+                    $ed_url = base_url('divisions.php#' . $ed_slug);
+            ?>
+            <div class="division-card reveal-on-scroll" id="card-<?php echo htmlspecialchars($ed_slug); ?>" style="cursor: pointer;" onclick="window.location.href='<?php echo htmlspecialchars($ed_url); ?>'">
+                <div class="division-icon"><?php echo htmlspecialchars($ed['icon'] ?: '🏛️'); ?></div>
+                <h3 class="division-title"><?php echo htmlspecialchars($ed['title']); ?></h3>
+                <p class="division-desc"><?php echo htmlspecialchars($ed['description']); ?></p>
                 <div class="division-action-wrap" style="display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 14px;">
-                    <a href="<?php echo base_url('divisions.php#audit'); ?>" class="division-link" onclick="event.stopPropagation();">
+                    <a href="<?php echo htmlspecialchars($ed_url); ?>" class="division-link" onclick="event.stopPropagation();">
                         <span data-i18n="viewDetailsBtn"><?php echo t('viewDetailsBtn'); ?></span> ➔
                     </a>
                 </div>
             </div>
+            <?php
+                endforeach;
+            } catch (Throwable $e) {}
+            ?>
         </div>
 
         <div style="text-align: center; margin-top: 26px;">
-            <a href="<?php echo base_url('divisions.php'); ?>" class="nwp-btn nwp-btn-primary" style="background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%); color: #FFF; padding: 10px 24px; border-radius: 20px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28);">
+            <a href="<?php echo base_url('divisions.php'); ?>" class="nwp-btn nwp-btn-maroon">
                 <span>🏛️</span> <span data-i18n="viewAllDivisionsBtn"><?php echo $lang === 'en' ? 'Explore All Divisions' : ($lang === 'ta' ? 'அனைத்து பிரிவுகளையும் காண்க' : 'සියලු භාණ්ඩාගාර අංශ ගවේෂණය කරන්න'); ?></span> ➔
             </a>
         </div>
@@ -206,7 +226,7 @@ $lang = get_current_lang();
                     </div>
                 </div>
                 <div class="nwp-vm-body">
-                    <div class="nwp-vm-quote"><?php echo $lang === 'en' ? '"An Optimum Financial Management, a Developed Province."' : ($lang === 'ta' ? '"உகந்த நிதி முகாமைத்துவம், அபிவிருத்தியடைந்த மாகாணம்."' : '"ප්‍රශස්ත මූල්‍ය කළමනාකරණයක්, සංවර්ධිත පළාතක්."'); ?></div>
+                    <div class="nwp-vm-quote"><?php echo $lang === 'en' ? '"An Optimum Financial Management, a Developed Province."' : ($lang === 'ta' ? '"உகந்த நிதி முகாமைத்துவம், அபிவிருத்தியடைந்த மாகாணம்."' : '"ප්‍රශස්ත මූල්‍ය කළමනාකරණයක්, සංවර්‍ධිත පළාතක්."'); ?></div>
                     <p class="nwp-vm-desc"><?php echo $lang === 'en' ? 'Ensuring high quality, reliable, and equitable public financial services for all citizens in the North Western Province.' : ($lang === 'ta' ? 'வடமேல் மாகாணத்தின் அனைத்துக் குடிமக்களுக்கும் தரமான மற்றும் சமத்துவமான பொது நிதிச் சேவையை உறுதி செய்தல்.' : 'වයඹ පළාතේ සියලුම පුරවැසියන් උදෙසා ගුණාත්මක සහ සාධාරණ රාජ්‍ය මූල්‍ය සේවාවක් තහවුරු කිරීම.'); ?></p>
                 </div>
             </div>
@@ -267,24 +287,24 @@ $lang = get_current_lang();
             </div>
 
             <div class="leader-card reveal-on-scroll reveal-delay-3">
-                <img src="<?php echo base_url('uploads/2026/11/direc-budget.jpg'); ?>" alt="Director Budget" class="leader-photo">
-                <h3 class="leader-name" data-i18n="leader3Name"><?php echo t('leader3Name'); ?></h3>
-                <div class="leader-role" data-i18n="leader3Role"><?php echo t('leader3Role'); ?></div>
-                <p class="leader-desc" data-i18n="leader3Desc"><?php echo t('leader3Desc'); ?></p>
-            </div>
-
-            <div class="leader-card reveal-on-scroll reveal-delay-4">
-                <img src="<?php echo base_url('uploads/2026/11/direc-1.jpg'); ?>" alt="Director Accounts" class="leader-photo">
+                <img src="<?php echo base_url('uploads/2026/11/direc-2.jpg'); ?>" alt="Director Accounts" class="leader-photo">
                 <h3 class="leader-name" data-i18n="leader4Name"><?php echo t('leader4Name'); ?></h3>
                 <div class="leader-role" data-i18n="leader4Role"><?php echo t('leader4Role'); ?></div>
                 <p class="leader-desc" data-i18n="leader4Desc"><?php echo t('leader4Desc'); ?></p>
             </div>
 
-            <div class="leader-card reveal-on-scroll reveal-delay-5">
-                <img src="<?php echo base_url('uploads/2026/11/direc-2.jpg'); ?>" alt="Director Revenue" class="leader-photo">
+            <div class="leader-card reveal-on-scroll reveal-delay-4">
+                <img src="<?php echo base_url('uploads/2026/11/direc-1.jpg'); ?>" alt="Director Revenue" class="leader-photo">
                 <h3 class="leader-name" data-i18n="leader5Name"><?php echo t('leader5Name'); ?></h3>
                 <div class="leader-role" data-i18n="leader5Role"><?php echo t('leader5Role'); ?></div>
                 <p class="leader-desc" data-i18n="leader5Desc"><?php echo t('leader5Desc'); ?></p>
+            </div>
+
+            <div class="leader-card reveal-on-scroll reveal-delay-5">
+                <img src="<?php echo base_url('uploads/2026/11/direc-budget.jpg'); ?>" alt="Director Budget" class="leader-photo">
+                <h3 class="leader-name" data-i18n="leader3Name"><?php echo t('leader3Name'); ?></h3>
+                <div class="leader-role" data-i18n="leader3Role"><?php echo t('leader3Role'); ?></div>
+                <p class="leader-desc" data-i18n="leader3Desc"><?php echo t('leader3Desc'); ?></p>
             </div>
         </div>
     </section>
@@ -389,7 +409,7 @@ $lang = get_current_lang();
                     <div class="nwp-contact-icon">📞</div>
                     <div>
                         <div class="nwp-contact-label" data-i18n="phoneLabel"><?php echo t('phoneLabel'); ?></div>
-                        <div class="nwp-contact-val">+94 (037) 222 3000 / +94 (037) 222 4500</div>
+                        <?php include __DIR__ . '/../includes/contact_phones_block.php'; ?>
                     </div>
                 </div>
 
@@ -397,7 +417,7 @@ $lang = get_current_lang();
                     <div class="nwp-contact-icon">📠</div>
                     <div>
                         <div class="nwp-contact-label" data-i18n="faxLabel"><?php echo t('faxLabel'); ?></div>
-                        <div class="nwp-contact-val">+94 (037) 222 2345</div>
+                        <div class="nwp-contact-val"><?php echo htmlspecialchars(get_site_setting('contact_fax', '+94 (037) 222 2345')); ?></div>
                     </div>
                 </div>
 
@@ -405,7 +425,11 @@ $lang = get_current_lang();
                     <div class="nwp-contact-icon">✉️</div>
                     <div>
                         <div class="nwp-contact-label" data-i18n="emailLabel"><?php echo t('emailLabel'); ?></div>
-                        <div class="nwp-contact-val">treasury@nw.gov.lk / info@treasurynwp.gov.lk</div>
+                        <div class="nwp-contact-val"><?php
+                            $em1 = get_site_setting('contact_email', 'treasury@nw.gov.lk');
+                            $em2 = get_site_setting('contact_email_secondary', 'info@treasurynwp.gov.lk');
+                            echo htmlspecialchars($em2 !== '' ? ($em1 . ' / ' . $em2) : $em1);
+                        ?></div>
                     </div>
                 </div>
 
@@ -453,11 +477,7 @@ $lang = get_current_lang();
                         <div>
                             <label class="form-label"><?php echo $lang === 'en' ? 'Target Division' : ($lang === 'ta' ? 'பிரிவு' : 'අදාළ අංශය'); ?></label>
                             <select name="division" class="form-control">
-                                <option value="General"><?php echo $lang === 'en' ? 'General Inquiry' : ($lang === 'ta' ? 'பொது' : 'සාමාන්‍ය විමසීම'); ?></option>
-                                <option value="Budget"><?php echo $lang === 'en' ? 'Budget Department' : ($lang === 'ta' ? 'வரவுசெலவுத் திட்டம்' : 'අයවැය අංශය'); ?></option>
-                                <option value="Revenue"><?php echo $lang === 'en' ? 'Revenue Division' : ($lang === 'ta' ? 'வருமானம்' : 'ආදායම් අංශය'); ?></option>
-                                <option value="Accounts"><?php echo $lang === 'en' ? 'Accounts & Payments' : ($lang === 'ta' ? 'கணக்குகள்' : 'ගිණුම් හා ගෙවීම්'); ?></option>
-                                <option value="Audit"><?php echo $lang === 'en' ? 'Internal Audit' : ($lang === 'ta' ? 'தணிக்கை' : 'අභ්‍යන්තර විගණන'); ?></option>
+                                <?php include __DIR__ . '/../includes/inquiry_division_options.php'; ?>
                             </select>
                         </div>
                     </div>

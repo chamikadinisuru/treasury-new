@@ -1,5 +1,5 @@
 # ==============================================================================
-# Environment & Secret Files (NEVER commit real secrets)
+# Environment & Secret Files (NEVER commit real secrets or API keys)
 # ==============================================================================
 .env
 .env.*
@@ -8,24 +8,44 @@
 *.key
 *.crt
 *.p12
+*.pfx
 secrets.*
+config/secrets.php
 deploy/k8s/secrets.yaml
 !deploy/k8s/secrets.yaml.example
 
 # ==============================================================================
-# Large Archives, Logs & Backups
+# Protected Runtime Uploads, User Avatars & Sensitive Documents
+# ==============================================================================
+uploads/protected_prints/*
+!uploads/protected_prints/.htaccess
+uploads/documents/*
+!uploads/documents/.htaccess
+uploads/avatars/*
+!uploads/avatars/.htaccess
+
+# ==============================================================================
+# Large Archives, Logs, Backups & Temporary Files
 # ==============================================================================
 treasury.zip
 *.zip
 *.tar.gz
+*.tgz
 *.rar
+*.7z
 *.log
+*.bak
+*.tmp
+*.swp
+*~
 
 # ==============================================================================
 # Operating System & IDE Files
 # ==============================================================================
 .DS_Store
+._*
 Thumbs.db
+ehthumbs.db
 desktop.ini
 .idea/
 .vscode/
@@ -33,13 +53,15 @@ desktop.ini
 *.sublime-workspace
 
 # ==============================================================================
-# Scratch, Local Debug Scripts & Build Artifacts
+# Scratch, Local Debug Scripts, Dependencies & Build Artifacts
 # ==============================================================================
 scratch/
 query
-check_astra.php
+check_*.php
+test_*.php
 node_modules/
 vendor/
+composer.phar
 
 # ==============================================================================
 # Database Runtime & Temporary Dump Files (excluding repo init dump)
@@ -47,3 +69,4 @@ vendor/
 *.sql.gz
 *.sqlite
 *.sqlite3
+*.db

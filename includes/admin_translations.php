@@ -25,12 +25,13 @@ $GLOBALS['admin_i18n'] = [
         'nav_users' => 'Council Users & Staff',
         'nav_divisions' => 'Treasury Divisions',
         'nav_profile' => 'Officer Profile & Security',
+        'nav_settings' => 'Website Settings',
         'nav_portal' => 'Live Public Portal',
         'nav_signout' => 'Sign Out',
 
         // Topbar
         'top_welcome' => 'Welcome, Treasury System Administrator',
-        'top_sub' => 'Council Central Secretariat • Department of Provincial Treasury NWP',
+        'top_sub' => 'Council Central Secretariat • Provincial Treasury NWP',
         'top_signout' => 'Sign Out',
 
         // 4 Metric Cards
@@ -118,7 +119,7 @@ $GLOBALS['admin_i18n'] = [
         'lbl_issue_date' => 'Issue Date',
         'lbl_target_scope' => 'Applicable Units / Target Scope',
         'panel_attachment' => '📎 Document Attachment & Optimization',
-        'lbl_choose_file' => 'Attach Circular / Document (PDF, DOCX, JPG, PNG)',
+        'lbl_choose_file' => 'Attach Circular / Document (PDF, DOCX, ZIP, JPG, PNG)',
         'lbl_gd_info' => 'Smart GD Compression: Auto-downscales and compresses uploaded images/pages to reduce file size up to 98%.',
         'lbl_manual_type' => 'Manual Type (Fallback)',
         'lbl_manual_size' => 'Manual Size (Fallback)',
@@ -135,7 +136,7 @@ $GLOBALS['admin_i18n'] = [
         'lbl_ann_si' => 'Sinhala Announcement (සිංහල)',
         'lbl_ann_ta' => 'Tamil Announcement (தமிழ்)',
         'btn_translate_from_en' => 'Translate from English',
-        'btn_translate_from_si' => 'සිංහලෙන් පරිවර්තනය කරන්න',
+        'btn_translate_from_si' => 'සිංහලෙන් පරිවර්‍තනය කරන්න',
         'btn_translate_from_ta' => 'தமிழிலிருந்து மொழிபெயர்க்கவும்',
         'btn_save_publish_ticker' => 'Save & Publish to Home Ticker',
 
@@ -190,15 +191,16 @@ $GLOBALS['admin_i18n'] = [
         'nav_publish' => 'නව නියෝගයක් නිකුත් කිරීම',
         'nav_announcements' => 'සජීවී නිවේදන',
         'nav_inquiries' => 'පුරවැසි විමසීම්',
-        'nav_users' => 'කාර්ය මණ්ඩලය හා පරිශීලකයින්',
+        'nav_users' => 'කාර්‍ය මණ්ඩලය හා පරිශීලකයින්',
         'nav_divisions' => 'භාණ්ඩාගාර අංශ',
         'nav_profile' => 'නිලධාරී පැතිකඩ සහ ආරක්ෂාව',
+        'nav_settings' => 'වෙබ් අඩවි සැකසුම්',
         'nav_portal' => 'මහජන වෙබ් අඩවිය',
         'nav_signout' => 'පද්ධතියෙන් ඉවත් වන්න',
 
         // Topbar
         'top_welcome' => 'ආයුබෝවන්, භාණ්ඩාගාර පද්ධති පරිපාලක',
-        'top_sub' => 'පළාත් සභා ප්‍රධාන ලේකම් කාර්යාලය • වයඹ පළාත් භාණ්ඩාගාර දෙපාර්තමේන්තුව',
+        'top_sub' => 'පළාත් සභා ප්‍රධාන ලේකම් කාර්‍යාලය • වයඹ පළාත් භාණ්ඩාගාරය',
         'top_signout' => 'ඉවත් වන්න',
 
         // 4 Metric Cards
@@ -219,14 +221,14 @@ $GLOBALS['admin_i18n'] = [
         'metric_divisions_btn' => 'ගවේෂණය ➔',
 
         // Analytics Charts
-        'chart_directives_title' => 'වර්ගීකරණය අනුව නියෝග',
-        'chart_directives_sub' => 'ප්‍රකාශන කාණ්ඩ හා වර්ග අනුව බෙදී යාම',
+        'chart_directives_title' => 'වර්‍ගීකරණය අනුව නියෝග',
+        'chart_directives_sub' => 'ප්‍රකාශන කාණ්ඩ හා වර්‍ග අනුව බෙදී යාම',
         'chart_live_dist' => 'සජීවී ව්‍යාප්තිය',
         'chart_center_directives' => 'නියෝග',
         'chart_legend_ratebooks' => 'අත්පොත් සහ සම්මත සංග්‍රහ',
         'chart_legend_circulars' => 'චක්‍රලේඛ',
         'chart_legend_forms' => 'අයදුම්පත් සහ ආකෘති',
-        'chart_legend_vouchers' => 'වවුචර්, වාර්තා සහ RTI',
+        'chart_legend_vouchers' => 'වවුචර්, වාර්‍තා සහ RTI',
 
         'chart_circulars_div_title' => 'අංශය අනුව චක්‍රලේඛ',
         'chart_circulars_div_sub' => 'භාණ්ඩාගාර ශාඛා අනුව ලේඛන ප්‍රකාශන ප්‍රමාණය',
@@ -265,30 +267,30 @@ $GLOBALS['admin_i18n'] = [
         'filter_search_placeholder' => 'මාතෘකාව හෝ අංකය අනුව සොයන්න...',
         'tbl_ref_no' => 'යොමු අංකය',
         'tbl_directive_title' => 'නියෝගයේ මාතෘකාව',
-        'tbl_category' => 'ප්‍රවර්ගය',
+        'tbl_category' => 'ප්‍රවර්‍ගය',
         'tbl_issue_date' => 'නිකුත් කළ දිනය',
-        'tbl_file_type' => 'ගොනු වර්ගය',
+        'tbl_file_type' => 'ගොනු වර්‍ගය',
         'tbl_action' => 'ක්‍රියාවලිය',
         'btn_delete' => '🗑 මකන්න',
         'msg_no_directives' => 'නියෝග කිසිවක් හමු නොවීය',
-        'msg_no_directives_sub' => 'තෝරාගත් ප්‍රවර්ගයට හෝ සෙවුමට ගැලපෙන නියෝග කිසිවක් නොමැත.',
+        'msg_no_directives_sub' => 'තෝරාගත් ප්‍රවර්‍ගයට හෝ සෙවුමට ගැලපෙන නියෝග කිසිවක් නොමැත.',
         'btn_reset_filters' => 'පෙරහන් යළි සකසන්න',
 
         // Publish Directive Form Tab
         'pub_title' => 'නව භාණ්ඩාගාර නියෝගයක් නිකුත් කිරීම',
-        'pub_sub' => 'නිල චක්‍රලේඛ, අත්පොත්, මාර්ගෝපදේශ සහ ව්‍යවස්ථාපිත ලේඛන නිකුත් කර ප්‍රකාශයට පත් කරන්න',
+        'pub_sub' => 'නිල චක්‍රලේඛ, අත්පොත්, මාර්‍ගෝපදේශ සහ ව්‍යවස්ථාපිත ලේඛන නිකුත් කර ප්‍රකාශයට පත් කරන්න',
         'btn_view_all_docs' => '📑 සියලු නියෝග බලන්න',
-        'panel_meta' => '📋 නියෝග වර්ගීකරණය සහ විෂය පථය',
+        'panel_meta' => '📋 නියෝග වර්‍ගීකරණය සහ විෂය පථය',
         'lbl_ref_no' => 'යොමු අංකය *',
-        'lbl_category' => 'නියෝගයේ ප්‍රවර්ගය *',
+        'lbl_category' => 'නියෝගයේ ප්‍රවර්‍ගය *',
         'lbl_title' => 'නියෝගයේ මාතෘකාව *',
         'lbl_division' => 'භාණ්ඩාගාර අංශය *',
         'lbl_issue_date' => 'නිකුත් කළ දිනය',
         'lbl_target_scope' => 'අදාළ ආයතන / ඉලක්කගත විෂය පථය',
         'panel_attachment' => '📎 ලේඛන ඇමිණුම සහ ප්‍රශස්තකරණය',
-        'lbl_choose_file' => 'චක්‍රලේඛය හෝ ලේඛනය අමුණන්න (PDF, DOCX, JPG, PNG)',
-        'lbl_gd_info' => 'ස්මාර්ට් GD සම්පීඩනය: ගොනු ප්‍රමාණය 98% දක්වා අඩු කිරීම සඳහා උඩුගත කළ පින්තූර ස්වයංක්‍රීයව සම්පීඩනය කෙරේ.',
-        'lbl_manual_type' => 'ගොනු වර්ගය (Fallback)',
+        'lbl_choose_file' => 'චක්‍රලේඛය හෝ ලේඛනය අමුණන්න (PDF, DOCX, ZIP, JPG, PNG)',
+        'lbl_gd_info' => 'ස්මාර්‌ට් GD සම්පීඩනය: ගොනු ප්‍රමාණය 98% දක්වා අඩු කිරීම සඳහා උඩුගත කළ පින්තූර ස්වයංක්‍රීයව සම්පීඩනය කෙරේ.',
+        'lbl_manual_type' => 'ගොනු වර්‍ගය (Fallback)',
         'lbl_manual_size' => 'ගොනු ප්‍රමාණය (Fallback)',
         'btn_cancel' => 'අවලංගු කරන්න',
         'btn_publish_submit' => '🚀 නියෝගය පද්ධතියට එක් කරන්න',
@@ -296,15 +298,15 @@ $GLOBALS['admin_i18n'] = [
         // Announcements Tab
         'ann_title' => 'විශේෂ නිවේදන හා සජීවී විකාශය',
         'ann_sub' => 'මෙම පාඨය මහජන වෙබ් අඩවියේ ඉහළ තීරුවේ භාෂා 3 කින් සජීවීව ධාවනය වේ.',
-        'btn_auto_translate' => 'සියලු භාෂාවලට ස්වයංක්‍රීයව පරිවර්තනය කරන්න',
-        'lbl_smart_single_lang' => 'ස්මාර්ට් ඒක-භාෂා ආදානය සහ ස්වයංක්‍රීය පරිවර්තනය',
-        'lbl_smart_single_desc' => 'පහත ඕනෑම එක් භාෂාවකින් ටයිප් කරන්න. එය ස්වයංක්‍රීයව සිංහල, ඉංග්‍රීසි සහ දෙමළ භාෂාවලට පරිවර්තනය වේ!',
+        'btn_auto_translate' => 'සියලු භාෂාවලට ස්වයංක්‍රීයව පරිවර්‍තනය කරන්න',
+        'lbl_smart_single_lang' => 'ස්මාර්‌ට් ඒක-භාෂා ආදානය සහ ස්වයංක්‍රීය පරිවර්‍තනය',
+        'lbl_smart_single_desc' => 'පහත ඕනෑම එක් භාෂාවකින් ටයිප් කරන්න. එය ස්වයංක්‍රීයව සිංහල, ඉංග්‍රීසි සහ දෙමළ භාෂාවලට පරිවර්‍තනය වේ!',
         'lbl_ann_en' => 'English Announcement (ඉංග්‍රීසි)',
         'lbl_ann_si' => 'Sinhala Announcement (සිංහල)',
         'lbl_ann_ta' => 'Tamil Announcement (දෙමළ)',
         'btn_translate_from_en' => 'Translate from English',
-        'btn_translate_from_si' => 'සිංහලෙන් පරිවර්තනය කරන්න',
-        'btn_translate_from_ta' => 'දෙමළෙන් පරිවර්තනය කරන්න',
+        'btn_translate_from_si' => 'සිංහලෙන් පරිවර්‍තනය කරන්න',
+        'btn_translate_from_ta' => 'දෙමළෙන් පරිවර්‍තනය කරන්න',
         'btn_save_publish_ticker' => 'සුරකින්න සහ ප්‍රධාන පිටුවේ පළ කරන්න',
 
         // Citizen Inquiries Tab
@@ -322,7 +324,7 @@ $GLOBALS['admin_i18n'] = [
         'profile_head_title' => 'නිලධාරී පැතිකඩ සහ ආරක්ෂාව',
         'profile_head_sub' => 'අනන්‍යතාවය, සම්බන්ධතා තොරතුරු සහ පිවිසුම් මුරපද කළමනාකරණය කරන්න',
         'lbl_identity' => 'නිලධාරී අනන්‍යතාවය සහ පැතිකඩ',
-        'lbl_full_name' => 'සම්පූර්ණ නම',
+        'lbl_full_name' => 'සම්පූර්‍ණ නම',
         'lbl_username' => 'පරිශීලක නාමය',
         'lbl_phone' => 'නිල දුරකථන අංකය',
         'lbl_email' => 'නිල විද්‍යුත් තැපෑල',
@@ -337,8 +339,8 @@ $GLOBALS['admin_i18n'] = [
         'btn_update_pass' => 'මුරපදය යාවත්කාලීන කරන්න',
 
         // Council Users Tab
-        'users_head_title' => 'කාර්ය මණ්ඩලය සහ පරිශීලකයින්',
-        'users_head_sub' => 'පරිපාලන කාර්ය මණ්ඩල ගිණුම් සහ පිවිසුම් භූමිකාවන් කළමනාකරණය කරන්න',
+        'users_head_title' => 'කාර්‍ය මණ්ඩලය සහ පරිශීලකයින්',
+        'users_head_sub' => 'පරිපාලන කාර්‍ය මණ්ඩල ගිණුම් සහ පිවිසුම් භූමිකාවන් කළමනාකරණය කරන්න',
         'btn_add_user' => '➕ නව පරිශීලකයෙකු එක් කරන්න',
 
         // Toast Messages
@@ -361,12 +363,13 @@ $GLOBALS['admin_i18n'] = [
         'nav_users' => 'சபை பயனர்கள் & ஊழியர்கள்',
         'nav_divisions' => 'திறைசேரி பிரிவுகள்',
         'nav_profile' => 'சுயவிவரம் & பாதுகாப்பு',
+        'nav_settings' => 'இணையதள அமைப்புகள்',
         'nav_portal' => 'நேரடி பொது போர்டல்',
         'nav_signout' => 'வெளியேறு',
 
         // Topbar
         'top_welcome' => 'வரவேற்கிறோம், திறைசேரி கணினி நிர்வாகி',
-        'top_sub' => 'மாகாண சபை பிரதம செயலகம் • வடமேல் மாகாண திறைசேரி திணைக்களம்',
+        'top_sub' => 'மாகாண சபை பிரதம செயலகம் • வடமேல் மாகாண திறைசேரி',
         'top_signout' => 'வெளியேறு',
 
         // 4 Metric Cards
@@ -454,7 +457,7 @@ $GLOBALS['admin_i18n'] = [
         'lbl_issue_date' => 'வெளியீட்டு தேதி',
         'lbl_target_scope' => 'பொருந்தக்கூடிய பிரிவுகள் / இலக்கு நோக்கம்',
         'panel_attachment' => '📎 ஆவண இணைப்பு & உகப்பாக்கம்',
-        'lbl_choose_file' => 'சுற்றறிக்கை / ஆவணத்தை இணைக்கவும் (PDF, DOCX, JPG, PNG)',
+        'lbl_choose_file' => 'சுற்றறிக்கை / ஆவணத்தை இணைக்கவும் (PDF, DOCX, ZIP, JPG, PNG)',
         'lbl_gd_info' => 'Smart GD சுருக்கம்: கோப்பின் அளவை 98% வரை குறைக்க பதிவேற்றிய படங்கள் தானாகவே சுருக்கப்படும்.',
         'lbl_manual_type' => 'கோப்பு வகை (Fallback)',
         'lbl_manual_size' => 'கோப்பு அளவு (Fallback)',

@@ -30,14 +30,18 @@ function get_current_lang() {
 $GLOBALS['nwp_translations'] = [
     'si' => [
         // Brand & Navigation
-        'brandMain' => 'වයඹ පළාත් භාණ්ඩාගාර දෙපාර්තමේන්තුව',
+        'brandMain' => 'වයඹ පළාත් භාණ්ඩාගාරය',
         'brandSub' => 'වයඹ පළාත් සභාව',
         'navHome' => 'මුල් පිටුව',
         'navDivisions' => 'අපගේ අංශ',
         'divAll' => 'සියලු අංශ',
-        'divRev' => 'මුදල් හා ආදායම් දෙපාර්තමේන්තුව',
-        'divBud' => 'අයවැය දෙපාර්තමේන්තුව',
-        'divAcc' => 'ගිණුම් හා ගෙවීම් දෙපාර්තමේන්තුව',
+        'divRev' => 'මුදල් හා ආදායම් දෙපාර්‍තමේන්තුව',
+        'divRevSub1' => 'ආදායම් අංශය',
+        'divRevSub2' => 'පරිපාලන අංශය (භාණ්ඩාගාර)',
+        'divBud' => 'අයවැය දෙපාර්‍තමේන්තුව',
+        'divAcc' => 'ගිණුම් හා ගෙවීම් දෙපාර්‍තමේන්තුව',
+        'divAccSub1' => 'ගිණුම් අංශය (භාණ්ඩාගාර)',
+        'divAccSub2' => 'වාහන ආදායම් බලපත්‍ර අංශය',
         'divFin' => 'මුදල් හා අභ්‍යන්තර විගණන අංශය',
         'navAbout' => 'අප ගැන',
         'navDownloads' => 'බාගත කිරීම්',
@@ -45,9 +49,9 @@ $GLOBALS['nwp_translations'] = [
         'navContact' => 'සම්බන්ධ වන්න',
 
         // Hero
-        'heroTagline' => 'රාජ්‍ය මූල්‍ය විනය, කාර්යක්ෂම සම්පත් කළමනාකරණය හා විනිවිදභාවය තුළින් සෞභාග්‍යමත් වයඹ පළාතක් උදෙසා කැපවෙමු.',
+        'heroTagline' => 'රාජ්‍ය මූල්‍ය විනය, කාර්‍යක්ෂම සම්පත් කළමනාකරණය හා විනිවිදභාවය තුළින් සෞභාග්‍යමත් වයඹ පළාතක් උදෙසා කැපවෙමු.',
         'tickerLabel' => 'විශේෂ නිවේදන',
-        'tickerMarquee' => '🔔 <strong>දැනුම්දීම:</strong> වයඹ පළාත් භාණ්ඩාගාර දෙපාර්තමේන්තුවට අදාළ 2026 රාජ්‍ය මූල්‍ය චක්‍රලේඛ, ආකෘති පත්‍ර සහ අත්පොත් නිකුත් කර ඇත. &nbsp;&bull;&nbsp; ⚖️ <strong>RTI සේවාව:</strong> තොරතුරු දැනගැනීමේ අයිතිය යටතේ නිල ඉල්ලුම්පත්‍ර අන්තර්ජාලය ඔස්සේ බාගත කර ඉදිරිපත් කළ හැක. &nbsp;&bull;&nbsp; 📁 <strong>බාගත කිරීම්:</strong> සියලුම නවතම චක්‍රලේඛ හා උපදෙස් බාගත කිරීම් පිටුවෙන් ලබාගන්න.',
+        'tickerMarquee' => '🔔 <strong>දැනුම්දීම:</strong> වයඹ පළාත් භාණ්ඩාගාරයට අදාළ 2026 රාජ්‍ය මූල්‍ය චක්‍රලේඛ, ආකෘති පත්‍ර සහ අත්පොත් නිකුත් කර ඇත. &nbsp;&bull;&nbsp; ⚖️ <strong>RTI සේවාව:</strong> තොරතුරු දැනගැනීමේ අයිතිය යටතේ නිල ඉල්ලුම්පත්‍ර අන්තර්‍ජාලය ඔස්සේ බාගත කර ඉදිරිපත් කළ හැක. &nbsp;&bull;&nbsp; 📁 <strong>බාගත කිරීම්:</strong> සියලුම නවතම චක්‍රලේඛ හා උපදෙස් බාගත කිරීම් පිටුවෙන් ලබාගන්න.',
 
         // Vision & Mission
         'ourVisionSub' => 'අපගේ දැක්ම',
@@ -55,7 +59,7 @@ $GLOBALS['nwp_translations'] = [
         'ourVisionText' => '<strong>"සෞභාග්‍යමත් වයඹ ජනතාවක්"</strong><br>වයඹ පළාතේ සියලුම පුරවැසියන් උදෙසා ගුණාත්මක සහ සාධාරණ රාජ්‍ය මූල්‍ය සේවාවක් තහවුරු කිරීම.',
         'ourMissionSub' => 'අපගේ මෙහෙවර',
         'ourMissionTitle' => 'මෙහෙවර',
-        'ourMissionText' => 'වයඹ පළාතේ ජනතාවගේ තිරසර සංවර්ධනය උදෙසා පවතින මූල්‍ය හා භෞතික සම්පත් ඵලදායීව හා කාර්යක්ෂමව යෙදවීම පිණිස මූල්‍ය ප්‍රතිපත්ති සම්පාදනය, මූල්‍ය කටයුතු උපදේශනය, මෙහෙයවීම, පළාතේ ගිණුම් පවත්වාගෙන යාම, අයවැයකරණය යනාදිය ඇතුලත් භාණ්ඩාගාර කටයුතු මැනවින් පවත්වාගෙනය යාම.',
+        'ourMissionText' => 'වයඹ පළාතේ ජනතාවගේ තිරසර සංවර්‍ධනය උදෙසා පවතින මූල්‍ය හා භෞතික සම්පත් ඵලදායීව හා කාර්‍යක්ෂමව යෙදවීම පිණිස මූල්‍ය ප්‍රතිපත්ති සම්පාදනය, මූල්‍ය කටයුතු උපදේශනය, මෙහෙයවීම, පළාතේ ගිණුම් පවත්වාගෙන යාම, අයවැයකරණය යනාදිය ඇතුලත් භාණ්ඩාගාර කටයුතු මැනවින් පවත්වාගෙනය යාම.',
 
         // Leadership
         'execLeadershipKicker' => 'විධායක නායකත්වය',
@@ -68,7 +72,7 @@ $GLOBALS['nwp_translations'] = [
         'leader2Desc' => 'පළාත් භාණ්ඩාගාර මෙහෙයුම් ප්‍රධානී හා මූල්‍ය අධීක්ෂක.',
         'leader3Name' => 'අධ්‍යක්ෂ',
         'leader3Role' => 'අයවැය අංශය',
-        'leader3Desc' => 'පළාත් වාර්ෂික අයවැය සම්පාදනය හා විසර්ජන කළමනාකරණය.',
+        'leader3Desc' => 'පළාත් වාර්‍ෂික අයවැය සම්පාදනය හා විසර්‍ජන කළමනාකරණය.',
         'leader4Name' => 'අධ්‍යක්ෂ',
         'leader4Role' => 'ගිණුම් හා ගෙවීම් අංශය',
         'leader4Desc' => 'මූල්‍ය ප්‍රකාශන, මාසික සාරාංශ හා පළාත් ගෙවීම් පාලනය.',
@@ -79,14 +83,14 @@ $GLOBALS['nwp_translations'] = [
         // Core Departments Preview
         'coreDeptKicker' => 'ප්‍රධාන අංශ',
         'coreDeptTitle' => 'භාණ්ඩාගාර ප්‍රධාන මෙහෙයුම් අංශ',
-        'dept1Title' => 'අයවැය දෙපාර්තමේන්තුව',
-        'dept1Desc' => 'වාර්ෂික පළාත් අයවැය ඇස්තමේන්තු සකස් කිරීම, විසර්ජන ප්‍රඥප්ති සම්පාදනය, පරිපූරක ප්‍රතිපාදන සැපයීම සහ මූල්‍ය සැලසුම්කරණය.',
-        'dept2Title' => 'මුදල් හා ආදායම් දෙපාර්තමේන්තුව',
+        'dept1Title' => 'අයවැය දෙපාර්‍තමේන්තුව',
+        'dept1Desc' => 'වාර්‍ෂික පළාත් අයවැය ඇස්තමේන්තු සකස් කිරීම, විසර්‍ජන ප්‍රඥප්ති සම්පාදනය, පරිපූරක ප්‍රතිපාදන සැපයීම සහ මූල්‍ය සැලසුම්කරණය.',
+        'dept2Title' => 'මුදල් හා ආදායම් දෙපාර්‍තමේන්තුව',
         'dept2Desc' => 'වයඹ පළාත් සභාවේ ආදායම් කළමනාකරණය, මූල්‍ය ප්‍රතිපත්ති සම්පාදනය, මුදල් ප්‍රතිපාදන මුදාහැරීම සහ බැංකු ගිණුම් මෙහෙයුම්.',
-        'dept3Title' => 'ගිණුම් හා ගෙවීම් දෙපාර්තමේන්තුව',
-        'dept3Desc' => 'පළාත් සභා වාර්ෂික මූල්‍ය ප්‍රකාශන පිළියෙළ කිරීම, මාසික ගිණුම් සාරාංශ සැකසීම, රාජ්‍ය ගිණුම් කාරක සභා (COPA) වාර්තාකරණය.',
+        'dept3Title' => 'ගිණුම් හා ගෙවීම් දෙපාර්‍තමේන්තුව',
+        'dept3Desc' => 'ගිණුම් අංශය (වාර්‍ෂික මූල්‍ය ප්‍රකාශන, මාසික ගිණුම් සාරාංශ, COPA වාර්‍තාකරණය) සහ වාහන ආදායම් බලපත්‍ර අංශය.',
         'dept4Title' => 'අභ්‍යන්තර විගණන අංශය',
-        'dept4Desc' => 'පළාත් ආයතනවල මූල්‍ය පාලන පද්ධති පරීක්ෂාව, විගණන විමසුම් නිරාකරණය සහ මූල්‍ය විනය හා කාර්යක්ෂමතාව තහවුරු කිරීම.',
+        'dept4Desc' => 'පළාත් ආයතනවල මූල්‍ය පාලන පද්ධති පරීක්ෂාව, විගණන විමසුම් නිරාකරණය සහ මූල්‍ය විනය හා කාර්‍යක්ෂමතාව තහවුරු කිරීම.',
         'viewDetailsBtn' => 'වැඩිදුර විස්තර →',
 
         // Circulars & Contact box
@@ -95,7 +99,7 @@ $GLOBALS['nwp_translations'] = [
         'downloadBtn' => 'බාගත කරන්න',
         'hotlineHeading' => 'ක්ෂණික තොරතුරු සහ සම්බන්ධීකරණය',
         'addrLabel' => 'ලිපිනය',
-        'addrVal' => 'පළාත් භාණ්ඩාගාර දෙපාර්තමේන්තුව, පළාත් සභා සංකීර්ණය, කුරුණෑගල, ශ්‍රී ලංකාව.',
+        'addrVal' => 'වයඹ පළාත් භාණ්ඩාගාරය, පළාත් සභා සංකීර්‍ණය, කුරුණෑගල, ශ්‍රී ලංකාව.',
         'phoneLabel' => 'දුරකථන අංක',
         'faxLabel' => 'ෆැක්ස් අංකය',
         'emailLabel' => 'විද්‍යුත් තැපෑල',
@@ -105,26 +109,26 @@ $GLOBALS['nwp_translations'] = [
         // About Us Page
         'aboutKicker' => 'වයඹ පළාත් භාණ්ඩාගාරය',
         'aboutTitle' => 'අප පිළිබඳව',
-        'aboutDesc' => 'වයඹ පළාතේ තිරසර සංවර්ධනය උදෙසා රාජ්‍ය මූල්‍ය කළමනාකරණය හා භාණ්ඩාගාර මෙහෙයුම්',
+        'aboutDesc' => 'වයඹ පළාතේ තිරසර සංවර්‍ධනය උදෙසා රාජ්‍ය මූල්‍ය කළමනාකරණය හා භාණ්ඩාගාර මෙහෙයුම්',
         'aboutIntroHead' => 'ආයතනික හැඳින්වීම',
-        'aboutIntroP1' => '1987 අංක 42 දරන පළාත් සභා පනත සහ ශ්‍රී ලංකා ප්‍රජාතාන්ත්‍රික සමාජවාදී ජනරජයේ 13 වන ආණ්ඩුක්‍රම ව්‍යවස්ථා සංශෝධනය ප්‍රකාරව ස්ථාපිත කරන ලද වයඹ පළාත් සභාවේ සමස්ත රාජ්‍ය මූල්‍ය පාලනය, සැලසුම්කරණය හා ගිණුම්කරණය භාර ප්‍රධානම ආයතනය වනුයේ <strong>වයඹ පළාත් භාණ්ඩාගාර දෙපාර්තමේන්තුවයි</strong>.',
-        'aboutIntroP2' => 'පළාත් සභාව සතු සීමිත මූල්‍ය සම්පත් උපරිම කාර්යක්ෂමතාවයකින් හා විනිවිදභාවයකින් යුතුව ජනතා සුභසිද්ධිය හා පළාත් සංවර්ධන ඉලක්ක සපුරාගැනීම සඳහා යෙදවීම අපගේ මූලික අරමුණ වේ.',
+        'aboutIntroP1' => '1987 අංක 42 දරන පළාත් සභා පනත සහ ශ්‍රී ලංකා ප්‍රජාතාන්ත්‍රික සමාජවාදී ජනරජයේ 13 වන ආණ්ඩුක්‍රම ව්‍යවස්ථා සංශෝධනය ප්‍රකාරව ස්ථාපිත කරන ලද වයඹ පළාත් සභාවේ සමස්ත රාජ්‍ය මූල්‍ය පාලනය, සැලසුම්කරණය හා ගිණුම්කරණය භාර ප්‍රධානම ආයතනය වනුයේ <strong>වයඹ පළාත් භාණ්ඩාගාරයයි</strong>.',
+        'aboutIntroP2' => 'පළාත් සභාව සතු සීමිත මූල්‍ය සම්පත් උපරිම කාර්‍යක්ෂමතාවයකින් හා විනිවිදභාවයකින් යුතුව ජනතා සුභසිද්ධිය හා පළාත් සංවර්‍ධන ඉලක්ක සපුරාගැනීම සඳහා යෙදවීම අපගේ මූලික අරමුණ වේ.',
         'aboutObjHead' => 'ප්‍රධාන අරමුණු',
         'aboutObj1' => 'පළාත් සභා රාජ්‍ය මූල්‍ය විනය හා ව්‍යවස්ථාපිත රෙගුලාසි නිසි පරිදි ක්‍රියාත්මක කිරීම.',
-        'aboutObj2' => 'පළාත් ආදායම් එකතුකිරීම් පුළුල් කිරීම හා කාර්යක්ෂම මුදල් කළමනාකරණයක් පවත්වා ගැනීම.',
-        'aboutObj3' => 'වාර්ෂික පළාත් අයවැය කඩිනමින් හා ක්‍රමවත්ව සම්පාදනය කිරීම හා අධීක්ෂණය.',
-        'aboutObj4' => 'ශ්‍රී ලංකා රාජ්‍ය ගිණුම්කරණ ප්‍රමිතීන්ට (SLPSAS) අනුකූලව නිරවද්‍ය මූල්‍ය වාර්තා සම්පාදනය.',
-        'aboutObj5' => 'පළාත් අමාත්‍යාංශ, දෙපාර්තමේන්තු හා ආයතන වෙත අවශ්‍ය මූල්‍ය උපදෙස් හා නායකත්වය සැපයීම.',
+        'aboutObj2' => 'පළාත් ආදායම් එකතුකිරීම් පුළුල් කිරීම හා කාර්‍යක්ෂම මුදල් කළමනාකරණයක් පවත්වා ගැනීම.',
+        'aboutObj3' => 'වාර්‍ෂික පළාත් අයවැය කඩිනමින් හා ක්‍රමවත්ව සම්පාදනය කිරීම හා අධීක්ෂණය.',
+        'aboutObj4' => 'ශ්‍රී ලංකා රාජ්‍ය ගිණුම්කරණ ප්‍රමිතීන්ට (SLPSAS) අනුකූලව නිරවද්‍ය මූල්‍ය වාර්‍තා සම්පාදනය.',
+        'aboutObj5' => 'පළාත් අමාත්‍යාංශ, දෙපාර්‍තමේන්තු හා ආයතන වෙත අවශ්‍ය මූල්‍ය උපදෙස් හා නායකත්වය සැපයීම.',
 
         // Divisions Page
         'divPageKicker' => 'ආයතනික ව්‍යුහය',
-        'divPageTitle' => 'දෙපාර්තමේන්තු සහ අංශ',
-        'divPageDesc' => 'භාණ්ඩාගාර දෙපාර්තමේන්තුවේ ප්‍රධාන මූල්‍ය මෙහෙයුම් අංශ සහ ව්‍යවස්ථාපිත වගකීම්',
+        'divPageTitle' => 'දෙපාර්‍තමේන්තු සහ අංශ',
+        'divPageDesc' => 'වයඹ පළාත් භාණ්ඩාගාරයේ ප්‍රධාන මූල්‍ය මෙහෙයුම් අංශ සහ ව්‍යවස්ථාපිත වගකීම්',
 
         // Downloads Page
         'dlPageKicker' => 'ලේඛන හා චක්‍රලේඛ ගබඩාව',
         'dlPageTitle' => 'බාගත කිරීම් මධ්‍යස්ථානය',
-        'dlPageDesc' => 'පළාත් මූල්‍ය චක්‍රලේඛ, වාර්ෂික ඇස්තමේන්තු ආකෘති, ගෙවීම් වවුචර් හා අයදුම්පත්',
+        'dlPageDesc' => 'පළාත් මූල්‍ය චක්‍රලේඛ, වාර්‍ෂික ඇස්තමේන්තු ආකෘති, ගෙවීම් වවුචර් හා අයදුම්පත්',
         'dlSearchPlaceholder' => 'චක්‍රලේඛ අංකය, මාතෘකාව හෝ අංශය අනුව සොයන්න...',
         'dlFilterAll' => 'සියල්ල',
         'dlFilterCirc' => 'මූල්‍ය චක්‍රලේඛ',
@@ -136,7 +140,7 @@ $GLOBALS['nwp_translations'] = [
         'dlColTitle' => 'චක්‍රලේඛය / ආකෘති පත්‍රය',
         'dlColApp' => 'අදාළත්වය',
         'dlColDate' => 'නිකුත් කළ දිනය',
-        'dlColType' => 'ගොනු වර්ගය',
+        'dlColType' => 'ගොනු වර්‍ගය',
         'dlColAction' => 'බාගත කිරීම',
         'dlNoResultTitle' => 'කිසිදු ලේඛනයක් හමු නොවීය',
         'dlNoResultDesc' => 'කරුණාකර වෙනත් වචනයක් හෝ අංකයක් මඟින් නැවත සොයන්න.',
@@ -146,7 +150,7 @@ $GLOBALS['nwp_translations'] = [
         'rtiPageTitle' => 'තොරතුරු දැනගැනීමේ අයිතිය (RTI)',
         'rtiPageDesc' => '2016 අංක 12 දරන තොරතුරු දැනගැනීමේ අයිතිවාසිකම පිළිබඳ පනත',
         'rtiIntroHead' => 'පනත පිළිබඳ හැඳින්වීම',
-        'rtiIntroP' => 'රාජ්‍ය අංශයේ විනිවිදභාවය, වගවීම සහ යහපාලනය තහවුරු කිරීම උදෙසා ක්‍රියාත්මක 2016 අංක 12 දරන තොරතුරු දැනගැනීමේ අයිතිවාසිකම පිළිබඳ පනත යටතේ වයඹ පළාත් භාණ්ඩාගාර දෙපාර්තමේන්තුව සතු තොරතුරු මහජනතාව වෙත ලබාගැනීමට පහසුකම් සලසා ඇත.',
+        'rtiIntroP' => 'රාජ්‍ය අංශයේ විනිවිදභාවය, වගවීම සහ යහපාලනය තහවුරු කිරීම උදෙසා ක්‍රියාත්මක 2016 අංක 12 දරන තොරතුරු දැනගැනීමේ අයිතිවාසිකම පිළිබඳ පනත යටතේ වයඹ පළාත් භාණ්ඩාගාරය සතු තොරතුරු මහජනතාව වෙත ලබාගැනීමට පහසුකම් සලසා ඇත.',
         'rtiOfficerHead' => 'තොරතුරු නිලධාරී',
         'rtiOfficerSub' => 'තොරතුරු ඉල්ලුම්පත් යොමුකළ යුතු නිලධාරී:',
         'rtiDesigHead' => 'නම් කළ නිලධාරී',
@@ -156,11 +160,11 @@ $GLOBALS['nwp_translations'] = [
         // Contact Page
         'contactPageKicker' => 'සන්නිවේදනය',
         'contactPageTitle' => 'සම්බන්ධ වන්න',
-        'contactPageDesc' => 'වයඹ පළාත් භාණ්ඩාගාර දෙපාර්තමේන්තුව - කුරුණෑගල',
-        'contactOfficeHead' => 'කාර්යාලීය තොරතුරු',
-        'contactOfficeIntro' => 'ඕනෑම මූල්‍ය විමසීමක් හෝ උපදෙසක් සඳහා පහත සන්නිවේදන මාර්ග ඔස්සේ අප කාර්යාලය අමතන්න.',
+        'contactPageDesc' => 'වයඹ පළාත් භාණ්ඩාගාරය - කුරුණෑගල',
+        'contactOfficeHead' => 'කාර්‍යාලීය තොරතුරු',
+        'contactOfficeIntro' => 'ඕනෑම මූල්‍ය විමසීමක් හෝ උපදෙසක් සඳහා පහත සන්නිවේදන මාර්‍ග ඔස්සේ අප කාර්‍යාලය අමතන්න.',
         'contactFormHead' => 'විමසීම් පෝරමය',
-        'formName' => 'ඔබගේ සම්පූර්ණ නම *',
+        'formName' => 'ඔබගේ සම්පූර්‍ණ නම *',
         'formEmail' => 'විද්‍යුත් තැපෑල *',
         'formPhone' => 'දුරකථන අංකය',
         'formDivision' => 'අදාළ අංශය තෝරන්න',
@@ -171,20 +175,20 @@ $GLOBALS['nwp_translations'] = [
         // Footer
         'footerBrandMain' => 'වයඹ පළාත් භාණ්ඩාගාරය',
         'footerBrandSub' => 'වයඹ පළාත් සභාව • කුරුණෑගල',
-        'footerAddr1' => 'පළාත් සභා පරිපාලන ගොඩනැගිලි සංකීර්ණය',
-        'footerAddr2' => '(2 වන මහල), දඹුල්ල පාර,',
+        'footerAddr1' => 'පළාත් සභා පරිපාලන ගොඩනැගිලි සංකීර්‍ණය',
+        'footerAddr2' => 'විදුසර ගොඩනැගිල්ල, දඹුල්ල පාර,',
         'footerAddr3' => 'කුරුණෑගල, ශ්‍රී ලංකාව.',
         'footerSlogan' => 'නවතම තොරතුරු හා සේවාවන්<br>ඔබගේ ඇඟිලි තුඩුවලට',
-        'footerDesc' => 'වයඹ පළාතේ සමස්ත රාජ්‍ය මූල්‍ය පරිපාලනය, කාර්යක්ෂම සම්පත් කළමනාකරණය හා මහජන සේවාවන් විනිවිදභාවයෙන් යුතුව ක්‍රියාත්මක කිරීම.',
+        'footerDesc' => 'වයඹ පළාතේ සමස්ත රාජ්‍ය මූල්‍ය පරිපාලනය, කාර්‍යක්ෂම සම්පත් කළමනාකරණය හා මහජන සේවාවන් විනිවිදභාවයෙන් යුතුව ක්‍රියාත්මක කිරීම.',
         'footerQuickLinks' => 'ප්‍රධාන සබැඳි',
         'btnProvPortal' => 'පළාත් ද්වාරය',
-        'btnGovOffice' => 'ආණ්ඩුකාර කාර්යාලය',
+        'btnGovOffice' => 'ආණ්ඩුකාර කාර්‍යාලය',
         'btnChiefMin' => 'ප්‍රධාන අමාත්‍යාංශය',
-        'btnCouncilSec' => 'පළාත් සභා ලේකම් කාර්යාලය',
+        'btnCouncilSec' => 'පළාත් සභා ලේකම් කාර්‍යාලය',
         'btnProvCab' => 'පළාත් අමාත්‍ය මණ්ඩලය',
-        'btnChiefSec' => 'ප්‍රධාන ලේකම් කාර්යාලය',
+        'btnChiefSec' => 'ප්‍රධාන ලේකම් කාර්‍යාලය',
         'footerCitizenText' => 'සියලුම රාජ්‍ය මහජන සේවා තොරතුරු විමසීම් සඳහා',
-        'footerCopy' => 'ප්‍රකාශන හිමිකම © 2026 වයඹ පළාත් භාණ්ඩාගාර දෙපාර්තමේන්තුව - කුරුණෑගල. සියලුම හිමිකම් ඇවිරිණි.',
+        'footerCopy' => 'ප්‍රකාශන හිමිකම © 2026 වයඹ පළාත් භාණ්ඩාගාරය - කුරුණෑගල. සියලුම හිමිකම් ඇවිරිණි.',
 
         // Section Headers for Landing Page
         'downloadsSectionKicker' => 'නිල ප්‍රකාශන හා චක්‍රලේඛ',
@@ -207,12 +211,12 @@ $GLOBALS['nwp_translations'] = [
         'adminForgotPassword' => 'මුරපදය අමතකද?',
         'adminSignInBtn' => '🔐 පාලක පුවරුවට පිවිසෙන්න',
         'adminBackHome' => '← මුල් පිටුවට',
-        'adminDefaultAccess' => '💡 පෙරනිමි ප්‍රවේශය: admin / admin123',
+        'adminDefaultAccess' => '🔒 ආරක්ෂිත පරිපාලක ප්‍රවේශය (අවසර ලත් නිලධාරීන් සඳහා පමණි)',
         'adminNoAccount' => 'ගිණුමක් නොමැතිද?',
-        'adminRegisterStaff' => 'නව කාර්ය මණ්ඩලය ලියාපදිංචිය',
-        'adminRegisterTitle' => 'කාර්ය මණ්ඩල ලියාපදිංචිය',
+        'adminRegisterStaff' => 'නව කාර්‍ය මණ්ඩලය ලියාපදිංචිය',
+        'adminRegisterTitle' => 'කාර්‍ය මණ්ඩල ලියාපදිංචිය',
         'adminRegisterSub' => 'පළාත් භාණ්ඩාගාරය • වයඹ පළාත',
-        'adminFullNameLabel' => 'සම්පූර්ණ නම *',
+        'adminFullNameLabel' => 'සම්පූර්‍ණ නම *',
         'adminFullNamePlaceholder' => 'උදා: කේ.එම්. බණ්ඩාර',
         'adminUsernameOnlyLabel' => 'පරිශීලක නාමය *',
         'adminUsernameOnlyPlaceholder' => 'උදා: bandara_km',
@@ -222,7 +226,7 @@ $GLOBALS['nwp_translations'] = [
         'adminPasswordPlaceholderMin' => 'අවම අකුරු 6ක්',
         'adminConfirmPasswordLabel' => 'මුරපදය තහවුරු කරන්න *',
         'adminConfirmPasswordPlaceholder' => 'මුරපදය නැවත ඇතුළත් කරන්න',
-        'adminCreateAccountBtn' => '📝 කාර්ය මණ්ඩල ගිණුම සාදන්න',
+        'adminCreateAccountBtn' => '📝 කාර්‍ය මණ්ඩල ගිණුම සාදන්න',
         'adminAlreadyHaveAccount' => 'දැනටමත් ගිණුමක් තිබේද?',
         'adminSignInHere' => 'මෙහි පිවිසෙන්න',
         'adminBackToMainWeb' => '← ප්‍රධාන වෙබ් අඩවියට',
@@ -240,14 +244,18 @@ $GLOBALS['nwp_translations'] = [
 
     'ta' => [
         // Brand & Navigation
-        'brandMain' => 'வடமேல் மாகாண திறைசேரித் திணைக்களம்',
+        'brandMain' => 'வடமேல் மாகாண திறைசேரி',
         'brandSub' => 'வடமேல் மாகாண சபை',
         'navHome' => 'முகப்பு',
         'navDivisions' => 'பிரிவுகள்',
         'divAll' => 'அனைத்துப் பிரிவுகளும்',
         'divRev' => 'நிதி மற்றும் வருமான திணைக்களம்',
+        'divRevSub1' => 'வருவாய் பிரிவு',
+        'divRevSub2' => 'நிர்வாகப் பிரிவு (திறைசேரி)',
         'divBud' => 'வரவுசெலவுத் திட்டத் திணைக்களம்',
         'divAcc' => 'கணக்குகள் மற்றும் கொடுப்பனவுகள் திணைக்களம்',
+        'divAccSub1' => 'கணக்குகள் பிரிவு (திறைசேரி)',
+        'divAccSub2' => 'வாகன வருவாய் உரிமப் பிரிவு',
         'divFin' => 'உள் தணிக்கை மற்றும் நிதிப் பிரிவு',
         'navAbout' => 'எங்களைப் பற்றி',
         'navDownloads' => 'பதிவிறக்கங்கள்',
@@ -257,7 +265,7 @@ $GLOBALS['nwp_translations'] = [
         // Hero
         'heroTagline' => 'பொது நிதி ஒழுக்கம், திறமையான வள முகாமைத்துவம் மற்றும் வெளிப்படைத்தன்மையுடன் வளமான வடமேல் மாகாணத்திற்காக அர்ப்பணிப்புடன் செயல்படுகிறோம்.',
         'tickerLabel' => 'விசேட அறிவித்தல்',
-        'tickerMarquee' => '🔔 <strong>அறிவிப்பு:</strong> வடமேல் மாகாண திறைசேரித் திணைக்களத்தின் 2026 நிதிச் சுற்றறிக்கைகள் மற்றும் படிவங்கள் வெளியிடப்பட்டுள்ளன. &nbsp;&bull;&nbsp; ⚖️ <strong>RTI சேவை:</strong> தகவல் அறியும் உரிமைக்கான விண்ணப்பப் படிவங்களை பதிவிறக்கம் செய்து சமர்ப்பிக்கலாம்.',
+        'tickerMarquee' => '🔔 <strong>அறிவிப்பு:</strong> வடமேல் மாகாண திறைசேரியின் 2026 நிதிச் சுற்றறிக்கைகள் மற்றும் படிவங்கள் வெளியிடப்பட்டுள்ளன. &nbsp;&bull;&nbsp; ⚖️ <strong>RTI சேவை:</strong> தகவல் அறியும் உரிமைக்கான விண்ணப்பப் படிவங்களை பதிவிறக்கம் செய்து சமர்ப்பிக்கலாம்.',
 
         // Vision & Mission
         'ourVisionSub' => 'எங்கள் பார்வை',
@@ -294,7 +302,7 @@ $GLOBALS['nwp_translations'] = [
         'dept2Title' => 'நிதி மற்றும் வருமான திணைக்களம்',
         'dept2Desc' => 'மாகாண சபையின் வருவாய் முகாமைத்துவம் மற்றும் வங்கிக் கணக்கு செயல்பாடுகள்.',
         'dept3Title' => 'கணக்குகள் மற்றும் கொடுப்பனவுகள் திணைக்களம்',
-        'dept3Desc' => 'வருடாந்த நிதி அறிக்கைகளைத் தயாரித்தல் மற்றும் மாதாந்த கணக்குச் சுருக்கங்கள்.',
+        'dept3Desc' => 'கணக்குகள் பிரிவு (வருடாந்த நிதி அறிக்கைகள், மாதாந்த சுருக்கங்கள், COPA) மற்றும் வாகன வருவாய் உரிமப் பிரிவு.',
         'dept4Title' => 'உள் தணிக்கைப் பிரிவு',
         'dept4Desc' => 'நிதி கட்டுப்பாட்டு அமைப்புகளைப் பரிசோதித்தல் மற்றும் நிதி ஒழுக்கத்தை உறுதிப்படுத்தல்.',
         'viewDetailsBtn' => 'மேலதிக விபரங்கள் →',
@@ -305,7 +313,7 @@ $GLOBALS['nwp_translations'] = [
         'downloadBtn' => 'பதிவிறக்கம்',
         'hotlineHeading' => 'விரைவான தகவல் மற்றும் தொடர்புகள்',
         'addrLabel' => 'முகவரி',
-        'addrVal' => 'மாகாண திறைசேரித் திணைக்களம், மாகாண சபை நிர்வாகக் கட்டடத் தொகுதி, குருணாகல், இலங்கை.',
+        'addrVal' => 'வடமேல் மாகாண திறைசேரி, மாகாண சபை நிர்வாகக் கட்டடத் தொகுதி, குருணாகல், இலங்கை.',
         'phoneLabel' => 'தொலைபேசி எண்கள்',
         'faxLabel' => 'தொலைநகல் எண்',
         'emailLabel' => 'மின்னஞ்சல்',
@@ -317,7 +325,7 @@ $GLOBALS['nwp_translations'] = [
         'aboutTitle' => 'எங்களை பற்றி',
         'aboutDesc' => 'வடமேல் மாகாணத்தின் நிலையான வளர்ச்சிக்கான பொது நிதி முகாமைத்துவம்',
         'aboutIntroHead' => 'அறிமுகம்',
-        'aboutIntroP1' => '1987 ஆம் ஆண்டின் 42 ஆம் இலக்க மாகாண சபைகள் சட்டம் மற்றும் இலங்கை அரசியலமைப்பின் 13 வது திருத்தத்தின் கீழ் நிறுவப்பட்ட <strong>வடமேல் மாகாண திறைசேரித் திணைக்களம்</strong> மாகாணத்தின் பொது நிதி நிர்வாகத்திற்கு பொறுப்பாகும்.',
+        'aboutIntroP1' => '1987 ஆம் ஆண்டின் 42 ஆம் இலக்க மாகாண சபைகள் சட்டம் மற்றும் இலங்கை அரசியலமைப்பின் 13 வது திருத்தத்தின் கீழ் நிறுவப்பட்ட <strong>வடமேல் மாகாண திறைசேரி</strong> மாகாணத்தின் பொது நிதி நிர்வாகத்திற்கு பொறுப்பாகும்.',
         'aboutIntroP2' => 'கிடைக்கக்கூடிய நிதி வளங்களை அதிகபட்ச செயல்திறன் மற்றும் வெளிப்படைத்தன்மையுடன் மக்களின் நலனுக்காக பயன்படுத்துவதே எங்கள் முக்கிய நோக்கமாகும்.',
         'aboutObjHead' => 'முக்கிய நோக்கங்கள்',
         'aboutObj1' => 'மாகாண சபை பொது நிதி ஒழுக்கம் மற்றும் சட்ட விதிமுறைகளை அமுல்படுத்தல்.',
@@ -329,7 +337,7 @@ $GLOBALS['nwp_translations'] = [
         // Divisions Page
         'divPageKicker' => 'அமைப்பு முறைமை',
         'divPageTitle' => 'திணைக்களங்கள் மற்றும் பிரிவுகள்',
-        'divPageDesc' => 'திறைசேரி திணைக்களத்தின் முக்கிய செயல்பாட்டுப் பிரிவுகள் மற்றும் பொறுப்புகள்',
+        'divPageDesc' => 'வடமேல் மாகாண திறைசேரியின் முக்கிய செயல்பாட்டுப் பிரிவுகள் மற்றும் பொறுப்புகள்',
 
         // Downloads Page
         'dlPageKicker' => 'ஆவண களஞ்சியம்',
@@ -366,7 +374,7 @@ $GLOBALS['nwp_translations'] = [
         // Contact Page
         'contactPageKicker' => 'தொடர்பாடல்',
         'contactPageTitle' => 'தொடர்புகொள்ள',
-        'contactPageDesc' => 'வடமேல் மாகாண திறைசேரித் திணைக்களம் - குருணாகல்',
+        'contactPageDesc' => 'வடமேல் மாகாண திறைசேரி - குருணாகல்',
         'contactOfficeHead' => 'அலுவலகத் தகவல்',
         'contactOfficeIntro' => 'எந்தவொரு நிதி வினவலுக்கும் கீழேயுள்ள தொடர்புகள் மூலம் எங்கள் அலுவலகத்தைத் தொடர்புகொள்ளலாம்.',
         'contactFormHead' => 'விசாரணைப் படிவம்',
@@ -382,7 +390,7 @@ $GLOBALS['nwp_translations'] = [
         'footerBrandMain' => 'மாகாண திறைசேரி',
         'footerBrandSub' => 'வடமேல் மாகாண சபை • குருணாகல்',
         'footerAddr1' => 'மாகாண சபை நிர்வாகக் கட்டடத் தொகுதி',
-        'footerAddr2' => '(2ஆம் மாடி), தம்புள்ளை வீதி,',
+        'footerAddr2' => 'விதுசர கட்டிடம், தம்புள்ளை வீதி,',
         'footerAddr3' => 'குருணாகல், இலங்கை.',
         'footerSlogan' => 'சமீபத்திய புதுப்பிப்புகளை<br>உங்கள் விரல் நுனியில் பெறுங்கள்',
         'footerDesc' => 'வடமேல் மாகாணத்தின் ஒட்டுமொத்த பொது நிதி நிர்வாகம் மற்றும் வள முகாமைத்துவத்தை வெளிப்படைத்தன்மையுடன் முன்னெடுத்தல்.',
@@ -394,7 +402,7 @@ $GLOBALS['nwp_translations'] = [
         'btnProvCab' => 'மாகாண அமைச்சரவை',
         'btnChiefSec' => 'தலைமைச் செயலாளர்',
         'footerCitizenText' => 'அனைத்து அரசாங்க குடிமக்கள் சேவை தகவல்களுக்கும்',
-        'footerCopy' => 'பதிப்புரிமை © 2026 வடமேல் மாகாண திறைசேரித் திணைக்களம் - குருணாகல். அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.',
+        'footerCopy' => 'பதிப்புரிமை © 2026 வடமேல் மாகாண திறைசேரி - குருணாகல். அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.',
 
         // Section Headers for Landing Page
         'downloadsSectionKicker' => 'அதிகாரப்பூர்வ வெளியீடுகள் மற்றும் சுற்றறிக்கைகள்',
@@ -417,7 +425,7 @@ $GLOBALS['nwp_translations'] = [
         'adminForgotPassword' => 'கடவுச்சொல்லை மறந்துவிட்டீர்களா?',
         'adminSignInBtn' => '🔐 கட்டுப்பாட்டுப் பலகைக்கு உள்நுழையவும்',
         'adminBackHome' => '← முகப்புக்கு',
-        'adminDefaultAccess' => '💡 இயல்புநிலை அணுகல்: admin / admin123',
+        'adminDefaultAccess' => '🔒 பாதுகாப்பான நிர்வாக அணுகல் (அங்கீகரிக்கப்பட்ட அதிகாரிகளுக்கு மட்டும்)',
         'adminNoAccount' => 'கணக்கு இல்லையா?',
         'adminRegisterStaff' => 'புதிய ஊழியர் பதிவு',
         'adminRegisterTitle' => 'ஊழியர் பதிவு',
@@ -450,14 +458,18 @@ $GLOBALS['nwp_translations'] = [
 
     'en' => [
         // Brand & Navigation
-        'brandMain' => 'DEPARTMENT OF PROVINCIAL TREASURY',
+        'brandMain' => 'PROVINCIAL TREASURY NWP',
         'brandSub' => 'NORTH WESTERN PROVINCIAL COUNCIL',
         'navHome' => 'Home',
         'navDivisions' => 'Divisions',
         'divAll' => 'All Divisions',
         'divRev' => 'Finance & Revenue Department',
+        'divRevSub1' => 'Revenue Section',
+        'divRevSub2' => 'Admin Section (Treasury)',
         'divBud' => 'Budget Department',
         'divAcc' => 'Accounts & Payments Department',
+        'divAccSub1' => 'Accounts Section (Treasury)',
+        'divAccSub2' => 'Motor Vehicle Revenue License Section',
         'divFin' => 'Internal Audit & Finance Division',
         'navAbout' => 'About Us',
         'navDownloads' => 'Downloads',
@@ -504,7 +516,7 @@ $GLOBALS['nwp_translations'] = [
         'dept2Title' => 'Finance & Revenue Department',
         'dept2Desc' => 'Provincial Council revenue management, fiscal policy formulation, fund release disbursements, and treasury banking operations.',
         'dept3Title' => 'Accounts & Payments Department',
-        'dept3Desc' => 'Preparation of annual provincial financial statements, monthly accounting summaries, and Parliamentary COPA reporting.',
+        'dept3Desc' => 'Comprising the Accounts Section (Treasury) — annual financial statements, monthly summaries, COPA reporting — and the Motor Vehicle Revenue License Section.',
         'dept4Title' => 'Internal Audit Division',
         'dept4Desc' => 'Inspection of institutional internal financial control systems, resolution of audit queries, and assurance of fiscal discipline.',
         'viewDetailsBtn' => 'More Details →',
@@ -515,7 +527,7 @@ $GLOBALS['nwp_translations'] = [
         'downloadBtn' => 'Download',
         'hotlineHeading' => 'Quick Information & Inquiries',
         'addrLabel' => 'Address',
-        'addrVal' => 'Department of Provincial Treasury, Provincial Council Complex, Kurunegala, Sri Lanka.',
+        'addrVal' => 'Provincial Treasury NWP, Provincial Council Complex, Kurunegala, Sri Lanka.',
         'phoneLabel' => 'Telephone Numbers',
         'faxLabel' => 'Fax Number',
         'emailLabel' => 'Email Address',
@@ -527,7 +539,7 @@ $GLOBALS['nwp_translations'] = [
         'aboutTitle' => 'About Us',
         'aboutDesc' => 'Public financial management and treasury operations for the sustainable development of the North Western Province',
         'aboutIntroHead' => 'Institutional Introduction',
-        'aboutIntroP1' => 'Established in terms of the Provincial Councils Act No. 42 of 1987 and the 13th Amendment to the Constitution of the Democratic Socialist Republic of Sri Lanka, the <strong>Department of Provincial Treasury</strong> is the apex state financial authority entrusted with overall public financial control, planning, and accounting for the North Western Province.',
+        'aboutIntroP1' => 'Established in terms of the Provincial Councils Act No. 42 of 1987 and the 13th Amendment to the Constitution of the Democratic Socialist Republic of Sri Lanka, the <strong>Provincial Treasury NWP</strong> is the apex state financial authority entrusted with overall public financial control, planning, and accounting for the North Western Province.',
         'aboutIntroP2' => 'Our paramount objective is to deploy the finite financial resources of the Provincial Council with maximum efficiency, transparency, and accountability to accomplish public welfare and socio-economic developmental goals.',
         'aboutObjHead' => 'Key Objectives',
         'aboutObj1' => 'Executing and upholding public financial discipline and statutory fiscal regulations across the province.',
@@ -566,7 +578,7 @@ $GLOBALS['nwp_translations'] = [
         'rtiPageTitle' => 'Right to Information (RTI)',
         'rtiPageDesc' => 'Right to Information Act No. 12 of 2016',
         'rtiIntroHead' => 'About the RTI Act',
-        'rtiIntroP' => 'In accordance with the Right to Information Act No. 12 of 2016 enacted to foster transparency, accountability, and good governance across the state sector, the Department of Provincial Treasury facilitates public access to official information under its custody.',
+        'rtiIntroP' => 'In accordance with the Right to Information Act No. 12 of 2016 enacted to foster transparency, accountability, and good governance across the state sector, the Provincial Treasury NWP facilitates public access to official information under its custody.',
         'rtiOfficerHead' => 'Information Officer',
         'rtiOfficerSub' => 'Officer designated to receive official information requests:',
         'rtiDesigHead' => 'Designated Officer',
@@ -576,7 +588,7 @@ $GLOBALS['nwp_translations'] = [
         // Contact Page
         'contactPageKicker' => 'Get In Touch',
         'contactPageTitle' => 'Contact Us',
-        'contactPageDesc' => 'Department of Provincial Treasury - Kurunegala',
+        'contactPageDesc' => 'Provincial Treasury NWP - Kurunegala',
         'contactOfficeHead' => 'Office Information',
         'contactOfficeIntro' => 'For any public finance inquiries, guidance, or appointments, please contact our office through the following official channels.',
         'contactFormHead' => 'Inquiry Form',
@@ -592,7 +604,7 @@ $GLOBALS['nwp_translations'] = [
         'footerBrandMain' => 'Provincial Treasury',
         'footerBrandSub' => 'North Western Province • Kurunegala',
         'footerAddr1' => 'Provincial Council Administrative Building Complex',
-        'footerAddr2' => '(2nd Floor), Dambulla Road,',
+        'footerAddr2' => 'Widusara Building, Dambulla Road,',
         'footerAddr3' => 'Kurunegala, Sri Lanka.',
         'footerSlogan' => 'Discover The Latest<br>Updates At Your Fingertips',
         'footerDesc' => 'Overall public financial administration, efficient resource management, and transparent public service execution for North Western Province.',
@@ -604,7 +616,7 @@ $GLOBALS['nwp_translations'] = [
         'btnProvCab' => 'PROVINCIAL CABINET',
         'btnChiefSec' => 'CHIEF SECRETARY',
         'footerCitizenText' => 'For all Government Citizen Services Information',
-        'footerCopy' => 'Copyright © 2026 Department of Provincial Treasury - Kurunegala. All Rights Reserved.',
+        'footerCopy' => 'Copyright © 2026 Provincial Treasury NWP - Kurunegala. All Rights Reserved.',
 
         // Section Headers for Landing Page
         'downloadsSectionKicker' => 'OFFICIAL PUBLICATIONS & DIRECTIVES',
@@ -627,7 +639,7 @@ $GLOBALS['nwp_translations'] = [
         'adminForgotPassword' => 'Forgot Password?',
         'adminSignInBtn' => '🔐 Sign In to Dashboard',
         'adminBackHome' => '← Back to Home',
-        'adminDefaultAccess' => '💡 Default Access: admin / admin123',
+        'adminDefaultAccess' => '🔒 Authorized Officer Access Only',
         'adminNoAccount' => "Don't have an admin account?",
         'adminRegisterStaff' => 'Register New Staff',
         'adminRegisterTitle' => 'Staff Registration',
@@ -661,6 +673,12 @@ $GLOBALS['nwp_translations'] = [
 
 function t($key) {
     $lang = get_current_lang();
+    if (function_exists('get_site_setting')) {
+        $override = get_site_setting('i18n_' . $lang . '_' . $key, '');
+        if ($override !== '') {
+            return $override;
+        }
+    }
     global $nwp_translations;
     return $nwp_translations[$lang][$key] ?? $nwp_translations['en'][$key] ?? $nwp_translations['si'][$key] ?? $key;
 }

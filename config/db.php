@@ -5,6 +5,13 @@
  * Cloud-Native & DevOps Ready (12-Factor App Environment Configuration)
  */
 
+// Harden PHP Session Cookie & Mode Defaults (before any session_start)
+if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+    @ini_set('session.cookie_httponly', '1');
+    @ini_set('session.use_strict_mode', '1');
+    @ini_set('session.cookie_samesite', 'Lax');
+}
+
 // Load .env file if it exists in the root directory
 (function() {
     $env_file = dirname(__DIR__) . '/.env';

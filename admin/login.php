@@ -28,12 +28,12 @@ $error = '';
 $success = '';
 
 if (isset($_GET['registered'])) {
-    $success = t('adminRegisterSuccess') ?: 'ගිණුම සාර්ථකව ලියාපදිංචි කරන ලදී. කරුණාකර ඔබගේ පරිශීලක නාමය සහ මුරපදය යොදා Login වන්න.';
+    $success = t('adminRegisterSuccess') ?: 'ගිණුම සාර්‍ථකව ලියාපදිංචි කරන ලදී. කරුණාකර ඔබගේ පරිශීලක නාමය සහ මුරපදය යොදා Login වන්න.';
 }
 if (isset($_GET['reset'])) {
     $success = ($current_lang === 'ta')
         ? 'உங்கள் கடவுச்சொல் வெற்றிகரமாக மீட்டமைக்கப்பட்டது. புதிய கடவுச்சොல்லுடன் உள்நுழையவும்.'
-        : (($current_lang === 'en') ? 'Your password has been reset successfully! Please sign in with your new password.' : 'ඔබගේ මුරපදය සාර්ථකව යාවත්කාලීන කරන ලදී. කරුණාකර නව මුරපදය යොදා Login වන්න.');
+        : (($current_lang === 'en') ? 'Your password has been reset successfully! Please sign in with your new password.' : 'ඔබගේ මුරපදය සාර්‍ථකව යාවත්කාලීන කරන ලදී. කරුණාකර නව මුරපදය යොදා Login වන්න.');
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -52,7 +52,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $admin = $stmt->fetch();
 
             if ($admin && password_verify($password, $admin['password_hash'])) {
-                // Login successful
+                // Login successful — regenerate session ID to prevent session fixation
+                @session_regenerate_id(true);
                 $_SESSION['admin_user'] = [
                     'id' => $admin['id'],
                     'username' => $admin['username'],
@@ -78,21 +79,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo t('adminLoginTitle'); ?> | Department of Provincial Treasury NWP</title>
+    <title><?php echo t('adminLoginTitle'); ?> | Provincial Treasury NWP</title>
     <link rel="icon" type="image/svg+xml" href="<?php echo base_url('assets/topbar/Emblem_of_Sri_Lanka.svg'); ?>">
     <link rel="stylesheet" href="<?php echo base_url('assets/css/style.css?v=' . filemtime(__DIR__ . '/../assets/css/style.css')); ?>">
     <style>
+        @font-face {
+            font-family: 'Iskoola Pota';
+            src: local('Iskoola Pota'), local('IskoolaPota'), url('<?php echo base_url('assets/fonts/iskpota.ttf'); ?>') format('truetype');
+            font-weight: 100 900;
+            font-style: normal;
+            unicode-range: U+0D80-0DFF, U+200C-200D;
+            font-display: swap;
+        }
+
         .auth-page {
             position: relative;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: radial-gradient(ellipse at top center, #38BDF8 0%, #0284C7 38%, #0369A1 72%, #075985 100%);
+            background: radial-gradient(ellipse at top center, #881337 0%, #6E1320 38%, #4E0D17 72%, #3D0912 100%);
             overflow: hidden;
             padding: 24px;
             box-sizing: border-box;
-            font-family: 'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif;
+            font-family: 'Iskoola Pota', 'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif;
         }
 
         /* Subtle Blueprint Tech Grid */
@@ -112,7 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             pointer-events: none;
         }
 
-        /* Luminous Animated Mesh Blobs matching the #0284C7 Button Palette */
+        /* Luminous Animated Mesh Blobs matching the Maroon & Gold Palette */
         .auth-orbs {
             position: absolute;
             top: 0;
@@ -132,31 +142,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             mix-blend-mode: screen;
         }
 
-        /* Orb 1: Bright Cyan / Sky Blue Glow */
+        /* Orb 1: Warm Treasury Gold Glow */
         .auth-orb-1 {
             width: 520px;
             height: 520px;
-            background: radial-gradient(circle, #38BDF8 0%, rgba(56, 189, 248, 0) 70%);
+            background: radial-gradient(circle, #ECAC58 0%, rgba(236, 172, 88, 0) 70%);
             top: -120px;
             right: 5%;
             animation: floatOrb1 18s ease-in-out infinite alternate;
         }
 
-        /* Orb 2: Vibrant #0284C7 Button Match */
+        /* Orb 2: Vibrant Maroon Glow */
         .auth-orb-2 {
             width: 500px;
             height: 500px;
-            background: radial-gradient(circle, #0284C7 0%, rgba(2, 132, 199, 0) 70%);
+            background: radial-gradient(circle, #881337 0%, rgba(136, 19, 55, 0) 70%);
             bottom: -80px;
             left: 5%;
             animation: floatOrb2 22s ease-in-out infinite alternate;
         }
 
-        /* Orb 3: Soft Azure Light */
+        /* Orb 3: Soft Rose Light */
         .auth-orb-3 {
             width: 440px;
             height: 440px;
-            background: radial-gradient(circle, #7DD3FC 0%, rgba(125, 211, 252, 0) 70%);
+            background: radial-gradient(circle, #FDA4AF 0%, rgba(253, 164, 175, 0) 70%);
             top: 25%;
             left: -100px;
             animation: floatOrb3 20s ease-in-out infinite alternate;
@@ -221,9 +231,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             0% { transform: translateX(0); }
             100% { transform: translateX(-50%); }
         }
-        .auth-wave-1 { fill: rgba(255, 255, 255, 0.12); }
-        .auth-wave-2 { fill: rgba(56, 189, 248, 0.35); }
-        .auth-wave-3 { fill: rgba(2, 132, 199, 0.65); }
+        .auth-wave-1 { fill: rgba(236, 172, 88, 0.22); }
+        .auth-wave-2 { fill: rgba(136, 19, 55, 0.45); }
+        .auth-wave-3 { fill: rgba(61, 9, 18, 0.85); }
 
         /* Crisp Glassmorphic Auth Card */
         .auth-card {
@@ -280,7 +290,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             left: 0;
             right: 0;
             height: 5px;
-            background: linear-gradient(90deg, #ECAC58 0%, #0284C7 50%, #103466 100%);
+            background: linear-gradient(90deg, #ECAC58 0%, #881337 50%, #4E0D17 100%);
             z-index: 3;
         }
 
@@ -305,7 +315,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .auth-title {
             font-size: 1.35rem;
             font-weight: 800;
-            color: #103466;
+            color: #4E0D17;
             margin: 0 0 6px 0;
             line-height: 1.25;
         }
@@ -357,19 +367,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         .auth-input:focus {
             outline: none;
-            border-color: #0284C7;
+            border-color: #881337;
             background: #FFFFFF;
-            box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.18), 0 3px 10px rgba(2, 132, 199, 0.1);
+            box-shadow: 0 0 0 4px rgba(136, 19, 55, 0.16), 0 3px 10px rgba(78, 13, 23, 0.1);
             transform: translateY(-1px);
+        }
+        .auth-password-wrap {
+            position: relative;
+            width: 100%;
+        }
+        .auth-password-wrap .auth-input {
+            padding-right: 44px;
+        }
+        .auth-password-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: transparent;
+            color: #64748B;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
+        .auth-password-toggle:hover,
+        .auth-password-toggle:focus-visible {
+            color: #881337;
+            background: #FFF1F2;
+            outline: none;
+        }
+        .auth-password-toggle .eye-closed {
+            display: none;
+        }
+        .auth-password-toggle.is-shown .eye-open {
+            display: none;
+        }
+        .auth-password-toggle.is-shown .eye-closed {
+            display: block;
         }
         .auth-submit-btn {
             width: 100%;
             padding: 12px 18px;
-            background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);
+            background: linear-gradient(135deg, #4E0D17 0%, #6E1320 55%, #881337 100%);
             color: #FFFFFF;
             font-size: 0.95rem;
             font-weight: 700;
-            border: none;
+            border: 1.5px solid #ECAC58;
             border-radius: 10px;
             cursor: pointer;
             transition: all 0.25s ease;
@@ -378,11 +428,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             justify-content: center;
             gap: 8px;
             margin-top: 12px;
-            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+            box-shadow: 0 4px 14px rgba(78, 13, 23, 0.35);
         }
         .auth-submit-btn:hover {
-            background: linear-gradient(135deg, #0369A1 0%, #075985 100%);
-            box-shadow: 0 8px 24px rgba(2, 132, 199, 0.45);
+            background: linear-gradient(135deg, #6E1320 0%, #881337 100%);
+            box-shadow: 0 8px 24px rgba(78, 13, 23, 0.45);
             transform: translateY(-2px);
         }
         .auth-footer-links {
@@ -394,7 +444,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             color: #475569;
         }
         .auth-footer-links a {
-            color: #0284C7;
+            color: #881337;
             font-weight: 700;
             text-decoration: none;
         }
@@ -438,11 +488,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             -webkit-backdrop-filter: blur(16px);
             border: 1.5px solid rgba(255, 255, 255, 0.95);
             border-radius: 9999px;
-            color: #103466;
+            color: #4E0D17;
             font-size: 0.86rem;
             font-weight: 700;
             text-decoration: none;
-            box-shadow: 0 8px 20px rgba(7, 25, 47, 0.15), 0 2px 6px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 8px 20px rgba(61, 9, 18, 0.18), 0 2px 6px rgba(0, 0, 0, 0.05);
             cursor: pointer;
             transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
             user-select: none;
@@ -451,9 +501,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .auth-top-action-btn:hover {
             background: #FFFFFF;
-            color: #0284C7;
+            color: #881337;
             transform: translateY(-2px);
-            box-shadow: 0 12px 28px rgba(7, 25, 47, 0.22);
+            box-shadow: 0 12px 28px rgba(61, 9, 18, 0.24);
         }
 
         .auth-top-lang-dropdown {
@@ -491,7 +541,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             border: none;
             background: transparent;
             border-radius: 8px;
-            color: #103466;
+            color: #4E0D17;
             font-size: 0.85rem;
             font-weight: 700;
             cursor: pointer;
@@ -501,18 +551,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .auth-lang-opt:hover {
-            background: #F0F9FF;
-            color: #0284C7;
+            background: #FFF1F2;
+            color: #881337;
         }
 
         .auth-lang-opt.active {
-            background: #E0F2FE;
-            color: #0369A1;
+            background: #FFE4E8;
+            color: #6E1320;
         }
 
         .auth-check {
             margin-left: auto;
-            color: #0284C7;
+            color: #881337;
             font-weight: 800;
         }
 
@@ -616,9 +666,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="auth-field">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
                     <label class="auth-label" for="password" style="margin-bottom: 0;"><?php echo t('adminPasswordLabel'); ?></label>
-                    <a href="<?php echo base_url('admin/forgot_password.php?lang=' . $current_lang); ?>" style="font-size: 0.78rem; font-weight: 700; color: #0284C7; text-decoration: none; transition: all 0.2s ease;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'"><?php echo t('adminForgotPassword'); ?></a>
+                    <a href="<?php echo base_url('admin/forgot_password.php?lang=' . $current_lang); ?>" style="font-size: 0.78rem; font-weight: 700; color: #881337; text-decoration: none; transition: all 0.2s ease;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'"><?php echo t('adminForgotPassword'); ?></a>
                 </div>
-                <input type="password" id="password" name="password" class="auth-input" placeholder="••••••••" required>
+                <div class="auth-password-wrap">
+                    <input type="password" id="password" name="password" class="auth-input" placeholder="••••••••" required>
+                    <button type="button" id="toggleLoginPassword" class="auth-password-toggle" onclick="toggleAuthPassword()" aria-label="Show password" aria-pressed="false" title="Show / Hide Password">
+                        <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                            <line x1="1" y1="1" x2="23" y2="23"></line>
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <button type="submit" class="auth-submit-btn">
@@ -635,6 +698,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <script>
+        function toggleAuthPassword() {
+            const input = document.getElementById('password');
+            const btn = document.getElementById('toggleLoginPassword');
+            if (!input || !btn) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.classList.toggle('is-shown', show);
+            btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+            btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            input.focus();
+        }
+
         function toggleAuthLang(e) {
             if (e) {
                 e.preventDefault();

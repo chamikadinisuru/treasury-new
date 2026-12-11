@@ -17,9 +17,9 @@ $lang = get_current_lang();
 <div class="nwp-inner-container">
 
     <!-- Act Introduction -->
-    <div class="nwp-card-white" style="margin-bottom: 30px;">
+    <div class="nwp-card-white rti-intro-card" style="margin-bottom: 30px;">
         <h2 class="nwp-subhead" data-i18n="rtiIntroHead"><?php echo t('rtiIntroHead'); ?></h2>
-        <p style="font-size: 1rem; line-height: 1.8; color: #334155;" data-i18n="rtiIntroP">
+        <p class="rti-intro-text" style="font-size: 1rem; line-height: 1.8; color: #334155;" data-i18n="rtiIntroP">
             <?php echo t('rtiIntroP'); ?>
         </p>
     </div>
@@ -51,14 +51,14 @@ $lang = get_current_lang();
                     <span class="rti-contact-icon">📞</span>
                     <div>
                         <strong><?php echo $lang === 'en' ? 'Telephone:' : ($lang === 'ta' ? 'தொலைபேசி:' : 'දුරකථන:'); ?></strong> 
-                        <span>+94 (037) 222 3000 / +94 (037) 222 4501</span>
+                        <span><?php echo htmlspecialchars(get_site_setting('rti_officer_phone', '+94 (037) 222 3000 / +94 (037) 222 4501')); ?></span>
                     </div>
                 </div>
                 <div class="rti-contact-line">
                     <span class="rti-contact-icon">✉️</span>
                     <div>
                         <strong><?php echo $lang === 'en' ? 'Email:' : ($lang === 'ta' ? 'மின்னஞ்சல்:' : 'විද්‍යුත් තැපෑල:'); ?></strong> 
-                        <span>rti@treasurynwp.gov.lk</span>
+                        <span><?php echo htmlspecialchars(get_site_setting('rti_officer_email', 'rti@treasurynwp.gov.lk')); ?></span>
                     </div>
                 </div>
             </div>
@@ -144,7 +144,7 @@ $lang = get_current_lang();
                     <?php echo $lang === 'en' ? 'No RTI documents currently published for download.' : ($lang === 'ta' ? 'தற்போது பதிவிறக்கம் செய்ய RTI ஆவணங்கள் எதுவும் இல்லை.' : 'දැනට බාගත කිරීම සඳහා ප්‍රකාශිත RTI ලේඛන හෝ ආකෘති පත්‍ර නොමැත.'); ?>
                 </p>
                 <small style="display: block; margin-top: 6px; color: #94A3B8; font-size: 0.85rem;">
-                    <?php echo $lang === 'en' ? 'Official application forms will appear here once published via the Department Admin Portal.' : ($lang === 'ta' ? 'திணைக்கள நிர்வாக போர்ட்டல் மூலம் வெளியிடப்பட்டவுடன் உத்தியோகபூர்வ படிவங்கள் இங்கு தோன்றும்.' : 'දෙපාර්තමේන්තු පරිපාලන පද්ධතිය මඟින් නව RTI ආකෘති පත්‍ර නිකුත් කළ පසු මෙහි දිස්වනු ඇත.'); ?>
+                    <?php echo $lang === 'en' ? 'Official application forms will appear here once published via the Department Admin Portal.' : ($lang === 'ta' ? 'திணைக்கள நிர்வாக போர்ட்டல் மூலம் வெளியிடப்பட்டவுடன் உத்தியோகபூர்வ படிவங்கள் இங்கு தோன்றும்.' : 'දෙපාර්‍තමේන්තු පරිපාලන පද්ධතිය මඟින් නව RTI ආකෘති පත්‍ර නිකුත් කළ පසු මෙහි දිස්වනු ඇත.'); ?>
                 </small>
             </div>
         <?php endif; ?>

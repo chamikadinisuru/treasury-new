@@ -37,7 +37,7 @@ exit;
                             <th>අදාළ අංශය</th>
                             <th>පණිවිඩය</th>
                             <th>තත්ත්වය</th>
-                            <th>ක්‍රියාමාර්ග</th>
+                            <th>ක්‍රියාමාර්‍ග</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -61,7 +61,7 @@ exit;
                                     <td>
                                         <?php if ($inq['status'] === 'Pending'): ?>
                                             <a href="inquiries.php?action=resolve&id=<?php echo $inq['id']; ?>" class="nwp-table-dl-btn" style="background: #16A34A; font-size: 0.75rem; padding: 4px 10px;">
-                                                සම්පූර්ණයි ✓
+                                                සම්පූර්‍ණයි ✓
                                             </a>
                                         <?php else: ?>
                                             <span style="color: #16A34A; font-weight: 700; font-size: 0.8rem;">Resolved ✓</span>

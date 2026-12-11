@@ -37,7 +37,7 @@ $lang = get_current_lang();
                 <div class="nwp-contact-icon">📞</div>
                 <div>
                     <div class="nwp-contact-label" data-i18n="phoneLabel"><?php echo t('phoneLabel'); ?></div>
-                    <div class="nwp-contact-val">+94 (037) 222 3000 / +94 (037) 222 4500</div>
+                    <?php include __DIR__ . '/../includes/contact_phones_block.php'; ?>
                 </div>
             </div>
 
@@ -45,7 +45,7 @@ $lang = get_current_lang();
                 <div class="nwp-contact-icon">📠</div>
                 <div>
                     <div class="nwp-contact-label" data-i18n="faxLabel"><?php echo t('faxLabel'); ?></div>
-                    <div class="nwp-contact-val">+94 (037) 222 2345</div>
+                    <div class="nwp-contact-val"><?php echo htmlspecialchars(get_site_setting('contact_fax', '+94 (037) 222 2345')); ?></div>
                 </div>
             </div>
 
@@ -53,7 +53,11 @@ $lang = get_current_lang();
                 <div class="nwp-contact-icon">✉️</div>
                 <div>
                     <div class="nwp-contact-label" data-i18n="emailLabel"><?php echo t('emailLabel'); ?></div>
-                    <div class="nwp-contact-val">treasury@nw.gov.lk / info@treasurynwp.gov.lk</div>
+                    <div class="nwp-contact-val"><?php
+                        $em1 = get_site_setting('contact_email', 'treasury@nw.gov.lk');
+                        $em2 = get_site_setting('contact_email_secondary', 'info@treasurynwp.gov.lk');
+                        echo htmlspecialchars($em2 !== '' ? ($em1 . ' / ' . $em2) : $em1);
+                    ?></div>
                 </div>
             </div>
 
@@ -92,12 +96,7 @@ $lang = get_current_lang();
                     <div>
                         <label class="form-label" data-i18n="formDivision"><?php echo t('formDivision'); ?></label>
                         <select name="division" class="form-control">
-                            <option value="General"><?php echo $lang === 'en' ? 'General Inquiries' : ($lang === 'ta' ? 'பொது விசாரணைகள்' : 'සාමාන්‍ය විමසීම්'); ?></option>
-                            <option value="Budget"><?php echo $lang === 'en' ? 'Budget Department' : ($lang === 'ta' ? 'வரவுசெலவுத் திட்டம்' : 'අයවැය අංශය'); ?></option>
-                            <option value="Revenue"><?php echo $lang === 'en' ? 'Revenue & Finance' : ($lang === 'ta' ? 'வருமானம் மற்றும் நிதி' : 'ආදායම් හා මුදල් අංශය'); ?></option>
-                            <option value="Accounts"><?php echo $lang === 'en' ? 'Accounts & Payments' : ($lang === 'ta' ? 'கணக்குகள் மற்றும் கொடுப்பனவுகள்' : 'ගිණුම් හා ගෙවීම් අංශය'); ?></option>
-                            <option value="Audit"><?php echo $lang === 'en' ? 'Internal Audit' : ($lang === 'ta' ? 'உள் தணிக்கை' : 'අභ්‍යන්තර විගණනය'); ?></option>
-                            <option value="RTI"><?php echo $lang === 'en' ? 'Right to Information' : ($lang === 'ta' ? 'தகவல் அறியும் உரிமை' : 'තොරතුරු දැනගැනීමේ අයිතිය'); ?></option>
+                            <?php include __DIR__ . '/../includes/inquiry_division_options.php'; ?>
                         </select>
                     </div>
                 </div>

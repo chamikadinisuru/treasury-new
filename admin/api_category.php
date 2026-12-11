@@ -28,20 +28,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
-        $core_cats = ['circular', 'rate_book', 'form', 'gazette', 'payment', 'rti'];
-        if (in_array(strtolower($cat_key), $core_cats)) {
-            echo json_encode(['success' => false, 'message' => 'Core system category cannot be deleted.']);
-            exit;
-        }
-
         try {
             // Delete from treasury_categories
             $del = $db->prepare("DELETE FROM treasury_categories WHERE category_key = ?");
             $del->execute([$cat_key]);
 
-            // Update any documents with this category to circular so they are not orphaned or resurrected
-            $upd = $db->prepare("UPDATE treasury_downloads SET category = 'circular' WHERE category = ?");
-            $upd->execute([$cat_key]);
+            // Move any documents in the deleted category to 'circular' (or 'general' if 'circular' was deleted)
+            $fallbackCat = (strtolower($cat_key) === 'circular') ? 'general' : 'circular';
+            $upd = $db->prepare("UPDATE treasury_downloads SET category = ? WHERE category = ?");
+            $upd->execute([$fallbackCat, $cat_key]);
 
             echo json_encode([
                 'success' => true,
@@ -56,6 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // 2. ADD / UPDATE CATEGORY
+    $cat_id_in   = (int)($_POST['category_id'] ?? 0);
     $cat_name    = trim($_POST['category_name'] ?? '');
     $cat_name_si = trim($_POST['category_name_si'] ?? '');
     $cat_name_ta = trim($_POST['category_name_ta'] ?? '');
@@ -87,26 +83,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Ensure table exists
         get_all_categories();
 
-        // Check if category_key already exists
-        $stmt = $db->prepare("SELECT * FROM treasury_categories WHERE category_key = ?");
-        $stmt->execute([$cat_key]);
-        $existing = $stmt->fetch();
+        $is_update = false;
+        if ($cat_id_in > 0) {
+            $stmtById = $db->prepare("SELECT * FROM treasury_categories WHERE id = ?");
+            $stmtById->execute([$cat_id_in]);
+            $existing = $stmtById->fetch();
+            if ($existing) {
+                $is_update = true;
+                $cat_key = $existing['category_key'];
+                $upd = $db->prepare("UPDATE treasury_categories SET name = ?, name_si = ?, name_ta = ?, icon = ? WHERE id = ?");
+                $upd->execute([$cat_name, $cat_name_si, $cat_name_ta, $cat_icon, $existing['id']]);
+                $cat_id = $existing['id'];
+            }
+        }
 
-        if ($existing) {
-            // Update existing
-            $upd = $db->prepare("UPDATE treasury_categories SET name = ?, name_si = ?, name_ta = ?, icon = ? WHERE id = ?");
-            $upd->execute([$cat_name, $cat_name_si, $cat_name_ta, $cat_icon, $existing['id']]);
-            $cat_id = $existing['id'];
-        } else {
-            $maxOrd = (int)$db->query("SELECT MAX(display_order) FROM treasury_categories")->fetchColumn();
-            $ins = $db->prepare("INSERT INTO treasury_categories (category_key, name, name_si, name_ta, icon, display_order) VALUES (?, ?, ?, ?, ?, ?)");
-            $ins->execute([$cat_key, $cat_name, $cat_name_si, $cat_name_ta, $cat_icon, $maxOrd + 1]);
-            $cat_id = $db->lastInsertId();
+        if (!$is_update) {
+            // Check if category_key already exists
+            $stmt = $db->prepare("SELECT * FROM treasury_categories WHERE category_key = ?");
+            $stmt->execute([$cat_key]);
+            $existing = $stmt->fetch();
+
+            if ($existing) {
+                $is_update = true;
+                $upd = $db->prepare("UPDATE treasury_categories SET name = ?, name_si = ?, name_ta = ?, icon = ? WHERE id = ?");
+                $upd->execute([$cat_name, $cat_name_si, $cat_name_ta, $cat_icon, $existing['id']]);
+                $cat_id = $existing['id'];
+            } else {
+                $maxOrd = (int)$db->query("SELECT MAX(display_order) FROM treasury_categories")->fetchColumn();
+                $ins = $db->prepare("INSERT INTO treasury_categories (category_key, name, name_si, name_ta, icon, display_order) VALUES (?, ?, ?, ?, ?, ?)");
+                $ins->execute([$cat_key, $cat_name, $cat_name_si, $cat_name_ta, $cat_icon, $maxOrd + 1]);
+                $cat_id = $db->lastInsertId();
+            }
         }
 
         echo json_encode([
             'success' => true,
-            'message' => 'Category saved successfully!',
+            'updated' => $is_update,
+            'message' => $is_update ? 'Category updated successfully!' : 'Category saved successfully!',
             'category' => [
                 'id' => (int)$cat_id,
                 'category_key' => $cat_key,

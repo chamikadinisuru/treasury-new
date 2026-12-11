@@ -70,7 +70,7 @@ async function nwpTranslateText(text, targetLang, srcLang = 'auto') {
 
     let translated = '';
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2000); // Max 2s timeout to prevent UI freezes
+    const timeoutId = setTimeout(() => controller.abort(), 4000);
 
     // 1. Google Translate GTX Public Endpoint
     try {
@@ -88,6 +88,24 @@ async function nwpTranslateText(text, targetLang, srcLang = 'auto') {
         }
     } catch(e) {
         clearTimeout(timeoutId);
+    }
+
+    // 2. MyMemory Fallback if GTX failed or returned identical text
+    if (!translated || translated === text) {
+        try {
+            const detectedSrc = srcLang === 'auto'
+                ? (/[\u0D80-\u0DFF]/.test(text) ? 'si' : (/[\u0B80-\u0BFF]/.test(text) ? 'ta' : 'en'))
+                : srcLang;
+            if (detectedSrc !== targetLang) {
+                const memUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${detectedSrc}|${targetLang}`;
+                const res2 = await fetch(memUrl);
+                if (res2.ok) {
+                    const data2 = await res2.json();
+                    const out2 = data2?.responseData?.translatedText?.trim() || '';
+                    if (out2 && out2 !== text) translated = out2;
+                }
+            }
+        } catch(e2) {}
     }
 
     if (translated && translated !== text) {
@@ -175,6 +193,456 @@ if ('requestIdleCallback' in window) {
     setTimeout(nwpAutoTranslateDynamicElements, 400);
 }
 
+// Treasury Print Protected Download PIN Modal
+let nwpPinCooldownTimer = null;
+
+function nwpClearPinCooldown() {
+    if (nwpPinCooldownTimer) {
+        clearInterval(nwpPinCooldownTimer);
+        nwpPinCooldownTimer = null;
+    }
+    const submitBtn = document.getElementById('nwpPinSubmitBtn');
+    if (submitBtn) submitBtn.disabled = false;
+}
+
+function nwpStartPinCooldown(seconds, message) {
+    nwpClearPinCooldown();
+    const errEl = document.getElementById('nwpPinError');
+    const submitBtn = document.getElementById('nwpPinSubmitBtn');
+    const pinInput = document.getElementById('nwpPinInput');
+    let remaining = parseInt(seconds, 10) || 0;
+    if (remaining <= 0 || !errEl) return;
+
+    const template = String(message || '').replace(String(remaining), '{sec}');
+    if (submitBtn) submitBtn.disabled = true;
+
+    const renderTick = () => {
+        errEl.textContent = template.includes('{sec}')
+            ? template.replace('{sec}', String(remaining))
+            : `Please try again in ${remaining}s.`;
+        errEl.classList.add('is-visible');
+    };
+
+    renderTick();
+    nwpPinCooldownTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+            nwpClearPinCooldown();
+            errEl.textContent = '';
+            errEl.classList.remove('is-visible');
+            if (pinInput) pinInput.focus();
+        } else {
+            renderTick();
+        }
+    }, 1000);
+}
+
+function nwpOpenPinModal(el, event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    nwpClearPinCooldown();
+    const modal = document.getElementById('nwpPinModal');
+    if (!modal) return false;
+
+    const docId = el.getAttribute('data-doc-id') || '';
+    const docTitle = el.getAttribute('data-doc-title') || '';
+    const idInput = document.getElementById('nwpPinDocId');
+    const titleEl = document.getElementById('nwpPinDocTitle');
+    const pinInput = document.getElementById('nwpPinInput');
+    const errEl = document.getElementById('nwpPinError');
+
+    if (idInput) idInput.value = docId;
+    if (titleEl) titleEl.textContent = docTitle;
+    if (pinInput) {
+        pinInput.value = '';
+        pinInput.type = 'password';
+    }
+    const toggleBtn = document.getElementById('nwpPinToggleBtn');
+    if (toggleBtn) {
+        toggleBtn.classList.remove('is-shown');
+        toggleBtn.setAttribute('aria-pressed', 'false');
+        toggleBtn.setAttribute('aria-label', 'Show PIN');
+    }
+    if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.remove('is-visible');
+    }
+
+    nwpSwitchDlMode('pin');
+    nwpResetPublicOtpStep();
+
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    if (pinInput) {
+        setTimeout(() => pinInput.focus(), 60);
+    }
+    return false;
+}
+
+function nwpSwitchDlMode(mode) {
+    const isPub = (mode === 'public');
+    const tabPin = document.getElementById('nwpModeTabPin');
+    const tabPub = document.getElementById('nwpModeTabPublic');
+    const panelPin = document.getElementById('nwpDlPanelPin');
+    const panelPub = document.getElementById('nwpDlPanelPublic');
+    if (tabPin) tabPin.classList.toggle('active', !isPub);
+    if (tabPub) tabPub.classList.toggle('active', isPub);
+    if (panelPin) panelPin.style.display = isPub ? 'none' : 'block';
+    if (panelPub) panelPub.style.display = isPub ? 'block' : 'none';
+}
+
+let nwpPubOtpTimerId = null;
+
+function nwpClearPublicOtpTimer() {
+    if (nwpPubOtpTimerId) {
+        clearInterval(nwpPubOtpTimerId);
+        nwpPubOtpTimerId = null;
+    }
+}
+
+function nwpStartPublicOtpTimer(seconds) {
+    nwpClearPublicOtpTimer();
+    let remaining = Math.max(0, parseInt(seconds, 10) || 300);
+    const timerEl = document.getElementById('nwpPubOtpTimer');
+    const cdEl = document.getElementById('nwpPubOtpCountdown');
+    const verifyBtn = document.getElementById('nwpPubVerifyBtn');
+    const otpInput = document.getElementById('nwpPubOtpInput');
+    const resendBtn = document.getElementById('nwpPubResendBtn');
+    const errEl = document.getElementById('nwpPubStep2Error');
+
+    if (timerEl) timerEl.classList.remove('is-warning');
+    if (verifyBtn) verifyBtn.disabled = false;
+    if (otpInput) otpInput.disabled = false;
+    if (resendBtn) resendBtn.style.display = 'none';
+
+    const renderTick = () => {
+        const mins = String(Math.floor(remaining / 60)).padStart(2, '0');
+        const secs = String(remaining % 60).padStart(2, '0');
+        if (cdEl) cdEl.textContent = mins + ':' + secs;
+        if (timerEl) timerEl.classList.toggle('is-warning', remaining <= 30);
+
+        if (remaining <= 0) {
+            nwpClearPublicOtpTimer();
+            if (verifyBtn) verifyBtn.disabled = true;
+            if (otpInput) otpInput.disabled = true;
+            if (resendBtn) resendBtn.style.display = 'inline-block';
+            if (errEl && timerEl) {
+                errEl.textContent = timerEl.getAttribute('data-expired-msg') || 'OTP expired.';
+                errEl.classList.add('is-visible');
+            }
+        }
+    };
+
+    renderTick();
+    nwpPubOtpTimerId = setInterval(() => {
+        remaining--;
+        renderTick();
+    }, 1000);
+}
+
+function nwpResetPublicOtpStep() {
+    nwpClearPublicOtpTimer();
+    const s1 = document.getElementById('nwpPubStep1Form');
+    const s2 = document.getElementById('nwpPubStep2Form');
+    const e1 = document.getElementById('nwpPubStep1Error');
+    const e2 = document.getElementById('nwpPubStep2Error');
+    const otpInput = document.getElementById('nwpPubOtpInput');
+    const verifyBtn = document.getElementById('nwpPubVerifyBtn');
+    if (s1) s1.style.display = 'block';
+    if (s2) s2.style.display = 'none';
+    if (e1) { e1.textContent = ''; e1.classList.remove('is-visible'); }
+    if (e2) { e2.textContent = ''; e2.classList.remove('is-visible'); }
+    if (otpInput) { otpInput.value = ''; otpInput.disabled = false; }
+    if (verifyBtn) verifyBtn.disabled = false;
+}
+
+function nwpSendPublicOtp(event) {
+    if (event) event.preventDefault();
+    const modal = document.getElementById('nwpPinModal');
+    const docId = document.getElementById('nwpPinDocId')?.value || '';
+    const fullName = (document.getElementById('nwpPubName')?.value || '').trim();
+    const nic = (document.getElementById('nwpPubNic')?.value || '').trim();
+    const mobile = (document.getElementById('nwpPubMobile')?.value || '').trim();
+    const email = (document.getElementById('nwpPubEmail')?.value || '').trim();
+    const errEl = document.getElementById('nwpPubStep1Error');
+    const btn = document.getElementById('nwpPubSendBtn');
+
+    if (errEl) { errEl.textContent = ''; errEl.classList.remove('is-visible'); }
+    if (!fullName || !nic || !mobile || !email) {
+        if (errEl) { errEl.textContent = 'Please fill in all fields.'; errEl.classList.add('is-visible'); }
+        return false;
+    }
+
+    const endpoint = modal?.getAttribute('data-endpoint') || 'download_protected.php';
+    if (btn) btn.disabled = true;
+
+    fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            action: 'send_public_otp',
+            id: docId,
+            full_name: fullName,
+            nic: nic,
+            mobile: mobile,
+            email: email
+        })
+    })
+    .then(r => r.json())
+    .then(res => {
+        if (res && res.success) {
+            const s1 = document.getElementById('nwpPubStep1Form');
+            const s2 = document.getElementById('nwpPubStep2Form');
+            const msgEl = document.getElementById('nwpPubOtpSentMsg');
+            if (msgEl) msgEl.textContent = res.message || ('OTP sent to ' + email);
+            if (s1) s1.style.display = 'none';
+            if (s2) s2.style.display = 'block';
+            nwpStartPublicOtpTimer(res.expires_in || 300);
+            setTimeout(() => document.getElementById('nwpPubOtpInput')?.focus(), 60);
+        } else {
+            if (errEl) {
+                errEl.textContent = (res && res.message) ? res.message : 'Failed to send OTP.';
+                errEl.classList.add('is-visible');
+            }
+        }
+    })
+    .catch(() => {
+        if (errEl) {
+            errEl.textContent = modal?.getAttribute('data-err-net') || 'Connection error.';
+            errEl.classList.add('is-visible');
+        }
+    })
+    .finally(() => { if (btn) btn.disabled = false; });
+    return false;
+}
+
+function nwpVerifyPublicOtp(event) {
+    if (event) event.preventDefault();
+    const modal = document.getElementById('nwpPinModal');
+    const docId = document.getElementById('nwpPinDocId')?.value || '';
+    const otp = (document.getElementById('nwpPubOtpInput')?.value || '').trim();
+    const errEl = document.getElementById('nwpPubStep2Error');
+    const btn = document.getElementById('nwpPubVerifyBtn');
+
+    if (errEl) { errEl.textContent = ''; errEl.classList.remove('is-visible'); }
+    if (!otp) {
+        if (errEl) { errEl.textContent = 'Please enter the 6-digit OTP.'; errEl.classList.add('is-visible'); }
+        return false;
+    }
+
+    const endpoint = modal?.getAttribute('data-endpoint') || 'download_protected.php';
+    if (btn) btn.disabled = true;
+
+    fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            action: 'verify_public_otp',
+            id: docId,
+            otp: otp
+        })
+    })
+    .then(r => r.json())
+    .then(res => {
+        if (res && res.success && res.download_url) {
+            nwpClosePinModal();
+            window.location.href = res.download_url;
+        } else {
+            if (errEl) {
+                errEl.textContent = (res && res.message) ? res.message : 'Invalid OTP.';
+                errEl.classList.add('is-visible');
+            }
+        }
+    })
+    .catch(() => {
+        if (errEl) {
+            errEl.textContent = modal?.getAttribute('data-err-net') || 'Connection error.';
+            errEl.classList.add('is-visible');
+        }
+    })
+    .finally(() => { if (btn) btn.disabled = false; });
+    return false;
+}
+
+function nwpClosePinModal() {
+    nwpClearPinCooldown();
+    nwpClearPublicOtpTimer();
+    const modal = document.getElementById('nwpPinModal');
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+}
+
+function nwpTogglePinVisibility() {
+    const pinInput = document.getElementById('nwpPinInput');
+    const toggleBtn = document.getElementById('nwpPinToggleBtn');
+    if (!pinInput || !toggleBtn) return;
+
+    const show = pinInput.type === 'password';
+    pinInput.type = show ? 'text' : 'password';
+    toggleBtn.classList.toggle('is-shown', show);
+    toggleBtn.setAttribute('aria-pressed', show ? 'true' : 'false');
+    toggleBtn.setAttribute('aria-label', show ? 'Hide PIN' : 'Show PIN');
+    pinInput.focus();
+}
+
+function nwpSubmitPinDownload(event) {
+    if (event) event.preventDefault();
+    const modal = document.getElementById('nwpPinModal');
+    const docId = document.getElementById('nwpPinDocId')?.value || '';
+    const pinInput = document.getElementById('nwpPinInput');
+    const errEl = document.getElementById('nwpPinError');
+    const submitBtn = document.getElementById('nwpPinSubmitBtn');
+    const pin = pinInput ? pinInput.value.trim() : '';
+
+    if (!pin) {
+        if (errEl) {
+            errEl.textContent = modal?.getAttribute('data-err-empty') || 'Please enter the PIN.';
+            errEl.classList.add('is-visible');
+        }
+        return false;
+    }
+
+    const endpoint = modal?.getAttribute('data-endpoint') || '/download_protected.php';
+    let isCooldownActive = false;
+    if (submitBtn) submitBtn.disabled = true;
+    if (errEl) errEl.classList.remove('is-visible');
+
+    fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: docId, pin: pin })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data && data.success && data.download_url) {
+            nwpClosePinModal();
+            window.location.href = data.download_url;
+        } else if (data && Number(data.retry_after) > 0) {
+            isCooldownActive = true;
+            nwpStartPinCooldown(Number(data.retry_after), data.message);
+        } else {
+            if (errEl) {
+                errEl.textContent = (data && data.message) ? data.message : 'Incorrect PIN.';
+                errEl.classList.add('is-visible');
+            }
+            if (pinInput) {
+                pinInput.select();
+                pinInput.focus();
+            }
+        }
+    })
+    .catch(() => {
+        if (errEl) {
+            errEl.textContent = modal?.getAttribute('data-err-net') || 'Connection error.';
+            errEl.classList.add('is-visible');
+        }
+    })
+    .finally(() => {
+        if (submitBtn && !isCooldownActive) submitBtn.disabled = false;
+    });
+
+    return false;
+}
+
+document.addEventListener('click', function(e) {
+    const modal = document.getElementById('nwpPinModal');
+    if (modal && modal.classList.contains('is-open') && e.target === modal) {
+        nwpClosePinModal();
+    }
+});
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        nwpClosePinModal();
+    }
+});
+
+// Desktop Font Size Switcher (Web Only)
+const NWP_DEFAULT_FONT_PX = 17;
+const NWP_ALLOWED_FONT_SIZES = [15, 17, 19];
+
+function nwpApplyFontSize(px, save = true) {
+    const parsed = parseInt(px, 10);
+    const chosen = NWP_ALLOWED_FONT_SIZES.includes(parsed) ? parsed : NWP_DEFAULT_FONT_PX;
+    const isTamil = (document.documentElement.getAttribute('lang') === 'ta');
+    const effectivePx = isTamil ? (chosen - 1.5) : chosen;
+    if (window.innerWidth > 960) {
+        document.documentElement.style.fontSize = effectivePx + 'px';
+    } else {
+        document.documentElement.style.fontSize = '';
+    }
+    if (save) {
+        try {
+            localStorage.setItem('nwp_font_size', String(chosen));
+        } catch (e) {}
+    }
+    const badge = document.getElementById('nwp-font-badge');
+    if (badge) {
+        const pct = Math.round((chosen / NWP_DEFAULT_FONT_PX) * 100);
+        badge.textContent = pct + '%';
+    }
+    document.querySelectorAll('.font-preset-item').forEach(btn => {
+        const sz = parseInt(btn.getAttribute('data-size'), 10);
+        btn.classList.toggle('active', sz === chosen);
+    });
+}
+
+function nwpToggleFontDropdown(event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    const langDd = document.getElementById('nav-lang-dropdown');
+    if (langDd) langDd.classList.remove('is-open');
+    const fontDd = document.getElementById('nav-font-dropdown');
+    if (fontDd) {
+        const isOpen = fontDd.classList.toggle('is-open');
+        const btn = fontDd.querySelector('.nav-font-trigger');
+        if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+}
+
+function nwpSetFontSize(px, event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    nwpApplyFontSize(px, true);
+}
+
+function nwpAdjustFontSize(delta, event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    let current = NWP_DEFAULT_FONT_PX;
+    try {
+        const saved = parseInt(localStorage.getItem('nwp_font_size'), 10);
+        if (!isNaN(saved)) current = saved;
+    } catch (e) {}
+    nwpApplyFontSize(current + delta, true);
+}
+
+(function initNwpFontSize() {
+    let saved = NWP_DEFAULT_FONT_PX;
+    try {
+        const v = parseInt(localStorage.getItem('nwp_font_size'), 10);
+        if (!isNaN(v)) saved = v;
+    } catch (e) {}
+    nwpApplyFontSize(saved, false);
+    window.addEventListener('resize', function() {
+        let cur = NWP_DEFAULT_FONT_PX;
+        try {
+            const v = parseInt(localStorage.getItem('nwp_font_size'), 10);
+            if (!isNaN(v)) cur = v;
+        } catch (e) {}
+        nwpApplyFontSize(cur, false);
+    });
+})();
+
 // Language Dropdown Toggle
 function nwpToggleLangDropdown(event) {
     if (event) {
@@ -182,6 +650,8 @@ function nwpToggleLangDropdown(event) {
         event.stopPropagation();
     }
     nwpCloseMobileMenu();
+    const fontDd = document.getElementById('nav-font-dropdown');
+    if (fontDd) fontDd.classList.remove('is-open');
     const dd = document.getElementById('nav-lang-dropdown');
     if (dd) {
         dd.classList.toggle('is-open');
@@ -189,6 +659,10 @@ function nwpToggleLangDropdown(event) {
 }
 
 document.addEventListener('click', function(e) {
+    const fontDd = document.getElementById('nav-font-dropdown');
+    if (fontDd && !fontDd.contains(e.target)) {
+        fontDd.classList.remove('is-open');
+    }
     const dd = document.getElementById('nav-lang-dropdown');
     if (dd && !dd.contains(e.target)) {
         dd.classList.remove('is-open');
@@ -261,20 +735,22 @@ function nwpInitCurvedBottomNav() {
         const w = nav.offsetWidth;
         if (!w) return;
         const h = nav.offsetHeight || 60;
-        const r = Math.min(24, Math.floor(h * 0.4)); // corner radius of floating dock
-        const nw = 38; // half notch width
-        const nd = 26; // notch depth
+        const r = Math.min(20, Math.floor(h * 0.35)); // corner radius of floating dock
+        const nd = 22; // notch depth matching 40px floating circle
+        const halfW = Math.max(14, Math.min(30, c - r, (w - r) - c));
 
-        // Ensure notch smoothly stays within bar bounds
-        const l = Math.max(r, c - nw);
-        const r_edge = Math.min(w - r, c + nw);
+        // Symmetric scoop bounds centered on c
+        const l = c - halfW;
+        const r_edge = c + halfW;
+        const cpOut = halfW * 0.42;
+        const cpIn = halfW * 0.52;
 
-        // SVG Path: Floating dock with smooth scooped concave cutout at the active tab
-        const d = `M ${r} 0 L ${l} 0 C ${l + 14} 0, ${c - 20} ${nd}, ${c} ${nd} C ${c + 20} ${nd}, ${r_edge - 14} 0, ${r_edge} 0 L ${w - r} 0 Q ${w} 0 ${w} ${r} L ${w} ${h - r} Q ${w} ${h} ${w - r} ${h} L ${r} ${h} Q 0 ${h} 0 ${h - r} L 0 ${r} Q 0 0 ${r} 0 Z`;
+        // SVG Path: Floating dock with smooth symmetric concave cutout at the active tab
+        const d = `M ${r} 0 L ${l} 0 C ${l + cpOut} 0, ${c - cpIn} ${nd}, ${c} ${nd} C ${c + cpIn} ${nd}, ${r_edge - cpOut} 0, ${r_edge} 0 L ${w - r} 0 Q ${w} 0 ${w} ${r} L ${w} ${h - r} Q ${w} ${h} ${w - r} ${h} L ${r} ${h} Q 0 ${h} 0 ${h - r} L 0 ${r} Q 0 0 ${r} 0 Z`;
         pathEl.setAttribute('d', d);
 
-        // White Contour Rim tracing the scoop
-        const rimD = `M ${l} 0 C ${l + 14} 0, ${c - 20} ${nd}, ${c} ${nd} C ${c + 20} ${nd}, ${r_edge - 14} 0, ${r_edge} 0`;
+        // White Contour Rim tracing the symmetric scoop
+        const rimD = `M ${l} 0 C ${l + cpOut} 0, ${c - cpIn} ${nd}, ${c} ${nd} C ${c + cpIn} ${nd}, ${r_edge - cpOut} 0, ${r_edge} 0`;
         rimEl.setAttribute('d', rimD);
 
         // Move the floating circular button (using setProperty to ensure precedence)
@@ -487,8 +963,8 @@ function nwpInitFeaturedDownloadsSlider() {
 // 3. Main Initialization
 document.addEventListener('DOMContentLoaded', function() {
     document.documentElement.classList.add('js-ready');
-    nwpInitCurvedBottomNav();
-    nwpInitFeaturedDownloadsSlider();
+    try { nwpInitCurvedBottomNav(); } catch (e) { console.error('BottomNav init error:', e); }
+    try { nwpInitFeaturedDownloadsSlider(); } catch (e) { console.error('Slider init error:', e); }
 
     // Prevent annoying hero scroll-down on page load / language switch
     if (window.location.hash === '#section-home') {
@@ -675,32 +1151,134 @@ document.addEventListener('DOMContentLoaded', function() {
     const filterPills = document.querySelectorAll('.nwp-filter-pills .nwp-pill');
     const tableRows = document.querySelectorAll('#nwpMasterTable tbody tr');
     const noResults = document.getElementById('nwpNoResults');
+    const dateFilterBar = document.getElementById('nwpTreasuryDateFilter');
+    const filterInstSelect = document.getElementById('nwpFilterInstitution');
+    const filterYearSelect = document.getElementById('nwpFilterYear');
+    const filterMonthSelect = document.getElementById('nwpFilterMonth');
+    const dateResetBtn = document.getElementById('nwpDateFilterReset');
+    const instDropdown = document.getElementById('nwpInstDropdown');
+    const instTrigger = document.getElementById('nwpInstTrigger');
+    const instItems = instDropdown ? instDropdown.querySelectorAll('.nwp-custom-dd-item') : [];
+    const instSelected = document.getElementById('nwpInstSelected');
+
+    function resetInstMobileDropdown() {
+        if (!instDropdown) return;
+        const defLabel = instDropdown.getAttribute('data-default-label') || 'All Institutions';
+        instItems.forEach((i, idx) => {
+            i.classList.toggle('active', idx === 0);
+            i.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+        });
+        if (instSelected) {
+            instSelected.innerHTML = `<span class="nwp-dd-text">${defLabel}</span>`;
+        }
+    }
 
     let activeCategory = 'all';
 
     function filterTable() {
         if (!tableRows.length) return;
+        const isTreasuryPrint = (activeCategory.toLowerCase() === 'treasury_print');
+        if (dateFilterBar) {
+            dateFilterBar.style.display = isTreasuryPrint ? 'flex' : 'none';
+            if (!isTreasuryPrint) {
+                if (filterInstSelect) filterInstSelect.value = 'all';
+                resetInstMobileDropdown();
+                if (filterYearSelect) filterYearSelect.value = 'all';
+                if (filterMonthSelect) filterMonthSelect.value = 'all';
+            }
+        }
+
         const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        const selectedInst = (isTreasuryPrint && filterInstSelect) ? filterInstSelect.value : 'all';
+        const selectedYear = (isTreasuryPrint && filterYearSelect) ? filterYearSelect.value : 'all';
+        const selectedMonth = (isTreasuryPrint && filterMonthSelect) ? filterMonthSelect.value : 'all';
         let visibleCount = 0;
 
         tableRows.forEach(row => {
             const rowCat = (row.getAttribute('data-category') || '').toLowerCase();
-            const rowText = row.innerText.toLowerCase();
+            const rowCats = rowCat.split(/\s+/).filter(Boolean);
+            const rowInst = (row.getAttribute('data-institution') || '').trim();
+            const rowYear = (row.getAttribute('data-year') || '');
+            const rowMonth = (row.getAttribute('data-month') || '');
+            const rowText = (row.textContent || '').toLowerCase();
 
-            const matchesCategory = (activeCategory === 'all' || rowCat.includes(activeCategory.toLowerCase()));
+            const matchesCategory = (activeCategory === 'all' || rowCats.includes(activeCategory.toLowerCase()));
             const matchesQuery = !query || rowText.includes(query);
+            const matchesInst = (selectedInst === 'all' || rowInst === selectedInst);
+            const matchesYear = (selectedYear === 'all' || rowYear === selectedYear);
+            const matchesMonth = (selectedMonth === 'all' || rowMonth === selectedMonth);
 
-            if (matchesCategory && matchesQuery) {
-                row.style.display = '';
+            if (matchesCategory && matchesQuery && matchesInst && matchesYear && matchesMonth) {
+                row.classList.remove('nwp-row-hidden');
+                row.style.removeProperty('display');
                 visibleCount++;
             } else {
-                row.style.display = 'none';
+                row.classList.add('nwp-row-hidden');
+                row.style.setProperty('display', 'none', 'important');
             }
         });
 
         if (noResults) {
             noResults.style.display = visibleCount === 0 ? 'block' : 'none';
         }
+    }
+
+    if (filterInstSelect) filterInstSelect.addEventListener('change', filterTable);
+    if (filterYearSelect) filterYearSelect.addEventListener('change', filterTable);
+    if (filterMonthSelect) filterMonthSelect.addEventListener('change', filterTable);
+    if (dateResetBtn) {
+        dateResetBtn.addEventListener('click', function() {
+            if (filterInstSelect) filterInstSelect.value = 'all';
+            resetInstMobileDropdown();
+            if (filterYearSelect) filterYearSelect.value = 'all';
+            if (filterMonthSelect) filterMonthSelect.value = 'all';
+            filterTable();
+        });
+    }
+
+    if (instDropdown && instTrigger) {
+        instTrigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const isOpen = instDropdown.classList.contains('is-open');
+            instDropdown.classList.toggle('is-open', !isOpen);
+            instTrigger.setAttribute('aria-expanded', !isOpen ? 'true' : 'false');
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!instDropdown.contains(e.target)) {
+                instDropdown.classList.remove('is-open');
+                instTrigger.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        instItems.forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const val = this.getAttribute('data-value') || 'all';
+                const iconEl = this.querySelector('.nwp-dd-item-icon');
+                const titleEl = this.querySelector('.nwp-dd-item-title');
+                const codeText = iconEl ? iconEl.textContent.trim() : '';
+                const titleText = titleEl ? titleEl.textContent.trim() : val;
+
+                instItems.forEach(i => {
+                    i.classList.remove('active');
+                    i.setAttribute('aria-selected', 'false');
+                });
+                this.classList.add('active');
+                this.setAttribute('aria-selected', 'true');
+
+                if (instSelected) {
+                    const displayTxt = (val === 'all') ? titleText : `${codeText} - ${titleText}`;
+                    instSelected.innerHTML = `<span class="nwp-dd-text">${displayTxt}</span>`;
+                }
+
+                instDropdown.classList.remove('is-open');
+                instTrigger.setAttribute('aria-expanded', 'false');
+
+                if (filterInstSelect) filterInstSelect.value = val;
+                filterTable();
+            });
+        });
     }
 
     if (searchInput) {
@@ -714,7 +1292,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Custom Mobile Category Dropdown Logic (Beautiful UI & Zero Side-Scroll)
     const customDropdown = document.getElementById('nwpCustomDropdown');
     const dropdownTrigger = document.getElementById('nwpDropdownTrigger');
-    const dropdownItems = document.querySelectorAll('.nwp-custom-dd-item');
+    const dropdownItems = customDropdown ? customDropdown.querySelectorAll('.nwp-custom-dd-item') : [];
     const dropdownSelected = document.getElementById('nwpDropdownSelected');
 
     if (customDropdown && dropdownTrigger) {
@@ -779,39 +1357,41 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Desktop Filter Pills
-    if (filterPills) {
-        filterPills.forEach(pill => {
-            pill.addEventListener('click', function(e) {
-                if (e) e.preventDefault();
-                filterPills.forEach(p => p.classList.remove('active'));
-                this.classList.add('active');
-                activeCategory = this.getAttribute('data-filter') || 'all';
+    // Desktop Filter Pills (event delegation so it always works)
+    const categoryFiltersContainer = document.getElementById('nwpCategoryFilters');
+    if (categoryFiltersContainer) {
+        categoryFiltersContainer.addEventListener('click', function(e) {
+            const pill = e.target.closest('.nwp-pill');
+            if (!pill) return;
+            e.preventDefault();
+            const currentPills = categoryFiltersContainer.querySelectorAll('.nwp-pill');
+            currentPills.forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+            activeCategory = (pill.getAttribute('data-filter') || 'all').trim();
 
-                // Sync custom dropdown
-                if (dropdownItems) {
-                    dropdownItems.forEach(item => {
-                        if (item.getAttribute('data-value') === activeCategory) {
-                            item.classList.add('active');
-                            item.setAttribute('aria-selected', 'true');
-                            const icon = item.querySelector('.nwp-dd-item-icon') ? item.querySelector('.nwp-dd-item-icon').innerHTML : '📁';
-                            const title = item.querySelector('.nwp-dd-item-title') ? item.querySelector('.nwp-dd-item-title').innerText : activeCategory;
-                            if (dropdownSelected) {
-                                dropdownSelected.innerHTML = `<span class="nwp-dd-icon">${icon}</span> <span class="nwp-dd-text">${title}</span>`;
-                            }
-                        } else {
-                            item.classList.remove('active');
-                            item.setAttribute('aria-selected', 'false');
+            // Sync custom dropdown
+            if (dropdownItems) {
+                dropdownItems.forEach(item => {
+                    if (item.getAttribute('data-value') === activeCategory) {
+                        item.classList.add('active');
+                        item.setAttribute('aria-selected', 'true');
+                        const icon = item.querySelector('.nwp-dd-item-icon') ? item.querySelector('.nwp-dd-item-icon').innerHTML : '📁';
+                        const title = item.querySelector('.nwp-dd-item-title') ? item.querySelector('.nwp-dd-item-title').innerText : activeCategory;
+                        if (dropdownSelected) {
+                            dropdownSelected.innerHTML = `<span class="nwp-dd-icon">${icon}</span> <span class="nwp-dd-text">${title}</span>`;
                         }
-                    });
-                }
+                    } else {
+                        item.classList.remove('active');
+                        item.setAttribute('aria-selected', 'false');
+                    }
+                });
+            }
 
-                if (categorySelect) {
-                    categorySelect.value = activeCategory;
-                }
+            if (categorySelect) {
+                categorySelect.value = activeCategory;
+            }
 
-                filterTable();
-            });
+            filterTable();
         });
     }
 
@@ -926,11 +1506,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             }, {
                 root: null,
-                threshold: 0.05,
-                rootMargin: '0px 0px 80px 0px'
+                threshold: 0.08,
+                rootMargin: '0px 0px -40px 0px'
             });
 
-            revealElements.forEach(el => revealObserver.observe(el));
+            revealElements.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight - 20 && rect.bottom > 0) {
+                    requestAnimationFrame(() => el.classList.add('is-revealed'));
+                } else {
+                    revealObserver.observe(el);
+                }
+            });
         } else {
             // Fallback for ancient browsers
             revealElements.forEach(el => el.classList.add('is-revealed'));
@@ -988,4 +1575,33 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
+
+    // Real-time Analytics: Heartbeat + Download Click Tracking
+    if (window.NWP_ANALYTICS && window.NWP_ANALYTICS.endpoint) {
+        const analyticsUrl = window.NWP_ANALYTICS.endpoint;
+        const analyticsPage = window.NWP_ANALYTICS.page || 'home';
+
+        const sendAnalytics = (type, label) => {
+            const payload = new URLSearchParams({ type, page: analyticsPage, label: label || '' });
+            if (navigator.sendBeacon) {
+                navigator.sendBeacon(analyticsUrl, payload);
+            } else {
+                fetch(analyticsUrl, { method: 'POST', body: payload, keepalive: true }).catch(() => {});
+            }
+        };
+
+        setInterval(() => {
+            if (!document.hidden) {
+                sendAnalytics('heartbeat', '');
+            }
+        }, 25000);
+
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a.nwp-table-dl-btn, a.featured-card-btn, a[download], a[href*="uploads/"]');
+            if (!link) return;
+            const href = link.getAttribute('href') || '';
+            const rawName = href.split('/').pop().split('?')[0] || (link.textContent || '').trim();
+            sendAnalytics('download', rawName.slice(0, 200));
+        });
+    }
 });

@@ -19,7 +19,7 @@ $division = sanitize_input($_POST['division'] ?? 'General');
 $message  = sanitize_input($_POST['message'] ?? '');
 
 if (empty($name) || empty($email) || empty($message)) {
-    echo json_encode(['success' => false, 'message' => 'කරුණාකර සියලුම අනිවාර්ය තොරතුරු පුරවන්න.']);
+    echo json_encode(['success' => false, 'message' => 'කරුණාකර සියලුම අනිවාර්‍ය තොරතුරු පුරවන්න.']);
     exit;
 }
 
@@ -35,7 +35,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'ස්තූතියි! ඔබේ විමසීම සාර්ථකව භාණ්ඩාගාර කාර්යාලය වෙත යොමු කරන ලදී. අප නිලධාරියෙකු කඩිනමින් ඔබ හා සම්බන්ධ වනු ඇත.'
+        'message' => 'ස්තූතියි! ඔබේ විමසීම සාර්‍ථකව භාණ්ඩාගාර කාර්‍යාලය වෙත යොමු කරන ලදී. අප නිලධාරියෙකු කඩිනමින් ඔබ හා සම්බන්ධ වනු ඇත.'
     ]);
 } catch (Exception $e) {
     echo json_encode([

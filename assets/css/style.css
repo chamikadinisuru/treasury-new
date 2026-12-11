@@ -1,16 +1,25 @@
 /* ==============================================================
    WAYAMBA PROVINCIAL TREASURY - OFFICIAL GOVERNMENT PORTAL STYLES
-   Colors: Navy (#103466, #071e3d), Blue (#256E96, #0284C7), Gold (#ECAC58, #c59b27), Maroon (#6e1320)
+   Colors: Navy (#6E1320, #3D0912), Blue (#881337, #881337), Gold (#ECAC58, #c59b27), Maroon (#6e1320)
    ============================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
+@font-face {
+  font-family: 'Iskoola Pota';
+  src: local('Iskoola Pota'), local('IskoolaPota'), url('../fonts/iskpota.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  unicode-range: U+0D80-0DFF, U+200C-200D;
+  font-display: swap;
+}
+
 :root {
-  --primary-navy: #103466;
-  --primary-navy-dark: #071e3d;
-  --primary-navy-deep: #051429;
-  --secondary-blue: #256E96;
-  --accent-sky: #0284C7;
+  --primary-navy: #6E1320;
+  --primary-navy-dark: #3D0912;
+  --primary-navy-deep: #2E060C;
+  --secondary-blue: #881337;
+  --accent-sky: #881337;
   --accent-teal: #00B896;
   --secondary-gold: #ECAC58;
   --secondary-gold-dark: #c59b27;
@@ -33,6 +42,7 @@
 }
 
 html {
+  font-size: 17px;
   overflow-x: hidden;
   width: 100%;
   max-width: 100%;
@@ -40,7 +50,7 @@ html {
 }
 
 body {
-  font-family: 'Noto Sans Sinhala', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: 'Iskoola Pota', 'Plus Jakarta Sans', 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: var(--bg-light);
   color: var(--text-slate);
   line-height: 1.6;
@@ -49,6 +59,13 @@ body {
   max-width: 100%;
   position: relative;
   -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 a {
@@ -69,7 +86,7 @@ a:hover {
   top: 0;
   left: 0;
   height: 3px;
-  background: linear-gradient(90deg, #103466 0%, #0284C7 50%, #ECAC58 100%);
+  background: linear-gradient(90deg, #6E1320 0%, #881337 50%, #ECAC58 100%);
   z-index: 100000;
   width: 0%;
   transition: width 0.1s ease-out;
@@ -79,9 +96,9 @@ a:hover {
    1. UNIFIED MAIN NAVIGATION HEADER (CRISP WHITE GOVERNMENT BAR)
    ============================================================== */
 .main-nav-bar {
-  background-color: #FFFFFF;
-  border-bottom: 2px solid #E2E8F0;
-  box-shadow: 0 4px 20px rgba(16, 52, 102, 0.08);
+  background: linear-gradient(90deg, #3D0912 0%, #5A101B 50%, #3D0912 100%);
+  border-bottom: 2px solid rgba(236, 172, 88, 0.45);
+  box-shadow: 0 4px 20px rgba(46, 6, 12, 0.32);
   position: sticky;
   top: 0;
   z-index: 9999;
@@ -93,12 +110,12 @@ a:hover {
 }
 
 .main-nav-bar.is-scrolled {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(61, 9, 18, 0.94);
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
-  box-shadow: 0 10px 30px rgba(16, 52, 102, 0.12);
+  box-shadow: 0 10px 30px rgba(46, 6, 12, 0.36);
   height: 68px;
-  border-bottom: 1px solid rgba(186, 230, 253, 0.6);
+  border-bottom: 1px solid rgba(236, 172, 88, 0.5);
 }
 
 .nav-bar-container {
@@ -122,8 +139,9 @@ html[lang="en"] .nav-lang-trigger,
 html[lang="en"] .lang-dropdown-item,
 html[lang="en"] .hero-title,
 html[lang="en"] .hero-tagline {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-family: 'Iskoola Pota', 'Plus Jakarta Sans', 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
 }
+
 html[lang="en"] .nav-link {
   font-size: 0.83rem;
 }
@@ -134,11 +152,16 @@ html[lang="si"] .nav-link,
 html[lang="si"] .nwp-lang-btn,
 html[lang="si"] .nav-lang-trigger,
 html[lang="si"] .lang-dropdown-item {
-  font-family: 'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif !important;
+  font-family: 'Iskoola Pota', 'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif !important;
 }
+
 html[lang="si"] .nav-link {
   font-size: 0.81rem;
   letter-spacing: -0.01em;
+}
+
+html[lang="ta"] {
+  font-size: 15.5px;
 }
 
 html[lang="ta"] body,
@@ -147,10 +170,30 @@ html[lang="ta"] .nav-link,
 html[lang="ta"] .nwp-lang-btn,
 html[lang="ta"] .nav-lang-trigger,
 html[lang="ta"] .lang-dropdown-item {
-  font-family: 'Noto Sans Tamil', 'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif !important;
+  font-family: 'Iskoola Pota', 'Noto Sans Tamil', 'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif !important;
 }
+
+html[lang="ta"] .nav-bar-container {
+  gap: 10px;
+  padding: 0 14px;
+}
+
+html[lang="ta"] .nav-brand-main {
+  font-size: 0.76rem;
+}
+
+html[lang="ta"] .nav-brand-sub {
+  font-size: 0.61rem;
+}
+
+html[lang="ta"] .nav-list {
+  gap: 2px;
+}
+
 html[lang="ta"] .nav-link {
-  font-size: 0.79rem;
+  font-size: 0.74rem;
+  padding: 6px 8px;
+  gap: 4px;
   letter-spacing: -0.01em;
 }
 
@@ -161,6 +204,7 @@ html[lang="ta"] .nav-link {
   gap: 10px;
   flex-shrink: 0;
 }
+
 .nav-brand-group:hover {
   transform: translateY(-1px);
 }
@@ -177,9 +221,10 @@ html[lang="ta"] .nav-link {
   width: auto;
   max-height: 42px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
   transition: transform 0.3s var(--ease-spring);
 }
+
 .nav-brand-group:hover .nav-emblem-crest {
   transform: scale(1.06);
 }
@@ -193,10 +238,11 @@ html[lang="ta"] .nav-link {
   background: transparent;
   padding: 0;
   box-shadow: none;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.18));
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
   flex-shrink: 0;
   transition: transform 0.3s var(--ease-spring);
 }
+
 .nav-brand-group:hover .nav-emblem-province {
   transform: scale(1.06);
 }
@@ -211,7 +257,7 @@ html[lang="ta"] .nav-link {
 .nav-brand-main {
   font-size: 0.82rem;
   font-weight: 800;
-  color: var(--primary-navy);
+  color: #FFFFFF;
   letter-spacing: 0.2px;
   text-transform: uppercase;
   white-space: nowrap;
@@ -221,7 +267,7 @@ html[lang="ta"] .nav-link {
 .nav-brand-sub {
   font-size: 0.65rem;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: #FDE68A;
   letter-spacing: 0.3px;
   text-transform: uppercase;
   white-space: nowrap;
@@ -242,7 +288,7 @@ html[lang="ta"] .nav-link {
 }
 
 .nav-link {
-  color: #1E293B;
+  color: rgba(255, 255, 255, 0.92);
   padding: 6px 11px;
   font-size: 0.83rem;
   font-weight: 600;
@@ -260,21 +306,23 @@ html[lang="ta"] .nav-link {
 }
 
 .nav-link:hover {
-  background: #F1F5F9;
-  color: #0284C7;
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
   transform: translateY(-1px);
 }
 
-/* Modern Elegant Active State (Soft Accent Tint + Indicator Underline) */
+/* Modern Elegant Active State (Frosted Maroon Pill + Gold Indicator) */
 .nav-link.active {
-  background: #F0F9FF;
-  border-color: #BAE6FD;
-  color: #0284C7;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
   border-radius: 8px;
   font-weight: 700;
-  padding: 6px 11px; /* Identical padding to prevent width jumping */
-  box-shadow: 0 1px 3px rgba(2, 132, 199, 0.08);
+  padding: 6px 11px;
+  /* Identical padding to prevent width jumping */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
 }
+
 .nav-link.active::after {
   content: '';
   position: absolute;
@@ -282,21 +330,202 @@ html[lang="ta"] .nav-link {
   left: 10px;
   right: 10px;
   height: 2.5px;
-  background: #0284C7;
+  background: #ECAC58;
   border-radius: 9999px;
 }
+
 .nav-link.active:hover {
-  background: #E0F2FE;
-  border-color: #7DD3FC;
-  color: #0369A1;
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(236, 172, 88, 0.55);
+  color: #6E1320;
 }
 
 /* Dedicated Language Dropdown on Far Right */
 .nav-right-cluster {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   margin-left: auto;
+}
+
+/* Desktop-Only Font Size Selector */
+.nav-font-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.nav-font-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  border-radius: 9999px;
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.nav-font-trigger:hover,
+.nav-font-dropdown:hover .nav-font-trigger,
+.nav-font-dropdown.is-open .nav-font-trigger {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: #ECAC58;
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+.font-aa-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: -0.4px;
+  color: #FDE68A;
+}
+
+.font-chevron {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.85);
+  transition: transform 0.2s ease;
+}
+
+.nav-font-dropdown:hover .font-chevron,
+.nav-font-dropdown.is-open .font-chevron {
+  transform: rotate(180deg);
+  color: #881337;
+}
+
+.font-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 220px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 245, 246, 0.97) 58%, rgba(255, 228, 232, 0.96) 100%);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(253, 164, 175, 0.65);
+  border-top: 3px solid #881337;
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 18px 38px -8px rgba(61, 9, 18, 0.22), 0 6px 16px -3px rgba(136, 19, 55, 0.14);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: all 0.2s ease;
+  z-index: 10000;
+}
+
+.nav-font-dropdown:hover .font-dropdown-menu,
+.nav-font-dropdown.is-open .font-dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.font-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #0F172A;
+  padding: 2px 4px 8px 4px;
+  border-bottom: 1px solid rgba(203, 213, 225, 0.7);
+  margin-bottom: 8px;
+}
+
+.font-size-badge {
+  background: #FFE4E8;
+  color: #881337;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.font-stepper-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.font-step-btn {
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  padding: 6px 0;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1E293B;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.font-step-btn:hover {
+  background: #FFE4E8;
+  border-color: #881337;
+  color: #881337;
+}
+
+.font-preset-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.font-preset-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  text-align: left;
+}
+
+.font-preset-item:hover {
+  background: rgba(255, 228, 232, 0.75);
+  color: #3D0912;
+}
+
+.font-preset-item.active {
+  background: linear-gradient(135deg, rgba(255, 228, 232, 0.95) 0%, rgba(254, 205, 211, 0.65) 100%);
+  color: #881337;
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 #881337;
+}
+
+.font-preset-val {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.68rem;
+  color: #64748B;
+  font-weight: 600;
+}
+
+@media (max-width: 960px) {
+  .nav-font-dropdown {
+    display: none !important;
+  }
 }
 
 .nav-lang-dropdown {
@@ -312,25 +541,27 @@ html[lang="ta"] .nav-link {
   align-items: center;
   gap: 7px;
   padding: 6px 14px;
-  background: #F8FAFC;
-  border: 1.5px solid #CBD5E1;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
   border-radius: 9999px;
   cursor: pointer;
   font-family: inherit;
   font-size: 0.84rem;
   font-weight: 700;
-  color: #1E293B;
+  color: #FFFFFF;
   transition: all 0.2s ease;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .nav-lang-trigger:hover,
 .nav-lang-dropdown:hover .nav-lang-trigger,
 .nav-lang-dropdown.is-open .nav-lang-trigger {
-  background: #FFFFFF;
-  border-color: #0284C7;
-  color: #0284C7;
-  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.18);
+  background: rgba(255, 255, 255, 0.24);
+  border-color: #ECAC58;
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
 }
 
 .lang-globe-icon {
@@ -342,9 +573,11 @@ html[lang="ta"] .nav-link {
   font-weight: 700;
   letter-spacing: 0.2px;
 }
+
 .lang-text-short {
   display: none !important;
 }
+
 .lang-text-full {
   display: inline !important;
 }
@@ -358,7 +591,7 @@ html[lang="ta"] .nav-link {
 .nav-lang-dropdown:hover .lang-chevron,
 .nav-lang-dropdown.is-open .lang-chevron {
   transform: rotate(180deg);
-  color: #0284C7;
+  color: #881337;
 }
 
 /* Dropdown Menu Popup */
@@ -413,12 +646,12 @@ html[lang="ta"] .nav-link {
 
 .lang-dropdown-item:hover {
   background: #F0F8FF;
-  color: #0284C7;
+  color: #881337;
 }
 
 .lang-dropdown-item.active {
-  background: rgba(2, 132, 199, 0.1);
-  color: #0284C7;
+  background: rgba(136, 19, 55, 0.1);
+  color: #881337;
   font-weight: 700;
 }
 
@@ -435,13 +668,13 @@ html[lang="ta"] .nav-link {
 }
 
 .lang-dropdown-item.active .lang-item-sub {
-  color: #0284C7;
+  color: #881337;
 }
 
 .lang-check {
   font-size: 0.85rem;
   font-weight: 800;
-  color: #0284C7;
+  color: #881337;
   margin-left: 8px;
 }
 
@@ -481,11 +714,11 @@ html[lang="ta"] .nav-link {
 }
 
 .nwp-lang-btn.active {
-  background: #0284C7;
+  background: #881337;
   color: #FFFFFF;
   font-weight: 700;
-  border-color: #0284C7;
-  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35);
+  border-color: #881337;
+  box-shadow: 0 3px 10px rgba(136, 19, 55, 0.35);
   border-radius: 9999px;
   padding: 5px 10px;
 }
@@ -505,14 +738,18 @@ html[lang="ta"] .nav-link {
   position: absolute;
   top: 100%;
   left: 0;
-  background: #FFFFFF;
-  border: 1px solid #CBD5E1;
-  border-radius: 8px;
-  min-width: 260px;
-  padding: 8px 0;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 245, 246, 0.97) 58%, rgba(255, 228, 232, 0.96) 100%);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(253, 164, 175, 0.65);
+  border-top: 3px solid #881337;
+  border-radius: 12px;
+  width: max-content;
+  min-width: 280px;
+  padding: 8px;
   margin: 6px 0 0 0;
   list-style: none;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 18px 38px -8px rgba(61, 9, 18, 0.22), 0 6px 16px -3px rgba(136, 19, 55, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   opacity: 0;
   visibility: hidden;
   transform: translateY(8px);
@@ -520,25 +757,128 @@ html[lang="ta"] .nav-link {
   z-index: 1000;
 }
 
-.nav-item-dropdown:hover .dropdown-menu {
+.nav-item-dropdown:hover .dropdown-menu,
+.nav-item-dropdown:focus-within .dropdown-menu {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
 }
 
+.dropdown-menu li {
+  position: relative;
+}
+
 .dropdown-menu li a {
   display: block;
-  padding: 8px 18px;
-  color: #1E293B;
-  font-size: 0.82rem;
-  font-weight: 500;
+  padding: 10px 14px;
+  color: #0F172A;
+  font-size: 0.83rem;
+  font-weight: 600;
+  border-radius: 8px;
+  white-space: nowrap;
   transition: all 0.18s ease;
 }
 
 .dropdown-menu li a:hover {
-  background: #F0F8FA;
-  color: var(--primary-navy);
-  padding-left: 22px;
+  background: linear-gradient(135deg, rgba(255, 228, 232, 0.9) 0%, rgba(254, 205, 211, 0.55) 100%);
+  color: #3D0912;
+  box-shadow: inset 3px 0 0 #881337;
+  padding-left: 18px;
+  padding-right: 10px;
+}
+
+.dropdown-menu li.nav-has-submenu>a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.nav-sub-arrow {
+  font-size: 0.72rem;
+  color: #64748B;
+  transition: transform 0.18s ease, color 0.18s ease;
+  flex-shrink: 0;
+}
+
+.dropdown-menu li.nav-has-submenu:hover>a,
+.dropdown-menu li.nav-has-submenu:focus-within>a {
+  background: linear-gradient(135deg, rgba(255, 228, 232, 0.9) 0%, rgba(254, 205, 211, 0.55) 100%);
+  color: #3D0912;
+  box-shadow: inset 3px 0 0 #881337;
+}
+
+.dropdown-menu li.nav-has-submenu:hover .nav-sub-arrow,
+.dropdown-menu li.nav-has-submenu:focus-within .nav-sub-arrow {
+  color: #881337;
+  transform: translateX(2px);
+}
+
+/* Flyout Submenu Card (Side Popup) */
+.nav-submenu {
+  position: absolute;
+  top: -8px;
+  left: calc(100% + 10px);
+  width: max-content;
+  min-width: 260px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 245, 246, 0.97) 58%, rgba(255, 228, 232, 0.96) 100%);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(253, 164, 175, 0.65);
+  border-left: 3px solid #881337;
+  border-radius: 12px;
+  padding: 8px;
+  margin: 0;
+  list-style: none;
+  box-shadow: 0 18px 38px -8px rgba(61, 9, 18, 0.22), 0 6px 16px -3px rgba(136, 19, 55, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-6px);
+  transition: all 0.2s ease;
+  z-index: 1005;
+}
+
+.nav-submenu::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -14px;
+  width: 16px;
+  height: 100%;
+}
+
+.dropdown-menu li.nav-has-submenu:hover>.nav-submenu,
+.dropdown-menu li.nav-has-submenu:focus-within>.nav-submenu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+}
+
+.nav-submenu li a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #0F172A;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.nav-submenu li a::before {
+  content: '◆';
+  font-size: 0.55rem;
+  color: #881337;
+  flex-shrink: 0;
+}
+
+.nav-submenu li a:hover {
+  background: linear-gradient(135deg, rgba(255, 228, 232, 0.9) 0%, rgba(254, 205, 211, 0.55) 100%);
+  color: #3D0912;
+  box-shadow: inset 3px 0 0 #881337;
+  padding-left: 18px;
+  padding-right: 10px;
 }
 
 /* Mobile Hamburger Toggle */
@@ -598,7 +938,7 @@ html[lang="ta"] .nav-link {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background-color: #07192F;
+  background-color: #3D0912;
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -637,7 +977,7 @@ html[lang="ta"] .nav-link {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, rgba(7, 30, 61, 0.88) 0%, rgba(11, 43, 78, 0.78) 55%, rgba(110, 19, 32, 0.75) 100%);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.38) 55%, rgba(0, 0, 0, 0.54) 100%);
   z-index: 2;
 }
 
@@ -678,12 +1018,40 @@ html[lang="ta"] .nav-link {
 }
 
 /* Announcement Marquee Ticker Docked at Hero Footer */
+.nwp-ticker-wave {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  background: transparent;
+  margin-bottom: -2px;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.nwp-ticker-wave .nmf-waves {
+  height: 44px;
+}
+
+.nwp-ticker-wave .nmf-wave-layer-1 {
+  fill: #881337;
+  opacity: 0.45;
+}
+
+.nwp-ticker-wave .nmf-wave-layer-2 {
+  fill: #6E1320;
+  opacity: 0.78;
+}
+
+.nwp-ticker-wave .nmf-wave-layer-3 {
+  fill: rgba(78, 13, 23, 0.96);
+}
+
 .announcement-ticker-section {
   position: relative;
   z-index: 4;
-  background: rgba(11, 37, 69, 0.96);
+  background: rgba(78, 13, 23, 0.96);
   backdrop-filter: blur(10px);
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-top: none;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   padding: 10px 0;
   width: 100%;
@@ -705,7 +1073,7 @@ html[lang="ta"] .nav-link {
   align-items: center;
   gap: 8px;
   background: linear-gradient(135deg, #ECAC58 0%, #c59b27 100%);
-  color: #071e3d;
+  color: #3D0912;
   font-weight: 700;
   font-size: 0.82rem;
   padding: 5px 14px;
@@ -775,29 +1143,63 @@ html[lang="ta"] .nav-link {
 }
 
 @keyframes nwpWaveFloat1 {
-  0%, 100% { transform: translateY(0) scaleY(1); }
-  50% { transform: translateY(-4px) scaleY(1.05); }
+
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+
+  50% {
+    transform: translateY(-4px) scaleY(1.05);
+  }
 }
+
 @keyframes nwpWaveFloat2 {
-  0%, 100% { transform: translateY(0) scaleY(1); }
-  50% { transform: translateY(3px) scaleY(0.96); }
+
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+
+  50% {
+    transform: translateY(3px) scaleY(0.96);
+  }
 }
+
 @keyframes nwpWaveFloat3 {
-  0%, 100% { transform: translateY(0) scaleY(1); }
-  50% { transform: translateY(-2px) scaleY(1.03); }
+
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+
+  50% {
+    transform: translateY(-2px) scaleY(1.03);
+  }
 }
 
 /* Footer wave colors */
+.nmf-footer-waves {
+  background: transparent;
+  margin-bottom: -2px;
+}
+
+.nmf-footer-waves .nmf-waves {
+  height: 76px;
+}
+
 .nmf-footer-waves .nmf-wave-layer-1 {
-  fill: #0B2545;
-  opacity: 0.4;
+  fill: #881337;
+  opacity: 0.45;
 }
+
 .nmf-footer-waves .nmf-wave-layer-2 {
-  fill: #103466;
-  opacity: 0.7;
+  fill: #6E1320;
+  opacity: 0.78;
 }
+
 .nmf-footer-waves .nmf-wave-layer-3 {
-  fill: #07192F;
+  fill: #3D0912;
 }
 
 /* ==============================================================
@@ -831,24 +1233,24 @@ html[lang="ta"] .nav-link {
 }
 
 .nwp-vm-card {
-  background-color: #0c4a6e;
-  background-image: 
-    radial-gradient(circle at 25% 15%, rgba(56, 189, 248, 0.45) 0%, transparent 65%),
-    radial-gradient(circle at 85% 85%, rgba(16, 52, 102, 0.3) 0%, transparent 55%),
+  background-color: #6E1320;
+  background-image:
+    radial-gradient(circle at 25% 15%, rgba(236, 172, 88, 0.45) 0%, transparent 65%),
+    radial-gradient(circle at 85% 85%, rgba(61, 9, 18, 0.35) 0%, transparent 55%),
     url('../images/leaf-pattern.svg'),
-    linear-gradient(145deg, #0284c7 0%, #0369a1 45%, #0e3a62 100%);
+    linear-gradient(145deg, #881337 0%, #6E1320 50%, #3D0912 100%);
   background-repeat: no-repeat, no-repeat, repeat, no-repeat;
   background-size: cover, cover, 320px 320px, cover;
   background-position: center, center, center, center;
   border-radius: 18px;
   padding: 36px 38px;
-  box-shadow: 
-    0 18px 40px -8px rgba(13, 54, 102, 0.35),
+  box-shadow:
+    0 18px 40px -8px rgba(78, 13, 23, 0.35),
     0 8px 18px -4px rgba(0, 0, 0, 0.2),
-    0 0 0 1px rgba(56, 189, 248, 0.25),
+    0 0 0 1px rgba(236, 172, 88, 0.25),
     inset 0 1px 1px rgba(255, 255, 255, 0.3),
-    inset 0 -15px 30px -15px rgba(10, 50, 110, 0.2);
-  border: 1px solid rgba(186, 230, 253, 0.35);
+    inset 0 -15px 30px -15px rgba(61, 9, 18, 0.25);
+  border: 1px solid rgba(254, 205, 211, 0.35);
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   flex-direction: column;
@@ -875,19 +1277,19 @@ html[lang="ta"] .nav-link {
 }
 
 .nwp-vm-card.mission::before {
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 50%, #7DD3FC 100%);
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 50%, #FDA4AF 100%);
+  box-shadow: 0 0 12px rgba(236, 172, 88, 0.6);
 }
 
 .nwp-vm-card:hover {
   transform: translateY(-6px);
-  box-shadow: 
-    0 26px 52px -10px rgba(13, 54, 102, 0.45),
+  box-shadow:
+    0 26px 52px -10px rgba(78, 13, 23, 0.45),
     0 12px 24px -6px rgba(0, 0, 0, 0.28),
-    0 0 0 1px rgba(56, 189, 248, 0.4),
+    0 0 0 1px rgba(236, 172, 88, 0.45),
     inset 0 1px 1px rgba(255, 255, 255, 0.35),
-    inset 0 -15px 30px -15px rgba(10, 50, 110, 0.25);
-  border-color: rgba(147, 197, 253, 0.55);
+    inset 0 -15px 30px -15px rgba(61, 9, 18, 0.3);
+  border-color: rgba(236, 172, 88, 0.6);
 }
 
 .nwp-vm-header {
@@ -921,9 +1323,9 @@ html[lang="ta"] .nav-link {
 }
 
 .nwp-vm-card.mission .nwp-vm-icon-wrap {
-  background: rgba(56, 189, 248, 0.16);
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  color: #38BDF8;
+  background: rgba(236, 172, 88, 0.16);
+  border: 1px solid rgba(236, 172, 88, 0.45);
+  color: #ECAC58;
 }
 
 .nwp-vm-sub {
@@ -939,7 +1341,7 @@ html[lang="ta"] .nav-link {
 }
 
 .nwp-vm-card.mission .nwp-vm-sub {
-  color: #7DD3FC;
+  color: #FDA4AF;
 }
 
 .nwp-vm-title {
@@ -969,8 +1371,8 @@ html[lang="ta"] .nav-link {
 }
 
 .nwp-vm-card.mission .nwp-vm-title::after {
-  background: #38BDF8;
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+  background: #ECAC58;
+  box-shadow: 0 0 8px rgba(236, 172, 88, 0.5);
 }
 
 .nwp-vm-body {
@@ -1010,7 +1412,7 @@ html[lang="ta"] .nav-link {
 .section-kicker {
   font-size: 0.8rem;
   font-weight: 700;
-  color: #0284C7;
+  color: #881337;
   text-transform: uppercase;
   letter-spacing: 1.5px;
   margin-bottom: 6px;
@@ -1033,7 +1435,7 @@ html[lang="ta"] .nav-link {
   background: #FFFFFF;
   border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 4px 16px rgba(16, 52, 102, 0.08);
+  box-shadow: 0 4px 16px rgba(78, 13, 23, 0.08);
   border: 1px solid #E2E8F0;
   text-align: center;
   padding: 22px 14px;
@@ -1046,8 +1448,8 @@ html[lang="ta"] .nav-link {
 
 .leader-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 12px 28px rgba(16, 52, 102, 0.15);
-  border-color: #0284C7;
+  box-shadow: 0 12px 28px rgba(78, 13, 23, 0.15);
+  border-color: #881337;
 }
 
 .leader-photo {
@@ -1118,19 +1520,19 @@ html[lang="ta"] .nav-link {
 }
 
 .division-card {
-  background-color: #0c4a6e;
-  background-image: 
+  background-color: #6E1320;
+  background-image:
     radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.22) 0%, transparent 55%),
-    radial-gradient(circle at 85% 85%, rgba(14, 58, 98, 0.4) 0%, transparent 60%),
-    linear-gradient(145deg, rgba(2, 132, 199, 0.88) 0%, rgba(3, 105, 161, 0.82) 48%, rgba(14, 58, 98, 0.94) 100%);
+    radial-gradient(circle at 85% 85%, rgba(61, 9, 18, 0.4) 0%, transparent 60%),
+    linear-gradient(145deg, rgba(136, 19, 55, 0.88) 0%, rgba(110, 19, 32, 0.86) 50%, rgba(61, 9, 18, 0.96) 100%);
   background-repeat: no-repeat;
   background-size: cover;
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
   border-radius: 18px;
   padding: 32px 26px 26px 26px;
-  box-shadow: 
-    0 18px 40px -8px rgba(12, 45, 85, 0.32),
+  box-shadow:
+    0 18px 40px -8px rgba(78, 13, 23, 0.32),
     0 8px 18px -4px rgba(0, 0, 0, 0.15),
     inset 0 1px 1px 0 rgba(255, 255, 255, 0.45),
     inset 0 -1px 2px 0 rgba(0, 0, 0, 0.2);
@@ -1155,8 +1557,8 @@ html[lang="ta"] .nav-link {
 }
 
 .division-card:nth-child(1)::before {
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 100%);
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 100%);
+  box-shadow: 0 0 12px rgba(236, 172, 88, 0.6);
 }
 
 .division-card:nth-child(2)::before {
@@ -1165,8 +1567,8 @@ html[lang="ta"] .nav-link {
 }
 
 .division-card:nth-child(3)::before {
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 50%, #7DD3FC 100%);
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 50%, #FDA4AF 100%);
+  box-shadow: 0 0 12px rgba(236, 172, 88, 0.6);
 }
 
 .division-card:nth-child(4)::before {
@@ -1176,12 +1578,12 @@ html[lang="ta"] .nav-link {
 
 .division-card:hover {
   transform: translateY(-6px);
-  background-image: 
+  background-image:
     radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.3) 0%, transparent 55%),
-    radial-gradient(circle at 85% 85%, rgba(14, 58, 98, 0.35) 0%, transparent 60%),
-    linear-gradient(145deg, rgba(2, 132, 199, 0.94) 0%, rgba(3, 105, 161, 0.88) 48%, rgba(14, 58, 98, 0.98) 100%);
-  box-shadow: 
-    0 26px 52px -10px rgba(12, 45, 85, 0.44),
+    radial-gradient(circle at 85% 85%, rgba(61, 9, 18, 0.35) 0%, transparent 60%),
+    linear-gradient(145deg, rgba(136, 19, 55, 0.94) 0%, rgba(110, 19, 32, 0.90) 50%, rgba(61, 9, 18, 0.98) 100%);
+  box-shadow:
+    0 26px 52px -10px rgba(78, 13, 23, 0.44),
     0 12px 24px -6px rgba(0, 0, 0, 0.22),
     inset 0 1px 1px 0 rgba(255, 255, 255, 0.65),
     inset 0 -1px 2px 0 rgba(0, 0, 0, 0.25);
@@ -1233,7 +1635,7 @@ html[lang="ta"] .nav-link {
 .division-link {
   font-size: 0.88rem;
   font-weight: 700;
-  color: #38BDF8;
+  color: #ECAC58;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1243,7 +1645,7 @@ html[lang="ta"] .nav-link {
 }
 
 .division-link:hover {
-  color: #7DD3FC;
+  color: #FDA4AF;
   transform: translateX(4px);
 }
 
@@ -1282,7 +1684,7 @@ html[lang="ta"] .nav-link {
   font-family: inherit;
   font-size: 1.85rem;
   font-weight: 800;
-  color: #07192F;
+  color: #3D0912;
   margin: 0;
   letter-spacing: -0.3px;
 }
@@ -1291,20 +1693,20 @@ html[lang="ta"] .nav-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #E0F2FE;
-  border: 1px solid #BAE6FD;
-  color: #0284C7;
+  background: #FFE4E8;
+  border: 1px solid #FECDD3;
+  color: #881337;
   font-size: 0.84rem;
   font-weight: 700;
   padding: 4px 14px;
   border-radius: 999px;
-  box-shadow: 0 1px 3px rgba(2, 132, 199, 0.1);
+  box-shadow: 0 1px 3px rgba(136, 19, 55, 0.1);
 }
 
 .nwp-title-accent-line {
   width: 52px;
   height: 3.5px;
-  background: linear-gradient(90deg, #0284C7 0%, #ECAC58 100%);
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 100%);
   border-radius: 2px;
   margin: 6px 0 10px 0;
 }
@@ -1348,7 +1750,7 @@ html[lang="ta"] .nav-link {
 /* Featured Download Card (3 Cards with Light Botanical Watermark Background) */
 .featured-download-card {
   background-color: #FFFFFF;
-  background-image: 
+  background-image:
     url('../images/leaf-pattern-light.svg'),
     linear-gradient(155deg, #FFFFFF 0%, #F5F9FE 55%, #EAF3FD 100%);
   background-repeat: repeat, no-repeat;
@@ -1360,7 +1762,7 @@ html[lang="ta"] .nav-link {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: 0 4px 16px rgba(16, 52, 102, 0.05);
+  box-shadow: 0 4px 16px rgba(78, 13, 23, 0.05);
   position: relative;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1374,7 +1776,7 @@ html[lang="ta"] .nav-link {
   left: 0;
   right: 0;
   height: 3.5px;
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 100%);
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 100%);
   transition: all 0.3s ease;
 }
 
@@ -1383,17 +1785,17 @@ html[lang="ta"] .nav-link {
 }
 
 .featured-download-card:nth-child(2)::before {
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 100%);
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 100%);
 }
 
 .featured-download-card:nth-child(3)::before {
-  background: linear-gradient(90deg, #103466 0%, #0284C7 100%);
+  background: linear-gradient(90deg, #6E1320 0%, #881337 100%);
 }
 
 .featured-download-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 24px rgba(16, 52, 102, 0.10), 0 0 16px rgba(2, 132, 199, 0.06);
-  border-color: #BAE6FD;
+  box-shadow: 0 12px 24px rgba(78, 13, 23, 0.10), 0 0 16px rgba(136, 19, 55, 0.06);
+  border-color: #FECDD3;
 }
 
 .featured-download-card:hover::before {
@@ -1453,7 +1855,7 @@ html[lang="ta"] .nav-link {
 }
 
 .featured-card-btn {
-  background: #0284C7;
+  background: #881337;
   color: #FFFFFF;
   font-size: 0.92rem;
   font-weight: 700;
@@ -1468,14 +1870,14 @@ html[lang="ta"] .nav-link {
   width: 100%;
   box-sizing: border-box;
   transition: all 0.2s ease;
-  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+  box-shadow: 0 3px 10px rgba(136, 19, 55, 0.25);
 }
 
 .featured-card-btn:hover {
-  background: #0369A1;
+  background: #6E1320;
   color: #FFFFFF;
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.38);
+  box-shadow: 0 6px 16px rgba(136, 19, 55, 0.38);
 }
 
 /* Downloads Preview Grid */
@@ -1493,7 +1895,7 @@ html[lang="ta"] .nav-link {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: 0 4px 16px rgba(16, 52, 102, 0.06);
+  box-shadow: 0 4px 16px rgba(78, 13, 23, 0.06);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   overflow: hidden;
@@ -1506,15 +1908,15 @@ html[lang="ta"] .nav-link {
   left: 0;
   right: 0;
   height: 3.5px;
-  background: linear-gradient(90deg, #0284C7 0%, #ECAC58 100%);
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 100%);
   opacity: 0;
   transition: opacity 0.3s ease;
 }
 
 .download-preview-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 14px 30px rgba(16, 52, 102, 0.12);
-  border-color: #BAE6FD;
+  box-shadow: 0 14px 30px rgba(78, 13, 23, 0.12);
+  border-color: #FECDD3;
 }
 
 .download-preview-card:hover::before {
@@ -1532,8 +1934,8 @@ html[lang="ta"] .nav-link {
   display: inline-block;
   padding: 3px 8px;
   border-radius: 6px;
-  background: #E0F2FE;
-  color: #0369A1;
+  background: #FFE4E8;
+  color: #6E1320;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.5px;
@@ -1580,7 +1982,7 @@ html[lang="ta"] .nav-link {
   align-items: center;
   gap: 5px;
   padding: 6px 14px;
-  background: #0284C7;
+  background: #881337;
   color: #FFFFFF;
   border-radius: 20px;
   font-size: 0.78rem;
@@ -1590,9 +1992,9 @@ html[lang="ta"] .nav-link {
 }
 
 .download-action-btn:hover {
-  background: #0369A1;
+  background: #6E1320;
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(2, 132, 199, 0.35);
+  box-shadow: 0 4px 10px rgba(136, 19, 55, 0.35);
 }
 
 /* RTI Landing Grid */
@@ -1608,7 +2010,7 @@ html[lang="ta"] .nav-link {
 }
 
 .rti-officer-card {
-  border-left: 4px solid #0284C7;
+  border-left: 4px solid #881337;
 }
 
 .rti-badge {
@@ -1665,22 +2067,46 @@ html.js-ready .reveal-on-scroll.is-revealed {
   transform: translateY(0);
 }
 
-.reveal-delay-1 { transition-delay: 0.08s; }
-.reveal-delay-2 { transition-delay: 0.16s; }
-.reveal-delay-3 { transition-delay: 0.24s; }
-.reveal-delay-4 { transition-delay: 0.32s; }
-.reveal-delay-5 { transition-delay: 0.40s; }
+.reveal-delay-1 {
+  transition-delay: 0.08s;
+}
+
+.reveal-delay-2 {
+  transition-delay: 0.16s;
+}
+
+.reveal-delay-3 {
+  transition-delay: 0.24s;
+}
+
+.reveal-delay-4 {
+  transition-delay: 0.32s;
+}
+
+.reveal-delay-5 {
+  transition-delay: 0.40s;
+}
 
 /* Micro-animations: Floating icons on vision/mission & divisions */
-.nwp-vm-icon, .division-icon {
+.nwp-vm-icon,
+.division-icon {
   display: inline-block;
   animation: nwpFloatIcon 3.5s ease-in-out infinite alternate;
   transform-origin: center bottom;
 }
+
 @keyframes nwpFloatIcon {
-  0% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-4px) scale(1.04); }
-  100% { transform: translateY(0) scale(1); }
+  0% {
+    transform: translateY(0) scale(1);
+  }
+
+  50% {
+    transform: translateY(-4px) scale(1.04);
+  }
+
+  100% {
+    transform: translateY(0) scale(1);
+  }
 }
 
 .division-card:hover .division-icon {
@@ -1693,6 +2119,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
   .downloads-preview-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
   .rti-landing-grid {
     grid-template-columns: 1fr;
   }
@@ -1717,7 +2144,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
   border-radius: 12px;
   padding: 30px;
   border: 1px solid #E2E8F0;
-  box-shadow: 0 4px 16px rgba(16, 52, 102, 0.06);
+  box-shadow: 0 4px 16px rgba(78, 13, 23, 0.06);
 }
 
 .nwp-subhead {
@@ -1743,12 +2170,12 @@ html.js-ready .reveal-on-scroll.is-revealed {
   padding: 14px 16px;
   background: #F8FAFC;
   border-radius: 8px;
-  border-left: 3px solid #0284C7;
+  border-left: 3px solid #881337;
   transition: all 0.2s ease;
 }
 
 .circular-item:hover {
-  background: #F0F8FA;
+  background: #FFF5F6;
   transform: translateX(4px);
 }
 
@@ -1769,7 +2196,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
 .circular-dl {
   font-size: 0.82rem;
   font-weight: 700;
-  color: #0284C7;
+  color: #881337;
 }
 
 /* Contact Item Styles */
@@ -1810,10 +2237,10 @@ html.js-ready .reveal-on-scroll.is-revealed {
    ============================================================== */
 .nwp-page-banner {
   position: relative;
-  background: radial-gradient(ellipse at 88% 18%, rgba(2, 132, 199, 0.32) 0%, transparent 60%),
-              radial-gradient(ellipse at 15% 95%, rgba(236, 172, 88, 0.18) 0%, transparent 55%),
-              linear-gradient(125deg, rgba(7, 25, 47, 0.95) 0%, rgba(11, 37, 69, 0.92) 55%, rgba(16, 52, 102, 0.88) 100%),
-              url('../../uploads/2026/11/Building.png') center/cover no-repeat;
+  background: radial-gradient(ellipse at 88% 18%, rgba(136, 19, 55, 0.32) 0%, transparent 60%),
+    radial-gradient(ellipse at 15% 95%, rgba(236, 172, 88, 0.18) 0%, transparent 55%),
+    linear-gradient(125deg, rgba(61, 9, 18, 0.95) 0%, rgba(78, 13, 23, 0.92) 55%, rgba(78, 13, 23, 0.88) 100%),
+    url('../../uploads/2026/11/Building.png') center/cover no-repeat;
   backdrop-filter: blur(20px) saturate(190%);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 18px;
@@ -1821,18 +2248,18 @@ html.js-ready .reveal-on-scroll.is-revealed {
   max-width: 1240px;
   padding: 48px 42px;
   color: #FFFFFF;
-  box-shadow: 0 20px 45px -10px rgba(7, 25, 47, 0.55), inset 0 1px 1px 0 rgba(255, 255, 255, 0.28);
+  box-shadow: 0 20px 45px -10px rgba(61, 9, 18, 0.55), inset 0 1px 1px 0 rgba(255, 255, 255, 0.28);
   overflow: hidden;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.nwp-page-banner + .nwp-inner-container {
+.nwp-page-banner+.nwp-inner-container {
   padding-top: 8px;
 }
 
 .nwp-page-banner:hover {
   transform: translateY(-2px);
-  box-shadow: 0 24px 50px -10px rgba(7, 25, 47, 0.65), inset 0 1px 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 24px 50px -10px rgba(61, 9, 18, 0.65), inset 0 1px 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .nwp-page-banner::after {
@@ -1842,15 +2269,15 @@ html.js-ready .reveal-on-scroll.is-revealed {
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 25%, #ECAC58 60%, #F59E0B 85%, #EAA023 100%);
-  box-shadow: 0 0 18px rgba(236, 172, 88, 0.8), 0 0 8px rgba(2, 132, 199, 0.6);
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 25%, #ECAC58 60%, #F59E0B 85%, #EAA023 100%);
+  box-shadow: 0 0 18px rgba(236, 172, 88, 0.8), 0 0 8px rgba(136, 19, 55, 0.6);
 }
 
 .nwp-kicker {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 2.2px;
@@ -1886,7 +2313,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
   border: 1px solid #E2E8F0;
   padding: 32px;
   margin-bottom: 30px;
-  box-shadow: 0 4px 16px rgba(16, 52, 102, 0.06);
+  box-shadow: 0 4px 16px rgba(78, 13, 23, 0.06);
 }
 
 .nwp-div-header {
@@ -1939,6 +2366,276 @@ html.js-ready .reveal-on-scroll.is-revealed {
   color: var(--primary-navy);
 }
 
+/* Treasury Print PIN Verification Modal */
+.nwp-pin-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(61, 9, 18, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100050;
+}
+
+.nwp-pin-backdrop.is-open {
+  display: flex;
+}
+
+.nwp-pin-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  background: linear-gradient(160deg, #FFFFFF 0%, #FFF5F6 100%);
+  border: 1px solid rgba(253, 164, 175, 0.7);
+  border-top: 4px solid #881337;
+  border-radius: 16px;
+  padding: 24px 22px 20px 22px;
+  box-shadow: 0 24px 50px -10px rgba(61, 9, 18, 0.35);
+  text-align: center;
+  animation: nwpDdSlideDown 0.2s ease both;
+}
+
+.nwp-pin-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #64748B;
+  cursor: pointer;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nwp-pin-close:hover {
+  background: #F1F5F9;
+  color: #0F172A;
+}
+
+.nwp-pin-icon-wrap {
+  width: 50px;
+  height: 50px;
+  margin: 0 auto 12px auto;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #FFE4E8 0%, #FECDD3 100%);
+  border: 1px solid #FDA4AF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+}
+
+.nwp-pin-title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #3D0912;
+  margin: 0 0 6px 0;
+}
+
+.nwp-pin-doc-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #881337;
+  margin: 0 0 6px 0;
+}
+
+.nwp-pin-desc {
+  font-size: 0.8rem;
+  color: #475569;
+  line-height: 1.45;
+  margin: 0 0 14px 0;
+}
+
+.nwp-pin-input-wrap {
+  position: relative;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.nwp-pin-input {
+  width: 100%;
+  padding: 10px 42px;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  text-align: center;
+  letter-spacing: 3px;
+  background: #FFFFFF;
+  color: #0F172A;
+  outline: none;
+  margin-bottom: 0;
+  box-sizing: border-box;
+}
+
+.nwp-pin-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: #64748B;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.nwp-pin-toggle:hover,
+.nwp-pin-toggle:focus-visible {
+  color: #881337;
+  background: #F1F5F9;
+  outline: none;
+}
+
+.nwp-pin-toggle .nwp-eye-closed {
+  display: none;
+}
+
+.nwp-pin-toggle.is-shown .nwp-eye-open {
+  display: none;
+}
+
+.nwp-pin-toggle.is-shown .nwp-eye-closed {
+  display: block;
+}
+
+.nwp-pin-input:focus {
+  border-color: #881337;
+  box-shadow: 0 0 0 3px rgba(136, 19, 55, 0.16);
+}
+
+.nwp-pin-error {
+  display: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #DC2626;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  border-radius: 8px;
+  padding: 7px 10px;
+  margin-bottom: 10px;
+}
+
+.nwp-pin-error.is-visible {
+  display: block;
+}
+
+.nwp-pin-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.nwp-pin-btn-cancel {
+  flex: 1;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #FDA4AF;
+  background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E8 100%);
+  color: #6E1320;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-shadow: 0 3px 8px rgba(136, 19, 55, 0.12);
+  transition: all 0.2s ease;
+}
+
+.nwp-pin-btn-cancel:hover {
+  background: linear-gradient(135deg, #FFE4E8 0%, #FECDD3 100%);
+  border-color: #881337;
+  color: #4E0D17;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(136, 19, 55, 0.18);
+}
+
+.nwp-pin-btn-submit {
+  flex: 1.5;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #881337 0%, #6E1320 100%);
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(136, 19, 55, 0.28);
+}
+
+.nwp-pin-btn-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.nwp-sub-divisions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-top: 16px;
+}
+
+.nwp-sub-division-card {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-top: 3px solid var(--gov-maroon);
+  border-radius: 10px;
+  padding: 20px 22px;
+}
+
+.nwp-sub-division-card.is-license {
+  border-top-color: #881337;
+}
+
+.nwp-sub-division-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.nwp-sub-division-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.nwp-sub-division-title {
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--primary-navy);
+  margin: 0;
+}
+
 /* ==============================================================
    7. DOWNLOADS MASTER TABLE & LIVE FILTER
    ============================================================== */
@@ -1977,8 +2674,8 @@ html.js-ready .reveal-on-scroll.is-revealed {
 }
 
 #nwpTableSearch:focus {
-  border-color: #0284C7;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+  border-color: #881337;
+  box-shadow: 0 0 0 3px rgba(136, 19, 55, 0.15);
 }
 
 /* Custom Category Filter Dropdown (Ultra-clean modern UI) */
@@ -2006,7 +2703,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
   border: 1.5px solid #CBD5E1;
   border-radius: 12px;
   padding: 10px 14px;
-  box-shadow: 0 2px 8px rgba(11, 37, 69, 0.05);
+  box-shadow: 0 2px 8px rgba(78, 13, 23, 0.05);
   cursor: pointer;
   outline: none;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -2017,13 +2714,13 @@ html.js-ready .reveal-on-scroll.is-revealed {
 
 .nwp-custom-dd-btn:hover,
 .nwp-custom-dd-btn:focus {
-  border-color: #0284C7;
-  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.15);
+  border-color: #881337;
+  box-shadow: 0 4px 14px rgba(136, 19, 55, 0.15);
 }
 
 .nwp-custom-dd.is-open .nwp-custom-dd-btn {
-  border-color: #0284C7;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+  border-color: #881337;
+  box-shadow: 0 0 0 3px rgba(136, 19, 55, 0.2);
 }
 
 .nwp-custom-dd-left {
@@ -2039,7 +2736,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
   height: 30px;
   border-radius: 8px;
   background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
-  color: #0284C7;
+  color: #881337;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2053,7 +2750,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
   min-width: 0;
   font-size: 0.90rem;
   font-weight: 700;
-  color: #0B2545;
+  color: #4E0D17;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2071,7 +2768,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
 
 .nwp-custom-dd.is-open .nwp-custom-dd-chevron {
   transform: rotate(180deg);
-  color: #0284C7;
+  color: #881337;
 }
 
 /* Dropdown Menu Popup */
@@ -2084,7 +2781,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
   background: #FFFFFF;
   border: 1.5px solid rgba(203, 213, 225, 0.85);
   border-radius: 14px;
-  box-shadow: 0 16px 38px -6px rgba(11, 37, 69, 0.22), 0 6px 14px -3px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 16px 38px -6px rgba(78, 13, 23, 0.22), 0 6px 14px -3px rgba(0, 0, 0, 0.08);
   z-index: 1000;
   overflow: hidden;
   animation: nwpDdSlideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -2099,6 +2796,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
     opacity: 0;
     transform: translateY(-8px) scale(0.98);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -2125,7 +2823,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
 .nwp-custom-dd-count {
   font-size: 0.58rem;
   font-weight: 700;
-  color: #0284C7;
+  color: #881337;
   background: #EFF6FF;
   padding: 1px 6px;
   border-radius: 8px;
@@ -2166,7 +2864,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
 }
 
 .nwp-custom-dd-item.active {
-  background: linear-gradient(135deg, #EFF6FF 0%, #E0F2FE 100%);
+  background: linear-gradient(135deg, #EFF6FF 0%, #FFE4E8 100%);
 }
 
 .nwp-dd-item-left {
@@ -2191,7 +2889,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
 }
 
 .nwp-custom-dd-item.active .nwp-dd-item-icon {
-  border-color: #BAE6FD;
+  border-color: #FECDD3;
   background: #FFFFFF;
 }
 
@@ -2208,7 +2906,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
 }
 
 .nwp-custom-dd-item.active .nwp-dd-item-title {
-  color: #0284C7;
+  color: #881337;
   font-weight: 800;
 }
 
@@ -2229,9 +2927,9 @@ html.js-ready .reveal-on-scroll.is-revealed {
 .nwp-custom-dd-item.active .nwp-dd-item-check {
   opacity: 1;
   transform: scale(1);
-  background: #0284C7;
+  background: #881337;
   color: #FFFFFF;
-  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.4);
+  box-shadow: 0 2px 6px rgba(136, 19, 55, 0.4);
 }
 
 .nwp-filter-pills {
@@ -2241,30 +2939,192 @@ html.js-ready .reveal-on-scroll.is-revealed {
   align-items: center;
 }
 
+/* Treasury Print Year & Month Filter Bar */
+.nwp-date-filter-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #FFF5F6 0%, #FFE4E8 100%);
+  border: 1px solid #FECDD3;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(136, 19, 55, 0.08);
+}
+
+.nwp-date-filter-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #3D0912;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nwp-date-select-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-end;
+}
+
+.nwp-date-select {
+  padding: 7px 12px;
+  border: 1.5px solid #FDA4AF;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-size: 0.80rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nwp-date-select:focus {
+  border-color: #881337;
+  box-shadow: 0 0 0 3px rgba(136, 19, 55, 0.16);
+}
+
+.nwp-inst-select {
+  flex: 1 1 200px;
+  min-width: 160px;
+  max-width: none;
+}
+
+.nwp-inst-mobile-wrap {
+  display: none;
+}
+
+.nwp-date-reset-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid #FDA4AF;
+  background: #FFFFFF;
+  color: #881337;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.nwp-date-reset-btn:hover {
+  background: #881337;
+  color: #FFFFFF;
+  border-color: #881337;
+}
+
+@media (max-width: 768px) {
+  .nwp-date-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .nwp-date-filter-label {
+    font-size: 0.78rem;
+  }
+
+  .nwp-date-select-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .nwp-date-select {
+    width: 100%;
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
+
+  .nwp-inst-select {
+    display: none !important;
+  }
+
+  .nwp-inst-mobile-wrap {
+    display: block !important;
+    grid-column: 1 / -1;
+    max-width: 100%;
+    width: 100%;
+    position: relative;
+    z-index: 40;
+  }
+
+  #nwpInstDropdown .nwp-custom-dd-menu {
+    max-height: 250px;
+    overflow-y: auto;
+  }
+
+  #nwpInstDropdown .nwp-dd-item-left {
+    align-items: flex-start;
+  }
+
+  #nwpInstDropdown .nwp-dd-item-title {
+    white-space: normal !important;
+    word-break: break-word;
+    line-height: 1.38;
+    font-size: 0.74rem;
+  }
+
+  #nwpInstDropdown .nwp-dd-text {
+    display: inline-block;
+    max-width: 210px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+}
+
 .nwp-pill {
   background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  color: #0B2545;
+  border: 1.5px solid #FECDD3;
+  color: #4E0D17;
   padding: 8px 22px;
   border-radius: 9999px;
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 2px 6px rgba(78, 13, 23, 0.06);
 }
 
 .nwp-pill:hover {
-  background: #F1F5F9;
-  border-color: #CBD5E1;
-  color: #07192F;
+  background: #FFF1F2;
+  border-color: #881337;
+  color: #4E0D17;
 }
 
-.nwp-pill.active {
-  background: #0B2545;
+.nwp-pill.active,
+.nwp-pill.active:hover {
+  background: linear-gradient(135deg, #4E0D17 0%, #6E1320 100%);
   color: #FFFFFF;
-  border-color: #0B2545;
-  box-shadow: 0 3px 10px rgba(11, 37, 69, 0.3);
+  border: 2px solid #ECAC58;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(78, 13, 23, 0.35), 0 0 0 2px rgba(236, 172, 88, 0.28);
+}
+
+html[lang="en"] .nwp-filter-pills .nwp-pill,
+html[lang="ta"] .nwp-filter-pills .nwp-pill {
+  font-size: 0.78rem;
+  padding: 6px 15px;
+}
+
+html[lang="si"] .nwp-filter-pills .nwp-pill {
+  padding: 6px 15px;
 }
 
 .nwp-table-card {
@@ -2273,41 +3133,49 @@ html.js-ready .reveal-on-scroll.is-revealed {
   background: #FFFFFF;
   border-radius: 12px;
   border: 1px solid #E2E8F0;
-  box-shadow: 0 4px 18px rgba(16, 52, 102, 0.06);
+  box-shadow: 0 4px 18px rgba(78, 13, 23, 0.06);
   overflow: hidden;
 }
 
 .nwp-table-responsive {
-  overflow-x: auto;
+  width: 100%;
+  overflow-x: hidden;
 }
 
 .nwp-master-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   text-align: left;
 }
 
 .nwp-master-table thead {
-  background: #0B2545;
+  background: #4E0D17;
   color: #FFFFFF;
 }
 
 .nwp-master-table th {
-  padding: 14px 18px;
+  padding: 14px 14px;
   font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: 0.3px;
 }
 
 .nwp-master-table td {
-  padding: 16px 18px;
+  padding: 14px 14px;
   border-bottom: 1px solid #E2E8F0;
   font-size: 0.88rem;
   vertical-align: middle;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.nwp-td-date {
+  white-space: nowrap;
 }
 
 .nwp-master-table tbody tr:hover {
-  background: #F0F8FA;
+  background: #FFF5F6;
 }
 
 .nwp-ref-badge {
@@ -2332,7 +3200,8 @@ html.js-ready .reveal-on-scroll.is-revealed {
   border: 1px solid #BFDBFE;
 }
 
-.nwp-ref-badge.form, .nwp-ref-badge.voucher {
+.nwp-ref-badge.form,
+.nwp-ref-badge.voucher {
   background: #FEF3C7;
   color: #92400E;
   border: 1px solid #FDE68A;
@@ -2374,18 +3243,22 @@ html.js-ready .reveal-on-scroll.is-revealed {
 .nwp-table-dl-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  background: #0284C7;
+  background: #881337;
   color: #FFFFFF;
-  padding: 6px 14px;
-  border-radius: 6px;
-  font-size: 0.82rem;
+  padding: 9px 18px;
+  min-width: 148px;
+  white-space: nowrap;
+  border-radius: 7px;
+  font-size: 0.80rem;
   font-weight: 700;
+  line-height: 1.3;
   transition: all 0.2s ease;
 }
 
 .nwp-table-dl-btn:hover {
-  background: #0369A1;
+  background: #6E1320;
   color: #FFFFFF;
   transform: translateY(-1px);
 }
@@ -2419,6 +3292,28 @@ html.js-ready .reveal-on-scroll.is-revealed {
   color: #FFFFFF;
 }
 
+.nwp-btn-maroon {
+  background: linear-gradient(135deg, #4E0D17 0%, #6E1320 55%, #881337 100%);
+  color: #FFFFFF;
+  border: 1.5px solid #ECAC58;
+  border-radius: 9999px;
+  padding: 11px 26px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(78, 13, 23, 0.28);
+}
+
+.nwp-btn-maroon:hover {
+  background: linear-gradient(135deg, #6E1320 0%, #881337 100%);
+  border-color: #FDE68A;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(78, 13, 23, 0.38), 0 0 0 2px rgba(236, 172, 88, 0.28);
+  color: #FFFFFF;
+}
+
 .nwp-btn-outline {
   background: rgba(255, 255, 255, 0.1);
   color: #FFFFFF;
@@ -2437,14 +3332,15 @@ html.js-ready .reveal-on-scroll.is-revealed {
    9. OFFICIAL MODERN 3-COLUMN WAVE FOOTER
    ============================================================== */
 .nwp-modern-footer {
-  background: #07192F;
+  background: transparent;
   color: #FFFFFF;
   position: relative;
   overflow: hidden;
 }
 
 .nmf-content-body {
-  padding: 50px 0 30px 0;
+  background: #3D0912;
+  padding: 44px 0 30px 0;
 }
 
 .nmf-container {
@@ -2470,7 +3366,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
   border-radius: 0;
   border: none;
   background: transparent;
-  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.25));
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
   object-fit: contain;
 }
 
@@ -2583,24 +3479,44 @@ html.js-ready .reveal-on-scroll.is-revealed {
   color: #FFFFFF;
 }
 
-.btn-orange  { background: linear-gradient(135deg, #EA580C, #C2410C); }
-.btn-green   { background: linear-gradient(135deg, #16A34A, #15803D); }
-.btn-yellow  { background: linear-gradient(135deg, #CA8A04, #A16207); }
-.btn-blue    { background: linear-gradient(135deg, #2563EB, #1D4ED8); }
-.btn-teal    { background: linear-gradient(135deg, #0D9488, #0F766E); }
-.btn-purple  { background: linear-gradient(135deg, #9333EA, #7E22CE); }
+.btn-orange {
+  background: linear-gradient(135deg, #EA580C, #C2410C);
+}
+
+.btn-green {
+  background: linear-gradient(135deg, #16A34A, #15803D);
+}
+
+.btn-yellow {
+  background: linear-gradient(135deg, #CA8A04, #A16207);
+}
+
+.btn-blue {
+  background: linear-gradient(135deg, #9F1239, #1D4ED8);
+}
+
+.btn-teal {
+  background: linear-gradient(135deg, #0D9488, #0F766E);
+}
+
+.btn-purple {
+  background: linear-gradient(135deg, #9333EA, #7E22CE);
+}
 
 /* Social & Citizen Call Bar */
 .nmf-social-row {
-  max-width: 1440px;
-  margin: 20px auto 0 auto;
-  padding: 20px 32px;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 20px max(32px, calc((100% - 1440px) / 2 + 32px));
+  background: #3D0912;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 16px;
+  box-sizing: border-box;
 }
 
 .nmf-social-icons {
@@ -2622,7 +3538,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
 }
 
 .nmf-social-icon:hover {
-  background: #0284C7;
+  background: #881337;
   color: #FFFFFF;
   transform: translateY(-2px);
 }
@@ -2637,24 +3553,24 @@ html.js-ready .reveal-on-scroll.is-revealed {
 }
 
 .nmf-call-pill {
-  background: #0284C7;
+  background: #881337;
   color: #FFFFFF;
   font-weight: 800;
   padding: 7px 18px;
   border-radius: 20px;
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
+  box-shadow: 0 4px 12px rgba(136, 19, 55, 0.4);
   transition: all 0.2s ease;
 }
 
 .nmf-call-pill:hover {
-  background: #0369A1;
+  background: #6E1320;
   color: #FFFFFF;
   transform: translateY(-1px);
 }
 
 /* Bottom Bar */
 .nmf-bottom-bar {
-  background: #051429;
+  background: #2E060C;
   padding: 16px 0;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -2727,6 +3643,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
   transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
   line-height: 1.2;
 }
+
 .nmf-admin-btn.login:hover,
 .nmf-admin-btn.staff-portal:hover {
   background: #0052CC;
@@ -2734,6 +3651,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
   transform: translateY(-2px);
   box-shadow: 0 6px 18px rgba(0, 102, 255, 0.6);
 }
+
 .nmf-admin-btn.login:active,
 .nmf-admin-btn.staff-portal:active {
   transform: translateY(0);
@@ -2745,9 +3663,10 @@ html.js-ready .reveal-on-scroll.is-revealed {
   background: rgba(236, 172, 88, 0.15);
   border: 1px solid rgba(252, 211, 77, 0.35);
 }
+
 .nmf-admin-btn.register:hover {
   background: #ECAC58;
-  color: #07192F;
+  color: #3D0912;
   border-color: #ECAC58;
   transform: translateY(-1px);
   box-shadow: 0 3px 10px rgba(236, 172, 88, 0.4);
@@ -2758,6 +3677,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
   background: rgba(16, 185, 129, 0.15);
   border: 1px solid rgba(52, 211, 153, 0.35);
 }
+
 .nmf-admin-btn.dashboard:hover {
   background: #10B981;
   color: #FFFFFF;
@@ -2768,6 +3688,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
   background: rgba(239, 68, 68, 0.15);
   border: 1px solid rgba(248, 113, 113, 0.35);
 }
+
 .nmf-admin-btn.logout:hover {
   background: #EF4444;
   color: #FFFFFF;
@@ -2779,24 +3700,30 @@ html.js-ready .reveal-on-scroll.is-revealed {
     padding: 0 12px;
     gap: 8px;
   }
+
   .nav-brand-main {
     font-size: 0.76rem;
   }
+
   .nav-brand-sub {
     font-size: 0.60rem;
   }
+
   .nav-link {
     padding: 5px 8px;
     font-size: 0.78rem !important;
     gap: 3px;
   }
+
   .nav-link.active::after {
     left: 6px;
     right: 6px;
   }
+
   .nav-icon {
     font-size: 0.82rem;
   }
+
   .nwp-lang-btn {
     padding: 3px 6px;
     font-size: 0.74rem;
@@ -2805,16 +3732,49 @@ html.js-ready .reveal-on-scroll.is-revealed {
 }
 
 @media (max-width: 1060px) {
-  .nav-list { display: none; }
-  .nav-header-lang { display: none; }
-  .nav-right-actions { display: block; }
-  .nmf-container { grid-template-columns: 1fr; gap: 32px; text-align: center; }
-  .nmf-brand-header { justify-content: center; }
-  .nmf-contact-chips { align-items: center; }
-  .nmf-social-row { justify-content: center; text-align: center; }
-  .nwp-vision-mission-wrap { grid-template-columns: 1fr; margin-top: 20px; }
-  .nwp-two-col-wrap { grid-template-columns: 1fr; }
-  .hero-title { font-size: 2rem; }
+  .nav-list {
+    display: none;
+  }
+
+  .nav-header-lang {
+    display: none;
+  }
+
+  .nav-right-actions {
+    display: block;
+  }
+
+  .nmf-container {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    text-align: center;
+  }
+
+  .nmf-brand-header {
+    justify-content: center;
+  }
+
+  .nmf-contact-chips {
+    align-items: center;
+  }
+
+  .nmf-social-row {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .nwp-vision-mission-wrap {
+    grid-template-columns: 1fr;
+    margin-top: 20px;
+  }
+
+  .nwp-two-col-wrap {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-title {
+    font-size: 2rem;
+  }
 }
 
 
@@ -2837,7 +3797,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
 }
 
 .form-group,
-.form-row > div {
+.form-row>div {
   display: flex;
   flex-direction: column;
 }
@@ -2850,7 +3810,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
   display: block;
   font-size: 0.86rem;
   font-weight: 700;
-  color: var(--primary-navy, #103466);
+  color: var(--primary-navy, #6E1320);
   margin-bottom: 7px;
   letter-spacing: 0.15px;
 }
@@ -2874,8 +3834,8 @@ html.js-ready .reveal-on-scroll.is-revealed {
 
 .form-control:focus {
   background-color: #FFFFFF;
-  border-color: #0284C7;
-  box-shadow: 0 0 0 3.5px rgba(2, 132, 199, 0.16);
+  border-color: #881337;
+  box-shadow: 0 0 0 3.5px rgba(136, 19, 55, 0.16);
 }
 
 .form-control::placeholder {
@@ -2944,11 +3904,13 @@ textarea.form-control {
   align-items: center;
   gap: 8px;
 }
+
 .inquiry-alert.success {
   background-color: #ECFDF5;
   border: 1px solid #A7F3D0;
   color: #065F46;
 }
+
 .inquiry-alert.error {
   background-color: #FEF2F2;
   border: 1px solid #FECACA;
@@ -2966,9 +3928,9 @@ textarea.form-control {
   border-radius: 16px !important;
   padding: 32px !important;
   border: 1px solid rgba(226, 232, 240, 0.9) !important;
-  box-shadow: 
-    0 10px 25px -5px rgba(16, 52, 102, 0.05),
-    0 8px 10px -6px rgba(16, 52, 102, 0.03),
+  box-shadow:
+    0 10px 25px -5px rgba(78, 13, 23, 0.05),
+    0 8px 10px -6px rgba(78, 13, 23, 0.03),
     0 0 0 1px rgba(226, 232, 240, 0.7) !important;
   position: relative !important;
   overflow: hidden !important;
@@ -2976,20 +3938,20 @@ textarea.form-control {
 }
 
 .nwp-card-white:hover {
-  box-shadow: 
-    0 20px 35px -8px rgba(16, 52, 102, 0.1),
-    0 10px 15px -5px rgba(16, 52, 102, 0.04),
-    0 0 0 1px rgba(186, 230, 253, 0.8) !important;
-  border-color: #BAE6FD !important;
+  box-shadow:
+    0 20px 35px -8px rgba(78, 13, 23, 0.1),
+    0 10px 15px -5px rgba(78, 13, 23, 0.04),
+    0 0 0 1px rgba(254, 205, 211, 0.8) !important;
+  border-color: #FECDD3 !important;
 }
 
 /* 2. Institutional Intro Card & Objectives Card - Glassmorphism System */
 .nwp-about-intro-card,
 .nwp-objectives-card {
   background-color: rgba(255, 255, 255, 0.78) !important;
-  background-image: 
+  background-image:
     url('../images/leaf-pattern-light.svg'),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 248, 255, 0.78) 55%, rgba(224, 242, 254, 0.62) 100%) !important;
+    linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 248, 255, 0.78) 55%, rgba(255, 228, 232, 0.62) 100%) !important;
   background-repeat: repeat, no-repeat !important;
   background-size: 260px 260px, cover !important;
   background-position: center, center !important;
@@ -2998,10 +3960,10 @@ textarea.form-control {
   border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
   border-radius: 20px !important;
   padding: 32px 30px !important;
-  box-shadow: 
-    0 20px 45px -10px rgba(16, 52, 102, 0.08),
-    0 8px 18px -4px rgba(2, 132, 199, 0.05),
-    0 0 0 1px rgba(186, 230, 253, 0.55),
+  box-shadow:
+    0 20px 45px -10px rgba(78, 13, 23, 0.08),
+    0 8px 18px -4px rgba(136, 19, 55, 0.05),
+    0 0 0 1px rgba(254, 205, 211, 0.55),
     inset 0 1.5px 2px 0 rgba(255, 255, 255, 1) !important;
   position: relative !important;
   overflow: hidden !important;
@@ -3011,11 +3973,11 @@ textarea.form-control {
 .nwp-about-intro-card:hover,
 .nwp-objectives-card:hover {
   transform: translateY(-5px) !important;
-  border-color: rgba(186, 230, 253, 0.95) !important;
-  box-shadow: 
-    0 28px 55px -12px rgba(16, 52, 102, 0.15),
-    0 12px 24px -6px rgba(2, 132, 199, 0.12),
-    0 0 0 1.5px rgba(56, 189, 248, 0.75),
+  border-color: rgba(254, 205, 211, 0.95) !important;
+  box-shadow:
+    0 28px 55px -12px rgba(78, 13, 23, 0.15),
+    0 12px 24px -6px rgba(136, 19, 55, 0.12),
+    0 0 0 1.5px rgba(236, 172, 88, 0.75),
     inset 0 1.5px 2px 0 rgba(255, 255, 255, 1) !important;
 }
 
@@ -3026,9 +3988,11 @@ textarea.form-control {
 .nwp-about-intro-card::before {
   content: '' !important;
   position: absolute !important;
-  top: 0 !important; left: 0 !important; right: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
   height: 4.5px !important;
-  background: linear-gradient(90deg, #EAA023 0%, #0284C7 50%, #103466 100%) !important;
+  background: linear-gradient(90deg, #EAA023 0%, #881337 50%, #6E1320 100%) !important;
   box-shadow: 0 0 14px rgba(234, 160, 35, 0.55) !important;
 }
 
@@ -3047,7 +4011,7 @@ textarea.form-control {
 .nwp-about-intro-title {
   margin: 0;
   font-size: 1.35rem;
-  color: #07192F;
+  color: #3D0912;
   font-weight: 700;
 }
 
@@ -3073,7 +4037,7 @@ textarea.form-control {
 .nwp-objectives-title {
   margin: 0;
   font-size: 1.35rem;
-  color: #07192F;
+  color: #3D0912;
   font-weight: 700;
 }
 
@@ -3084,10 +4048,12 @@ textarea.form-control {
 .nwp-objectives-card::before {
   content: '' !important;
   position: absolute !important;
-  top: 0 !important; left: 0 !important; right: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
   height: 4.5px !important;
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 50%, #00B896 100%) !important;
-  box-shadow: 0 0 14px rgba(2, 132, 199, 0.55) !important;
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 50%, #00B896 100%) !important;
+  box-shadow: 0 0 14px rgba(136, 19, 55, 0.55) !important;
 }
 
 /* Modernized Strategic Objectives List (Glass Mini-Cards) */
@@ -3105,24 +4071,24 @@ textarea.form-control {
   padding: 13px 18px 13px 44px !important;
   background: rgba(255, 255, 255, 0.65) !important;
   border: 1px solid rgba(226, 232, 240, 0.85) !important;
-  border-left: 3.5px solid #0284C7 !important;
+  border-left: 3.5px solid #881337 !important;
   border-radius: 12px !important;
   font-size: 0.94rem !important;
   line-height: 1.6 !important;
   color: #1E293B !important;
   backdrop-filter: blur(10px) !important;
   -webkit-backdrop-filter: blur(10px) !important;
-  box-shadow: 0 4px 12px -3px rgba(16, 52, 102, 0.04) !important;
+  box-shadow: 0 4px 12px -3px rgba(78, 13, 23, 0.04) !important;
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .nwp-styled-list li:hover {
   background: rgba(255, 255, 255, 0.95) !important;
-  border-color: #BAE6FD !important;
-  border-left-color: #0284C7 !important;
-  box-shadow: 0 10px 22px -4px rgba(2, 132, 199, 0.16), 0 3px 8px rgba(16, 52, 102, 0.05) !important;
+  border-color: #FECDD3 !important;
+  border-left-color: #881337 !important;
+  box-shadow: 0 10px 22px -4px rgba(136, 19, 55, 0.16), 0 3px 8px rgba(78, 13, 23, 0.05) !important;
   transform: translateX(6px) !important;
-  color: #07192F !important;
+  color: #3D0912 !important;
 }
 
 .nwp-styled-list li::before {
@@ -3133,7 +4099,7 @@ textarea.form-control {
   transform: translateY(-50%) !important;
   width: 22px !important;
   height: 22px !important;
-  background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
+  background: linear-gradient(135deg, #881337 0%, #6E1320 100%) !important;
   color: #FFFFFF !important;
   border-radius: 50% !important;
   display: flex !important;
@@ -3141,7 +4107,7 @@ textarea.form-control {
   justify-content: center !important;
   font-size: 0.72rem !important;
   font-weight: 800 !important;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35) !important;
+  box-shadow: 0 2px 8px rgba(136, 19, 55, 0.35) !important;
   transition: transform 0.25s ease !important;
 }
 
@@ -3168,9 +4134,9 @@ textarea.form-control {
 
 .featured-download-card {
   background-color: #FFFFFF !important;
-  background-image: 
+  background-image:
     url('../images/leaf-pattern-light.svg'),
-    linear-gradient(160deg, #FFFFFF 0%, #F8FAFD 55%, #EEF6FC 100%) !important;
+    linear-gradient(160deg, #FFFFFF 0%, #FFF9FA 55%, #EEF6FC 100%) !important;
   background-repeat: repeat, no-repeat !important;
   background-size: 260px 260px, cover !important;
   background-position: center, center !important;
@@ -3180,9 +4146,9 @@ textarea.form-control {
   display: flex !important;
   flex-direction: column !important;
   justify-content: space-between !important;
-  box-shadow: 
-    0 6px 18px -4px rgba(16, 52, 102, 0.05),
-    0 2px 6px -2px rgba(16, 52, 102, 0.02) !important;
+  box-shadow:
+    0 6px 18px -4px rgba(78, 13, 23, 0.05),
+    0 2px 6px -2px rgba(78, 13, 23, 0.02) !important;
   position: relative !important;
   overflow: hidden !important;
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease !important;
@@ -3192,7 +4158,9 @@ textarea.form-control {
 .featured-download-card::before {
   content: '';
   position: absolute;
-  top: 0; left: 0; right: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 3.5px;
   transition: height 0.25s ease;
 }
@@ -3203,21 +4171,21 @@ textarea.form-control {
 }
 
 .featured-download-card:nth-child(2)::before {
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 100%) !important;
-  box-shadow: 0 0 10px rgba(2, 132, 199, 0.4);
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 100%) !important;
+  box-shadow: 0 0 10px rgba(136, 19, 55, 0.4);
 }
 
 .featured-download-card:nth-child(3)::before {
-  background: linear-gradient(90deg, #103466 0%, #0284C7 100%) !important;
-  box-shadow: 0 0 10px rgba(16, 52, 102, 0.4);
+  background: linear-gradient(90deg, #6E1320 0%, #881337 100%) !important;
+  box-shadow: 0 0 10px rgba(78, 13, 23, 0.4);
 }
 
 .featured-download-card:hover {
   transform: translateY(-4px) !important;
-  box-shadow: 
-    0 14px 28px -6px rgba(16, 52, 102, 0.12),
-    0 4px 12px -2px rgba(2, 132, 199, 0.10) !important;
-  border-color: #BAE6FD !important;
+  box-shadow:
+    0 14px 28px -6px rgba(78, 13, 23, 0.12),
+    0 4px 12px -2px rgba(136, 19, 55, 0.10) !important;
+  border-color: #FECDD3 !important;
 }
 
 .featured-download-card:hover::before {
@@ -3240,8 +4208,8 @@ textarea.form-control {
   align-items: center !important;
   justify-content: center !important;
   font-size: 1.35rem !important;
-  box-shadow: 0 4px 10px rgba(16, 52, 102, 0.07) !important;
-  border: 1px solid rgba(186, 230, 253, 0.7) !important;
+  box-shadow: 0 4px 10px rgba(78, 13, 23, 0.07) !important;
+  border: 1px solid rgba(254, 205, 211, 0.7) !important;
   flex-shrink: 0;
   transition: transform 0.25s ease !important;
 }
@@ -3253,7 +4221,7 @@ textarea.form-control {
 .featured-card-title {
   font-size: 0.88rem !important;
   font-weight: 700 !important;
-  color: #07192F !important;
+  color: #3D0912 !important;
   line-height: 1.35 !important;
   margin: 0 !important;
 }
@@ -3289,7 +4257,7 @@ textarea.form-control {
 }
 
 .featured-card-btn {
-  background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
+  background: linear-gradient(135deg, #881337 0%, #6E1320 100%) !important;
   color: #FFFFFF !important;
   font-size: 0.82rem !important;
   font-weight: 700 !important;
@@ -3304,21 +4272,21 @@ textarea.form-control {
   width: 100% !important;
   box-sizing: border-box !important;
   transition: all 0.22s ease !important;
-  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.22) !important;
+  box-shadow: 0 3px 10px rgba(136, 19, 55, 0.22) !important;
   margin-top: auto !important;
 }
 
 .featured-card-btn:hover {
-  background: linear-gradient(135deg, #0369A1 0%, #075985 100%) !important;
+  background: linear-gradient(135deg, #6E1320 0%, #5A101B 100%) !important;
   transform: translateY(-2px) !important;
-  box-shadow: 0 6px 14px rgba(2, 132, 199, 0.32) !important;
+  box-shadow: 0 6px 14px rgba(136, 19, 55, 0.32) !important;
 }
 
 /* 4. Key Operational Divisions Cards (.division-card) Modern Pill Link */
 .division-link {
   font-size: 0.86rem !important;
   font-weight: 700 !important;
-  color: #BAE6FD !important;
+  color: #FECDD3 !important;
   display: inline-flex !important;
   align-items: center !important;
   gap: 8px !important;
@@ -3343,8 +4311,8 @@ textarea.form-control {
 
 /* Active Division Card Glow on Home Page */
 .division-card.active-division {
-  border-color: #BAE6FD !important;
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.55), 0 24px 50px -10px rgba(12, 45, 85, 0.45) !important;
+  border-color: #FECDD3 !important;
+  box-shadow: 0 0 0 3px rgba(236, 172, 88, 0.55), 0 24px 50px -10px rgba(12, 45, 85, 0.45) !important;
   transform: translateY(-6px) !important;
 }
 
@@ -3358,7 +4326,7 @@ textarea.form-control {
   background: #FFFFFF;
   border-radius: 20px;
   border: 1px solid #E2E8F0;
-  box-shadow: 0 16px 45px -10px rgba(16, 52, 102, 0.14), 0 4px 12px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 16px 45px -10px rgba(78, 13, 23, 0.14), 0 4px 12px rgba(0, 0, 0, 0.04);
   overflow: hidden;
   position: relative;
 }
@@ -3464,8 +4432,8 @@ textarea.form-control {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #E0F2FE;
-  color: #0284C7;
+  background: #FFE4E8;
+  color: #881337;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3498,14 +4466,14 @@ textarea.form-control {
 }
 
 .subpanel-action-btn.primary {
-  background: #0284C7;
+  background: #881337;
   color: #FFFFFF;
   border: 1px solid transparent;
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+  box-shadow: 0 4px 12px rgba(136, 19, 55, 0.3);
 }
 
 .subpanel-action-btn.primary:hover {
-  background: #0369A1;
+  background: #6E1320;
   color: #FFFFFF;
   transform: translateY(-1px);
 }
@@ -3546,6 +4514,7 @@ textarea.form-control {
 .div-mobile-filter-wrap {
   display: none;
 }
+
 .div-tab-pill {
   display: inline-flex;
   align-items: center;
@@ -3563,17 +4532,17 @@ textarea.form-control {
 }
 
 .div-tab-pill:hover {
-  border-color: #0284C7;
-  color: #0284C7;
-  background: #F0F9FF;
+  border-color: #881337;
+  color: #881337;
+  background: #FFF5F6;
   transform: translateY(-1px);
 }
 
 .div-tab-pill.active {
-  background: #0284C7;
-  border-color: #0284C7;
+  background: #881337;
+  border-color: #881337;
   color: #FFFFFF;
-  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+  box-shadow: 0 4px 14px rgba(136, 19, 55, 0.35);
 }
 
 /* 5. Executive Leadership Cards (.leader-card) - Glassmorphism System */
@@ -3588,7 +4557,7 @@ textarea.form-control {
   right: -20px;
   width: 440px;
   height: 440px;
-  background: radial-gradient(circle, rgba(2, 132, 199, 0.12) 0%, rgba(2, 132, 199, 0) 70%);
+  background: radial-gradient(circle, rgba(136, 19, 55, 0.12) 0%, rgba(136, 19, 55, 0) 70%);
   border-radius: 50%;
   pointer-events: none;
   z-index: 0;
@@ -3620,9 +4589,9 @@ textarea.form-control {
 
 .leader-card {
   background-color: rgba(255, 255, 255, 0.78) !important;
-  background-image: 
+  background-image:
     url('../images/leaf-pattern-light.svg'),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.94) 0%, rgba(240, 248, 255, 0.78) 55%, rgba(224, 242, 254, 0.62) 100%) !important;
+    linear-gradient(145deg, rgba(255, 255, 255, 0.94) 0%, rgba(240, 248, 255, 0.78) 55%, rgba(255, 228, 232, 0.62) 100%) !important;
   background-repeat: repeat, no-repeat !important;
   background-size: 240px 240px, cover !important;
   background-position: center, center !important;
@@ -3630,10 +4599,10 @@ textarea.form-control {
   -webkit-backdrop-filter: blur(18px) saturate(170%) !important;
   border-radius: 20px !important;
   overflow: hidden !important;
-  box-shadow: 
-    0 16px 36px -8px rgba(16, 52, 102, 0.08),
-    0 6px 16px -4px rgba(2, 132, 199, 0.05),
-    0 0 0 1px rgba(186, 230, 253, 0.55),
+  box-shadow:
+    0 16px 36px -8px rgba(78, 13, 23, 0.08),
+    0 6px 16px -4px rgba(136, 19, 55, 0.05),
+    0 0 0 1px rgba(254, 205, 211, 0.55),
     inset 0 1.5px 2px 0 rgba(255, 255, 255, 1) !important;
   border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
   text-align: center;
@@ -3648,11 +4617,11 @@ textarea.form-control {
 
 .leader-card:hover {
   transform: translateY(-8px) !important;
-  border-color: rgba(186, 230, 253, 0.95) !important;
-  box-shadow: 
-    0 26px 50px -10px rgba(16, 52, 102, 0.16),
-    0 10px 22px -5px rgba(2, 132, 199, 0.14),
-    0 0 0 1.5px rgba(56, 189, 248, 0.75),
+  border-color: rgba(254, 205, 211, 0.95) !important;
+  box-shadow:
+    0 26px 50px -10px rgba(78, 13, 23, 0.16),
+    0 10px 22px -5px rgba(136, 19, 55, 0.14),
+    0 0 0 1.5px rgba(236, 172, 88, 0.75),
     inset 0 1.5px 2px 0 rgba(255, 255, 255, 1) !important;
 }
 
@@ -3660,17 +4629,19 @@ textarea.form-control {
 .leader-card::before {
   content: '' !important;
   position: absolute !important;
-  top: 0 !important; left: 0 !important; right: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
   height: 4px !important;
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 50%, #103466 100%) !important;
-  box-shadow: 0 0 12px rgba(2, 132, 199, 0.50) !important;
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 50%, #6E1320 100%) !important;
+  box-shadow: 0 0 12px rgba(136, 19, 55, 0.50) !important;
   opacity: 0.85 !important;
   transition: height 0.25s ease, opacity 0.25s ease !important;
 }
 
 /* First Leader (Chief Secretary) gets distinctive Gold Accent Bar */
 .leader-card:first-child::before {
-  background: linear-gradient(90deg, #EAA023 0%, #F59E0B 50%, #103466 100%) !important;
+  background: linear-gradient(90deg, #EAA023 0%, #F59E0B 50%, #6E1320 100%) !important;
   box-shadow: 0 0 12px rgba(234, 160, 35, 0.55) !important;
 }
 
@@ -3687,30 +4658,30 @@ textarea.form-control {
   object-fit: cover !important;
   margin: 0 auto 16px auto !important;
   border: 3.5px solid #FFFFFF !important;
-  outline: 2.5px solid #0284C7 !important;
-  box-shadow: 0 8px 20px rgba(16, 52, 102, 0.16), 0 0 0 4px rgba(2, 132, 199, 0.15) !important;
+  outline: 2.5px solid #881337 !important;
+  box-shadow: 0 8px 20px rgba(78, 13, 23, 0.16), 0 0 0 4px rgba(136, 19, 55, 0.15) !important;
   flex-shrink: 0;
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), outline-color 0.3s ease, box-shadow 0.3s ease !important;
 }
 
 .leader-card:first-child .leader-photo {
   outline-color: #EAA023 !important;
-  box-shadow: 0 8px 20px rgba(16, 52, 102, 0.16), 0 0 0 4px rgba(234, 160, 35, 0.18) !important;
+  box-shadow: 0 8px 20px rgba(78, 13, 23, 0.16), 0 0 0 4px rgba(234, 160, 35, 0.18) !important;
 }
 
 .leader-card:hover .leader-photo {
   transform: scale(1.07) !important;
-  box-shadow: 0 12px 28px rgba(16, 52, 102, 0.22), 0 0 0 6px rgba(2, 132, 199, 0.25) !important;
+  box-shadow: 0 12px 28px rgba(78, 13, 23, 0.22), 0 0 0 6px rgba(136, 19, 55, 0.25) !important;
 }
 
 .leader-card:first-child:hover .leader-photo {
-  box-shadow: 0 12px 28px rgba(16, 52, 102, 0.22), 0 0 0 6px rgba(234, 160, 35, 0.28) !important;
+  box-shadow: 0 12px 28px rgba(78, 13, 23, 0.22), 0 0 0 6px rgba(234, 160, 35, 0.28) !important;
 }
 
 .leader-name {
   font-size: 1.05rem !important;
   font-weight: 800 !important;
-  color: #07192F !important;
+  color: #3D0912 !important;
   margin-bottom: 6px !important;
   line-height: 1.35 !important;
   letter-spacing: -0.2px !important;
@@ -3788,7 +4759,7 @@ textarea.form-control {
   right: -20px;
   width: 440px;
   height: 440px;
-  background: radial-gradient(circle, rgba(2, 132, 199, 0.12) 0%, rgba(2, 132, 199, 0) 70%);
+  background: radial-gradient(circle, rgba(136, 19, 55, 0.12) 0%, rgba(136, 19, 55, 0) 70%);
   border-radius: 50%;
   pointer-events: none;
   z-index: 0;
@@ -3814,9 +4785,9 @@ textarea.form-control {
 .rti-act-card,
 .rti-officer-card {
   background-color: rgba(255, 255, 255, 0.78) !important;
-  background-image: 
+  background-image:
     url('../images/leaf-pattern-light.svg'),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 248, 255, 0.78) 55%, rgba(224, 242, 254, 0.62) 100%) !important;
+    linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 248, 255, 0.78) 55%, rgba(255, 228, 232, 0.62) 100%) !important;
   background-repeat: repeat, no-repeat !important;
   background-size: 260px 260px, cover !important;
   background-position: center, center !important;
@@ -3825,10 +4796,10 @@ textarea.form-control {
   border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
   border-radius: 20px !important;
   padding: 32px 30px !important;
-  box-shadow: 
-    0 20px 45px -10px rgba(16, 52, 102, 0.08),
-    0 8px 18px -4px rgba(2, 132, 199, 0.05),
-    0 0 0 1px rgba(186, 230, 253, 0.55),
+  box-shadow:
+    0 20px 45px -10px rgba(78, 13, 23, 0.08),
+    0 8px 18px -4px rgba(136, 19, 55, 0.05),
+    0 0 0 1px rgba(254, 205, 211, 0.55),
     inset 0 1.5px 2px 0 rgba(255, 255, 255, 1) !important;
   position: relative !important;
   overflow: hidden !important;
@@ -3841,11 +4812,11 @@ textarea.form-control {
 .rti-act-card:hover,
 .rti-officer-card:hover {
   transform: translateY(-5px) !important;
-  border-color: rgba(186, 230, 253, 0.95) !important;
-  box-shadow: 
-    0 28px 55px -12px rgba(16, 52, 102, 0.15),
-    0 12px 24px -6px rgba(2, 132, 199, 0.12),
-    0 0 0 1.5px rgba(56, 189, 248, 0.75),
+  border-color: rgba(254, 205, 211, 0.95) !important;
+  box-shadow:
+    0 28px 55px -12px rgba(78, 13, 23, 0.15),
+    0 12px 24px -6px rgba(136, 19, 55, 0.12),
+    0 0 0 1.5px rgba(236, 172, 88, 0.75),
     inset 0 1.5px 2px 0 rgba(255, 255, 255, 1) !important;
 }
 
@@ -3853,19 +4824,23 @@ textarea.form-control {
 .rti-act-card::before {
   content: '' !important;
   position: absolute !important;
-  top: 0 !important; left: 0 !important; right: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
   height: 4.5px !important;
-  background: linear-gradient(90deg, #EAA023 0%, #F59E0B 50%, #103466 100%) !important;
+  background: linear-gradient(90deg, #EAA023 0%, #F59E0B 50%, #6E1320 100%) !important;
   box-shadow: 0 0 14px rgba(234, 160, 35, 0.55) !important;
 }
 
 .rti-officer-card::before {
   content: '' !important;
   position: absolute !important;
-  top: 0 !important; left: 0 !important; right: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
   height: 4.5px !important;
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 50%, #103466 100%) !important;
-  box-shadow: 0 0 14px rgba(2, 132, 199, 0.55) !important;
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 50%, #6E1320 100%) !important;
+  box-shadow: 0 0 14px rgba(136, 19, 55, 0.55) !important;
 }
 
 /* RTI Badge (Golden Glass Tag) */
@@ -3890,7 +4865,7 @@ textarea.form-control {
 .rti-act-card .nwp-subhead {
   font-size: 1.25rem !important;
   font-weight: 800 !important;
-  color: #07192F !important;
+  color: #3D0912 !important;
   margin-bottom: 12px !important;
   border-bottom: none !important;
   padding-bottom: 0 !important;
@@ -3899,7 +4874,7 @@ textarea.form-control {
 
 /* RTI Left Card Buttons */
 .rti-act-card .nwp-btn-gold {
-  background: linear-gradient(135deg, #07192F 0%, #103466 50%, #0284C7 100%) !important;
+  background: linear-gradient(135deg, #3D0912 0%, #6E1320 50%, #881337 100%) !important;
   color: #FFFFFF !important;
   font-weight: 700 !important;
   font-size: 0.92rem !important;
@@ -3907,7 +4882,7 @@ textarea.form-control {
   border-radius: 12px !important;
   padding: 12px 18px !important;
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  box-shadow: 0 8px 22px rgba(16, 52, 102, 0.25), 0 3px 8px rgba(2, 132, 199, 0.15) !important;
+  box-shadow: 0 8px 22px rgba(78, 13, 23, 0.25), 0 3px 8px rgba(136, 19, 55, 0.15) !important;
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -3917,23 +4892,23 @@ textarea.form-control {
 }
 
 .rti-act-card .nwp-btn-gold:hover {
-  background: linear-gradient(135deg, #0284C7 0%, #103466 60%, #07192F 100%) !important;
-  box-shadow: 0 12px 28px rgba(2, 132, 199, 0.35) !important;
+  background: linear-gradient(135deg, #881337 0%, #6E1320 60%, #3D0912 100%) !important;
+  box-shadow: 0 12px 28px rgba(136, 19, 55, 0.35) !important;
   transform: translateY(-2px) !important;
   color: #FFFFFF !important;
-  border-color: rgba(186, 230, 253, 0.5) !important;
+  border-color: rgba(254, 205, 211, 0.5) !important;
 }
 
 .rti-act-card .nwp-btn-outline {
   background: rgba(255, 255, 255, 0.75) !important;
-  border: 1.5px solid #0284C7 !important;
-  color: #0284C7 !important;
+  border: 1.5px solid #881337 !important;
+  color: #881337 !important;
   font-weight: 700 !important;
   font-size: 0.92rem !important;
   border-radius: 12px !important;
   padding: 12px 18px !important;
   backdrop-filter: blur(6px) !important;
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08) !important;
+  box-shadow: 0 4px 12px rgba(136, 19, 55, 0.08) !important;
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -3943,9 +4918,9 @@ textarea.form-control {
 }
 
 .rti-act-card .nwp-btn-outline:hover {
-  background: #0284C7 !important;
+  background: #881337 !important;
   color: #FFFFFF !important;
-  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.25) !important;
+  box-shadow: 0 8px 20px rgba(136, 19, 55, 0.25) !important;
   transform: translateY(-2px) !important;
 }
 
@@ -3953,7 +4928,7 @@ textarea.form-control {
 .rti-officer-card h3 {
   font-size: 1.25rem !important;
   font-weight: 800 !important;
-  color: #07192F !important;
+  color: #3D0912 !important;
   margin-bottom: 4px !important;
   letter-spacing: -0.2px !important;
 }
@@ -3971,48 +4946,48 @@ textarea.form-control {
   padding: 11px 15px !important;
   background: rgba(255, 255, 255, 0.65) !important;
   border: 1px solid rgba(226, 232, 240, 0.85) !important;
-  border-left: 3.5px solid #0284C7 !important;
+  border-left: 3.5px solid #881337 !important;
   border-radius: 12px !important;
   margin-bottom: 10px !important;
   backdrop-filter: blur(10px) !important;
   -webkit-backdrop-filter: blur(10px) !important;
-  box-shadow: 0 3px 10px -2px rgba(16, 52, 102, 0.04) !important;
+  box-shadow: 0 3px 10px -2px rgba(78, 13, 23, 0.04) !important;
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .rti-contact-line:hover {
   background: rgba(255, 255, 255, 0.95) !important;
-  border-color: #BAE6FD !important;
-  border-left-color: #0284C7 !important;
-  box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.15) !important;
+  border-color: #FECDD3 !important;
+  border-left-color: #881337 !important;
+  box-shadow: 0 8px 20px -4px rgba(136, 19, 55, 0.15) !important;
   transform: translateX(6px) !important;
 }
 
 .rti-contact-icon {
   font-size: 1.25rem !important;
   flex-shrink: 0 !important;
-  background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%) !important;
+  background: linear-gradient(135deg, #FFF5F6 0%, #FFE4E8 100%) !important;
   width: 40px !important;
   height: 40px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   border-radius: 10px !important;
-  border: 1.5px solid #BAE6FD !important;
-  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.12) !important;
+  border: 1.5px solid #FECDD3 !important;
+  box-shadow: 0 3px 10px rgba(136, 19, 55, 0.12) !important;
   transition: transform 0.25s ease !important;
 }
 
 .rti-contact-line:hover .rti-contact-icon {
   transform: scale(1.1) rotate(-3deg) !important;
-  border-color: #7DD3FC !important;
-  background: linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%) !important;
+  border-color: #FDA4AF !important;
+  background: linear-gradient(135deg, #FFE4E8 0%, #FECDD3 100%) !important;
 }
 
 .rti-contact-line strong {
   font-size: 0.74rem !important;
   font-weight: 800 !important;
-  color: #0284C7 !important;
+  color: #881337 !important;
   letter-spacing: 0.5px !important;
   text-transform: uppercase !important;
   display: block !important;
@@ -4021,7 +4996,7 @@ textarea.form-control {
 
 .rti-contact-line span {
   font-size: 0.90rem !important;
-  color: #07192F !important;
+  color: #3D0912 !important;
   font-weight: 600 !important;
 }
 
@@ -4037,7 +5012,7 @@ textarea.form-control {
   left: -20px;
   width: 420px;
   height: 420px;
-  background: radial-gradient(circle, rgba(2, 132, 199, 0.12) 0%, rgba(2, 132, 199, 0) 70%);
+  background: radial-gradient(circle, rgba(136, 19, 55, 0.12) 0%, rgba(136, 19, 55, 0) 70%);
   border-radius: 50%;
   pointer-events: none;
   z-index: 0;
@@ -4068,9 +5043,9 @@ textarea.form-control {
 .nwp-inquiry-glass-card,
 #contact .nwp-card-white {
   background-color: rgba(255, 255, 255, 0.78) !important;
-  background-image: 
+  background-image:
     url('../images/leaf-pattern-light.svg'),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 248, 255, 0.78) 55%, rgba(224, 242, 254, 0.62) 100%) !important;
+    linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 248, 255, 0.78) 55%, rgba(255, 228, 232, 0.62) 100%) !important;
   background-repeat: repeat, no-repeat !important;
   background-size: 260px 260px, cover !important;
   background-position: center, center !important;
@@ -4079,10 +5054,10 @@ textarea.form-control {
   border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
   border-radius: 20px !important;
   padding: 32px 30px !important;
-  box-shadow: 
-    0 20px 45px -10px rgba(16, 52, 102, 0.08),
-    0 8px 18px -4px rgba(2, 132, 199, 0.05),
-    0 0 0 1px rgba(186, 230, 253, 0.55),
+  box-shadow:
+    0 20px 45px -10px rgba(78, 13, 23, 0.08),
+    0 8px 18px -4px rgba(136, 19, 55, 0.05),
+    0 0 0 1px rgba(254, 205, 211, 0.55),
     inset 0 1.5px 2px 0 rgba(255, 255, 255, 1) !important;
   position: relative !important;
   overflow: hidden !important;
@@ -4093,32 +5068,36 @@ textarea.form-control {
 .nwp-inquiry-glass-card:hover,
 #contact .nwp-card-white:hover {
   transform: translateY(-5px) !important;
-  border-color: rgba(186, 230, 253, 0.95) !important;
-  box-shadow: 
-    0 28px 55px -12px rgba(16, 52, 102, 0.15),
-    0 12px 24px -6px rgba(2, 132, 199, 0.12),
-    0 0 0 1.5px rgba(56, 189, 248, 0.75),
+  border-color: rgba(254, 205, 211, 0.95) !important;
+  box-shadow:
+    0 28px 55px -12px rgba(78, 13, 23, 0.15),
+    0 12px 24px -6px rgba(136, 19, 55, 0.12),
+    0 0 0 1.5px rgba(236, 172, 88, 0.75),
     inset 0 1.5px 2px 0 rgba(255, 255, 255, 1) !important;
 }
 
 /* Glowing Top Accent Bars */
 .nwp-contact-glass-card::before,
-#contact .nwp-two-col-wrap > div:first-child::before {
+#contact .nwp-two-col-wrap>div:first-child::before {
   content: '' !important;
   position: absolute !important;
-  top: 0 !important; left: 0 !important; right: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
   height: 4.5px !important;
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 50%, #103466 100%) !important;
-  box-shadow: 0 0 14px rgba(2, 132, 199, 0.55) !important;
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 50%, #6E1320 100%) !important;
+  box-shadow: 0 0 14px rgba(136, 19, 55, 0.55) !important;
 }
 
 .nwp-inquiry-glass-card::before,
-#contact .nwp-two-col-wrap > div:last-child::before {
+#contact .nwp-two-col-wrap>div:last-child::before {
   content: '' !important;
   position: absolute !important;
-  top: 0 !important; left: 0 !important; right: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
   height: 4.5px !important;
-  background: linear-gradient(90deg, #103466 0%, #0284C7 50%, #ECAC58 100%) !important;
+  background: linear-gradient(90deg, #6E1320 0%, #881337 50%, #ECAC58 100%) !important;
   box-shadow: 0 0 14px rgba(236, 172, 88, 0.50) !important;
 }
 
@@ -4128,7 +5107,7 @@ textarea.form-control {
 #contact .nwp-subhead {
   font-size: 1.25rem !important;
   font-weight: 800 !important;
-  color: #07192F !important;
+  color: #3D0912 !important;
   margin-bottom: 20px !important;
   display: flex !important;
   align-items: center !important;
@@ -4146,49 +5125,49 @@ textarea.form-control {
   padding: 13px 16px !important;
   background: rgba(255, 255, 255, 0.65) !important;
   border: 1px solid rgba(226, 232, 240, 0.85) !important;
-  border-left: 3.5px solid #0284C7 !important;
+  border-left: 3.5px solid #881337 !important;
   border-radius: 13px !important;
   margin-bottom: 12px !important;
   backdrop-filter: blur(10px) !important;
   -webkit-backdrop-filter: blur(10px) !important;
-  box-shadow: 0 4px 12px -3px rgba(16, 52, 102, 0.04) !important;
+  box-shadow: 0 4px 12px -3px rgba(78, 13, 23, 0.04) !important;
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .nwp-contact-item:hover {
   background: rgba(255, 255, 255, 0.95) !important;
-  border-color: #BAE6FD !important;
-  border-left-color: #0284C7 !important;
-  box-shadow: 0 10px 22px -4px rgba(2, 132, 199, 0.16), 0 3px 8px rgba(16, 52, 102, 0.05) !important;
+  border-color: #FECDD3 !important;
+  border-left-color: #881337 !important;
+  box-shadow: 0 10px 22px -4px rgba(136, 19, 55, 0.16), 0 3px 8px rgba(78, 13, 23, 0.05) !important;
   transform: translateX(6px) !important;
 }
 
 .nwp-contact-icon {
   font-size: 1.35rem !important;
   flex-shrink: 0 !important;
-  background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%) !important;
+  background: linear-gradient(135deg, #FFF5F6 0%, #FFE4E8 100%) !important;
   width: 44px !important;
   height: 44px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   border-radius: 11px !important;
-  border: 1.5px solid #BAE6FD !important;
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14) !important;
+  border: 1.5px solid #FECDD3 !important;
+  box-shadow: 0 4px 12px rgba(136, 19, 55, 0.14) !important;
   transition: transform 0.25s ease, border-color 0.25s ease !important;
 }
 
 .nwp-contact-item:hover .nwp-contact-icon {
   transform: scale(1.1) rotate(-3deg) !important;
-  border-color: #7DD3FC !important;
-  background: linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%) !important;
-  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22) !important;
+  border-color: #FDA4AF !important;
+  background: linear-gradient(135deg, #FFE4E8 0%, #FECDD3 100%) !important;
+  box-shadow: 0 6px 16px rgba(136, 19, 55, 0.22) !important;
 }
 
 .nwp-contact-label {
   font-size: 0.72rem !important;
   font-weight: 800 !important;
-  color: #0284C7 !important;
+  color: #881337 !important;
   letter-spacing: 0.6px !important;
   text-transform: uppercase !important;
   margin-bottom: 2px !important;
@@ -4196,7 +5175,7 @@ textarea.form-control {
 
 .nwp-contact-val {
   font-size: 0.90rem !important;
-  color: #07192F !important;
+  color: #3D0912 !important;
   font-weight: 600 !important;
   line-height: 1.45 !important;
 }
@@ -4215,10 +5194,10 @@ textarea.form-control {
   border-radius: 10px !important;
   padding: 10px 14px !important;
   font-size: 0.90rem !important;
-  color: #07192F !important;
+  color: #3D0912 !important;
   backdrop-filter: blur(6px) !important;
   -webkit-backdrop-filter: blur(6px) !important;
-  box-shadow: 0 2px 6px rgba(16, 52, 102, 0.03) !important;
+  box-shadow: 0 2px 6px rgba(78, 13, 23, 0.03) !important;
   transition: all 0.25s ease !important;
   outline: none !important;
 }
@@ -4232,8 +5211,8 @@ textarea.form-control {
 #contact select:focus,
 #contact textarea:focus {
   background: #FFFFFF !important;
-  border-color: #0284C7 !important;
-  box-shadow: 0 0 0 3.5px rgba(2, 132, 199, 0.2), 0 4px 14px rgba(2, 132, 199, 0.1) !important;
+  border-color: #881337 !important;
+  box-shadow: 0 0 0 3.5px rgba(136, 19, 55, 0.2), 0 4px 14px rgba(136, 19, 55, 0.1) !important;
 }
 
 .nwp-inquiry-glass-card .form-label,
@@ -4249,7 +5228,7 @@ textarea.form-control {
 .nwp-inquiry-glass-card .nwp-btn-gold,
 #contact .nwp-btn-gold,
 #contact button[type="submit"] {
-  background: linear-gradient(135deg, #07192F 0%, #103466 50%, #0284C7 100%) !important;
+  background: linear-gradient(135deg, #3D0912 0%, #6E1320 50%, #881337 100%) !important;
   color: #FFFFFF !important;
   font-weight: 700 !important;
   font-size: 0.95rem !important;
@@ -4257,7 +5236,7 @@ textarea.form-control {
   border-radius: 12px !important;
   padding: 13px 20px !important;
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  box-shadow: 0 8px 22px rgba(16, 52, 102, 0.28), 0 3px 8px rgba(2, 132, 199, 0.2) !important;
+  box-shadow: 0 8px 22px rgba(78, 13, 23, 0.28), 0 3px 8px rgba(136, 19, 55, 0.2) !important;
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -4269,10 +5248,10 @@ textarea.form-control {
 .nwp-inquiry-glass-card .nwp-btn-gold:hover,
 #contact .nwp-btn-gold:hover,
 #contact button[type="submit"]:hover {
-  background: linear-gradient(135deg, #0284C7 0%, #103466 60%, #07192F 100%) !important;
-  box-shadow: 0 12px 30px rgba(2, 132, 199, 0.38), 0 4px 14px rgba(16, 52, 102, 0.25) !important;
+  background: linear-gradient(135deg, #881337 0%, #6E1320 60%, #3D0912 100%) !important;
+  box-shadow: 0 12px 30px rgba(136, 19, 55, 0.38), 0 4px 14px rgba(78, 13, 23, 0.25) !important;
   transform: translateY(-2.5px) !important;
-  border-color: rgba(186, 230, 253, 0.6) !important;
+  border-color: rgba(254, 205, 211, 0.6) !important;
 }
 
 
@@ -4281,34 +5260,59 @@ textarea.form-control {
    ========================================================================== */
 
 /* 1. Global Scroll Reveal Base */
+html {
+  scroll-behavior: smooth;
+}
+
 .reveal-on-scroll {
   opacity: 1;
   transform: none;
-  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, opacity, filter;
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
 }
 
 html.js-ready .reveal-on-scroll:not(.is-revealed) {
   opacity: 0;
-  transform: translateY(32px) scale(0.985);
-  filter: blur(4px);
+  transform: translate3d(0, 28px, 0) scale(0.985);
 }
 
 html.js-ready .reveal-on-scroll.is-revealed {
   opacity: 1;
-  transform: translateY(0) scale(1);
-  filter: blur(0);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 /* Precise Staggered Reveal Delays */
-.reveal-delay-1 { transition-delay: 0.08s !important; }
-.reveal-delay-2 { transition-delay: 0.16s !important; }
-.reveal-delay-3 { transition-delay: 0.24s !important; }
-.reveal-delay-4 { transition-delay: 0.32s !important; }
-.reveal-delay-5 { transition-delay: 0.40s !important; }
-.reveal-delay-6 { transition-delay: 0.48s !important; }
-.reveal-delay-7 { transition-delay: 0.56s !important; }
-.reveal-delay-8 { transition-delay: 0.64s !important; }
+.reveal-delay-1 {
+  transition-delay: 0.08s !important;
+}
+
+.reveal-delay-2 {
+  transition-delay: 0.16s !important;
+}
+
+.reveal-delay-3 {
+  transition-delay: 0.24s !important;
+}
+
+.reveal-delay-4 {
+  transition-delay: 0.32s !important;
+}
+
+.reveal-delay-5 {
+  transition-delay: 0.40s !important;
+}
+
+.reveal-delay-6 {
+  transition-delay: 0.48s !important;
+}
+
+.reveal-delay-7 {
+  transition-delay: 0.56s !important;
+}
+
+.reveal-delay-8 {
+  transition-delay: 0.64s !important;
+}
 
 /* 2. Hero Section Entrance Animation */
 @keyframes nwpHeroFloatIn {
@@ -4317,6 +5321,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
     transform: translateY(30px) scale(0.97);
     filter: blur(6px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -4324,9 +5329,9 @@ html.js-ready .reveal-on-scroll.is-revealed {
   }
 }
 
-.hero-content > *,
-.hero-banner-content > *,
-.landing-hero > * {
+.hero-content>*,
+.hero-banner-content>*,
+.landing-hero>* {
   animation: nwpHeroFloatIn 0.95s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -4380,13 +5385,13 @@ html.js-ready .reveal-on-scroll.is-revealed {
 .rti-act-card:hover,
 .rti-officer-card:hover {
   transform: translateY(-6px) !important;
-  box-shadow: 0 20px 42px -10px rgba(7, 25, 47, 0.14), 0 0 24px -2px rgba(2, 132, 199, 0.15) !important;
-  border-color: rgba(2, 132, 199, 0.38) !important;
+  box-shadow: 0 20px 42px -10px rgba(61, 9, 18, 0.14), 0 0 24px -2px rgba(136, 19, 55, 0.15) !important;
+  border-color: rgba(136, 19, 55, 0.38) !important;
 }
 
 .leader-card:hover {
   transform: translateY(-8px) scale(1.025) !important;
-  box-shadow: 0 24px 48px -12px rgba(7, 25, 47, 0.18), 0 0 26px -2px rgba(217, 119, 6, 0.18) !important;
+  box-shadow: 0 24px 48px -12px rgba(61, 9, 18, 0.18), 0 0 26px -2px rgba(217, 119, 6, 0.18) !important;
 }
 
 .leader-card .leader-photo {
@@ -4411,12 +5416,10 @@ html.js-ready .reveal-on-scroll.is-revealed {
   left: -65%;
   width: 45%;
   height: 200%;
-  background: linear-gradient(
-    65deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.42) 50%,
-    transparent 100%
-  );
+  background: linear-gradient(65deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.42) 50%,
+      transparent 100%);
   transform: rotate(25deg);
   pointer-events: none;
   opacity: 0;
@@ -4436,8 +5439,13 @@ html.js-ready .reveal-on-scroll.is-revealed {
 }
 
 @keyframes nwpCardShimmerSweep {
-  0% { left: -65%; }
-  100% { left: 145%; }
+  0% {
+    left: -65%;
+  }
+
+  100% {
+    left: 145%;
+  }
 }
 
 /* 4. Interactive Button & Arrow Animations */
@@ -4449,7 +5457,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
 
 .nwp-btn:hover {
   transform: translateY(-2.5px) !important;
-  box-shadow: 0 10px 24px -4px rgba(2, 132, 199, 0.35) !important;
+  box-shadow: 0 10px 24px -4px rgba(136, 19, 55, 0.35) !important;
 }
 
 .nwp-btn:active {
@@ -4471,13 +5479,16 @@ html.js-ready .reveal-on-scroll.is-revealed {
 
 /* 5. Pulsing Status Badges & Glows */
 @keyframes nwpBadgeGlowPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.45);
+    box-shadow: 0 0 0 0 rgba(136, 19, 55, 0.45);
   }
+
   50% {
     transform: scale(1.035);
-    box-shadow: 0 0 0 7px rgba(2, 132, 199, 0);
+    box-shadow: 0 0 0 7px rgba(136, 19, 55, 0);
   }
 }
 
@@ -4496,9 +5507,9 @@ html.js-ready .reveal-on-scroll.is-revealed {
 }
 
 .nwp-master-table tbody tr:hover {
-  background: #F0F9FF !important;
+  background: #FFF5F6 !important;
   transform: translateX(5px) !important;
-  box-shadow: inset 4px 0 0 #0284C7 !important;
+  box-shadow: inset 4px 0 0 #881337 !important;
 }
 
 /* 7. Filter Pills Smooth Elevation */
@@ -4508,11 +5519,12 @@ html.js-ready .reveal-on-scroll.is-revealed {
 
 .nwp-pill:hover {
   transform: translateY(-2px) !important;
-  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.2) !important;
+  box-shadow: 0 6px 16px rgba(136, 19, 55, 0.2) !important;
 }
 
-.nwp-pill.active {
-  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.35) !important;
+.nwp-pill.active,
+.nwp-pill.active:hover {
+  box-shadow: 0 6px 18px rgba(136, 19, 55, 0.35), 0 0 0 2px rgba(236, 172, 88, 0.32) !important;
 }
 
 /* 8. Modern Navigation Bar Smooth Entrance */
@@ -4525,6 +5537,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
     transform: translateY(-100%);
     opacity: 0;
   }
+
   100% {
     transform: translateY(0);
     opacity: 1;
@@ -4533,7 +5546,10 @@ html.js-ready .reveal-on-scroll.is-revealed {
 
 /* 9. Accessibility: Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -4545,8 +5561,10 @@ html.js-ready .reveal-on-scroll.is-revealed {
    MOBILE HERO SECTION RESPONSIVENESS & NEWS LINE DOCKING
    ========================================================================== */
 @media (max-width: 768px) {
+
   /* Enforce Strict Mobile Viewport Fit & Zero Horizontal Slide */
-  html, body {
+  html,
+  body {
     overflow-x: hidden !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -4599,10 +5617,10 @@ html.js-ready .reveal-on-scroll.is-revealed {
     margin-bottom: 0 !important;
   }
 
-  .nwp-inner-container > *:last-child,
+  .nwp-inner-container>*:last-child,
   .nwp-division-block:last-of-type,
   .nwp-table-card,
-  #contact.landing-section .nwp-two-col-wrap > div:last-child {
+  #contact.landing-section .nwp-two-col-wrap>div:last-child {
     margin-bottom: 4px !important;
   }
 
@@ -4724,7 +5742,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
     text-align: center !important;
   }
 
-  .nmf-citizen-service > span {
+  .nmf-citizen-service>span {
     font-size: 0.78rem !important;
     color: #94A3B8 !important;
     line-height: 1.35 !important;
@@ -4738,13 +5756,13 @@ html.js-ready .reveal-on-scroll.is-revealed {
     align-items: center !important;
     justify-content: center !important;
     gap: 8px !important;
-    background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
+    background: linear-gradient(135deg, #881337 0%, #6E1320 100%) !important;
     color: #FFFFFF !important;
     font-weight: 800 !important;
     font-size: 0.86rem !important;
     padding: 8px 24px !important;
     border-radius: 25px !important;
-    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45), 0 0 0 2px rgba(56, 189, 248, 0.3) !important;
+    box-shadow: 0 4px 14px rgba(136, 19, 55, 0.45), 0 0 0 2px rgba(236, 172, 88, 0.3) !important;
     text-decoration: none !important;
     white-space: nowrap !important;
     transition: transform 0.2s ease, box-shadow 0.2s ease !important;
@@ -4854,8 +5872,8 @@ html.js-ready .reveal-on-scroll.is-revealed {
   .featured-slider-dot.active {
     width: 24px !important;
     border-radius: 12px !important;
-    background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
-    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.45) !important;
+    background: linear-gradient(135deg, #881337 0%, #6E1320 100%) !important;
+    box-shadow: 0 2px 6px rgba(136, 19, 55, 0.45) !important;
   }
 
   /* Compact Mobile Inner Page Banner (Downloads Center / Divisions / RTI) */
@@ -4863,11 +5881,11 @@ html.js-ready .reveal-on-scroll.is-revealed {
     margin: 12px 14px 8px 14px !important;
     padding: 22px 18px 20px 18px !important;
     border-radius: 14px !important;
-    box-shadow: 0 12px 30px -8px rgba(7, 25, 47, 0.45) !important;
+    box-shadow: 0 12px 30px -8px rgba(61, 9, 18, 0.45) !important;
   }
 
   .nwp-kicker {
-    font-size: 10px !important;
+    font-size: 11px !important;
     letter-spacing: 1.4px !important;
     margin-bottom: 4px !important;
   }
@@ -4955,39 +5973,47 @@ html.js-ready .reveal-on-scroll.is-revealed {
   /* Each Document as an independent, beautiful modern Compact Card with Web Theme Tint */
   .nwp-master-table tbody tr {
     display: block !important;
-    background-color: #F8FAFD !important;
-    background-image: 
+    background-color: #FFF9FA !important;
+    background-image:
       url('../images/leaf-pattern-light.svg'),
-      linear-gradient(145deg, #FFFFFF 0%, #F0F7FD 50%, #E3F1FC 100%) !important;
+      linear-gradient(145deg, #FFFFFF 0%, #FFF5F6 50%, #FCE7EA 100%) !important;
     background-repeat: repeat, no-repeat !important;
     background-size: 200px 200px, cover !important;
-    border: 1px solid rgba(186, 230, 253, 0.85) !important;
-    border-left: 3.5px solid #0284C7 !important;
+    border: 1px solid rgba(254, 205, 211, 0.85) !important;
+    border-left: 3.5px solid #881337 !important;
     border-radius: 12px !important;
     padding: 12px 14px 10px 14px !important;
-    box-shadow: 0 4px 14px rgba(16, 52, 102, 0.05), 0 1px 3px rgba(2, 132, 199, 0.06) !important;
+    box-shadow: 0 4px 14px rgba(78, 13, 23, 0.05), 0 1px 3px rgba(136, 19, 55, 0.06) !important;
     box-sizing: border-box !important;
     width: 100% !important;
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
   }
 
+  .nwp-master-table tbody tr.nwp-row-hidden {
+    display: none !important;
+  }
+
   .nwp-master-table tbody tr:hover,
   .nwp-master-table tbody tr:active {
     transform: translateY(-1px) !important;
-    box-shadow: 0 6px 18px rgba(16, 52, 102, 0.09), 0 2px 6px rgba(2, 132, 199, 0.12) !important;
-    border-color: #7DD3FC !important;
-    border-left-color: #0369A1 !important;
+    box-shadow: 0 6px 18px rgba(78, 13, 23, 0.09), 0 2px 6px rgba(136, 19, 55, 0.12) !important;
+    border-color: #FDA4AF !important;
+    border-left-color: #6E1320 !important;
     background-color: #FFFFFF !important;
-    background-image: 
+    background-image:
       url('../images/leaf-pattern-light.svg'),
-      linear-gradient(145deg, #FFFFFF 0%, #EBF5FD 50%, #DBEEFC 100%) !important;
+      linear-gradient(145deg, #FFFFFF 0%, #FDF2F4 50%, #FCE7EA 100%) !important;
   }
 
   /* Hide desktop columns on mobile */
-  .nwp-th-ref, .nwp-td-ref,
-  .nwp-th-app, .nwp-td-app,
-  .nwp-th-date, .nwp-td-date,
-  .nwp-th-action, .nwp-td-action {
+  .nwp-th-ref,
+  .nwp-td-ref,
+  .nwp-th-app,
+  .nwp-td-app,
+  .nwp-th-date,
+  .nwp-td-date,
+  .nwp-th-action,
+  .nwp-td-action {
     display: none !important;
   }
 
@@ -5022,8 +6048,8 @@ html.js-ready .reveal-on-scroll.is-revealed {
     padding: 2px 7px !important;
     border-radius: 5px !important;
     background: rgba(255, 255, 255, 0.88) !important;
-    border: 1px solid rgba(186, 230, 253, 0.75) !important;
-    color: #0369A1 !important;
+    border: 1px solid rgba(254, 205, 211, 0.75) !important;
+    color: #6E1320 !important;
     font-weight: 600 !important;
     white-space: nowrap !important;
     max-width: 58% !important;
@@ -5036,7 +6062,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
   .nwp-doc-title {
     font-size: 0.86rem !important;
     font-weight: 700 !important;
-    color: #0B2545 !important;
+    color: #4E0D17 !important;
     line-height: 1.25 !important;
     margin-bottom: 3px !important;
   }
@@ -5059,7 +6085,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
     align-items: center !important;
     justify-content: space-between !important;
     padding-top: 8px !important;
-    border-top: 1px solid rgba(186, 230, 253, 0.6) !important;
+    border-top: 1px solid rgba(254, 205, 211, 0.6) !important;
     gap: 8px !important;
   }
 
@@ -5077,13 +6103,13 @@ html.js-ready .reveal-on-scroll.is-revealed {
     align-items: center !important;
     justify-content: center !important;
     gap: 5px !important;
-    background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
+    background: linear-gradient(135deg, #881337 0%, #6E1320 100%) !important;
     color: #FFFFFF !important;
     padding: 6px 14px !important;
     border-radius: 6px !important;
     font-size: 0.76rem !important;
     font-weight: 700 !important;
-    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3) !important;
+    box-shadow: 0 2px 6px rgba(136, 19, 55, 0.3) !important;
     text-decoration: none !important;
     transition: all 0.2s ease !important;
     white-space: nowrap !important;
@@ -5091,7 +6117,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
 
   .nwp-card-dl-btn:active {
     transform: scale(0.96) !important;
-    box-shadow: 0 1px 3px rgba(2, 132, 199, 0.2) !important;
+    box-shadow: 0 1px 3px rgba(136, 19, 55, 0.2) !important;
   }
 
   /* Mobile Division Cards Optimization: Compact, Sleek & Equal Height */
@@ -5103,52 +6129,57 @@ html.js-ready .reveal-on-scroll.is-revealed {
   }
 
   .division-card {
-    padding: 16px 18px 14px 18px !important;
+    padding: 18px 18px 16px 18px !important;
     border-radius: 14px !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: flex-start !important;
+    align-items: flex-start !important;
+    text-align: left !important;
     box-sizing: border-box !important;
-    min-height: 172px !important;
-    height: 172px !important;
+    min-height: 0 !important;
+    height: auto !important;
   }
 
   .division-icon {
-    width: 36px !important;
-    height: 36px !important;
+    width: 38px !important;
+    height: 38px !important;
     font-size: 1.25rem !important;
-    border-radius: 9px !important;
-    margin-bottom: 8px !important;
+    border-radius: 10px !important;
+    margin-bottom: 10px !important;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15) !important;
   }
 
   .division-title {
     font-size: 1.02rem !important;
     font-weight: 700 !important;
-    line-height: 1.25 !important;
-    margin-bottom: 6px !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
+    line-height: 1.35 !important;
+    margin-bottom: 8px !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    width: 100% !important;
   }
 
   .division-desc {
-    font-size: 0.78rem !important;
-    line-height: 1.35 !important;
-    margin-bottom: 0 !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    min-height: 2.7em !important;
-    max-height: 2.7em !important;
+    font-size: 0.82rem !important;
+    line-height: 1.55 !important;
+    margin-bottom: 10px !important;
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    -webkit-box-orient: initial !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    min-height: 0 !important;
+    max-height: none !important;
     flex-grow: 1 !important;
+    width: 100% !important;
   }
 
   .division-action-wrap {
-    padding-top: 4px !important;
+    padding-top: 8px !important;
     margin-top: auto !important;
+    width: 100% !important;
   }
 
   .division-link {
@@ -5264,7 +6295,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
     font-size: 0.78rem !important;
     line-height: 1.36 !important;
     border-radius: 9px !important;
-    border-left: 3px solid #0284C7 !important;
+    border-left: 3px solid #881337 !important;
   }
 
   .nwp-styled-list li::before {
@@ -5563,12 +6594,27 @@ html.js-ready .reveal-on-scroll.is-revealed {
     line-height: 1.35 !important;
   }
 
+  .nwp-sub-divisions-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+    margin-top: 12px !important;
+  }
+
+  .nwp-sub-division-card {
+    padding: 14px 14px !important;
+    border-radius: 10px !important;
+  }
+
+  .nwp-sub-division-title {
+    font-size: 0.94rem !important;
+  }
+
   /* 1. Mobile Official Nav Bar (Website's Original White/Navy Theme) */
   .main-nav-bar,
   .main-nav-bar.is-scrolled {
     background: #FFFFFF !important;
     border-bottom: 2px solid #E2E8F0 !important;
-    box-shadow: 0 4px 20px rgba(16, 52, 102, 0.08) !important;
+    box-shadow: 0 4px 20px rgba(78, 13, 23, 0.08) !important;
     height: 70px !important;
     min-height: 70px !important;
     max-height: 70px !important;
@@ -5620,7 +6666,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
   .nav-emblem-crest {
     height: 38px !important;
     width: auto !important;
-    filter: drop-shadow(0 2px 4px rgba(16, 52, 102, 0.15)) !important;
+    filter: drop-shadow(0 2px 4px rgba(78, 13, 23, 0.15)) !important;
   }
 
   .nav-emblem-province {
@@ -5628,7 +6674,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
     width: 38px !important;
     border-radius: 50% !important;
     object-fit: contain !important;
-    filter: drop-shadow(0 2px 4px rgba(16, 52, 102, 0.15)) !important;
+    filter: drop-shadow(0 2px 4px rgba(78, 13, 23, 0.15)) !important;
   }
 
   .nav-brand-titles {
@@ -5642,9 +6688,9 @@ html.js-ready .reveal-on-scroll.is-revealed {
   }
 
   .nav-brand-main {
-    font-size: clamp(0.58rem, 2.0vw, 0.68rem) !important;
+    font-size: clamp(0.76rem, 2.8vw, 0.92rem) !important;
     font-weight: 800 !important;
-    color: #103466 !important;
+    color: #6E1320 !important;
     text-transform: uppercase !important;
     letter-spacing: -0.15px !important;
     white-space: nowrap !important;
@@ -5655,9 +6701,9 @@ html.js-ready .reveal-on-scroll.is-revealed {
   }
 
   .nav-brand-sub {
-    font-size: clamp(0.48rem, 1.6vw, 0.56rem) !important;
+    font-size: clamp(0.58rem, 2.0vw, 0.68rem) !important;
     font-weight: 600 !important;
-    color: #256E96 !important;
+    color: #881337 !important;
     text-transform: uppercase !important;
     letter-spacing: -0.05px !important;
     white-space: nowrap !important;
@@ -5698,31 +6744,31 @@ html.js-ready .reveal-on-scroll.is-revealed {
   .nav-lang-trigger {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 3px !important;
-    padding: 4px 7px !important;
-    background: #F8FAFC !important;
-    border: 1.5px solid #CBD5E1 !important;
+    gap: 4px !important;
+    padding: 4px 9px !important;
+    background: linear-gradient(135deg, #4E0D17 0%, #6E1320 100%) !important;
+    border: 1.5px solid #881337 !important;
     border-radius: 14px !important;
-    color: #1E293B !important;
+    color: #FFFFFF !important;
     font-size: 0.68rem !important;
     font-weight: 700 !important;
     cursor: pointer !important;
     transition: all 0.2s ease !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+    box-shadow: 0 2px 6px rgba(78, 13, 23, 0.22) !important;
     white-space: nowrap !important;
   }
 
   .nav-lang-trigger:hover,
   .nav-lang-dropdown.is-open .nav-lang-trigger {
-    background: #FFFFFF !important;
-    border-color: #0284C7 !important;
-    color: #0284C7 !important;
-    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.18) !important;
+    background: linear-gradient(135deg, #6E1320 0%, #881337 100%) !important;
+    border-color: #ECAC58 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 3px 10px rgba(78, 13, 23, 0.30) !important;
   }
 
   .lang-globe-icon {
     font-size: 0.78rem !important;
-    color: #0284C7 !important;
+    color: #881337 !important;
     line-height: 1 !important;
   }
 
@@ -5741,7 +6787,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
 
   .nav-lang-dropdown.is-open .lang-chevron {
     transform: rotate(180deg) !important;
-    color: #0284C7 !important;
+    color: #881337 !important;
   }
 
   .lang-dropdown-menu {
@@ -5787,12 +6833,12 @@ html.js-ready .reveal-on-scroll.is-revealed {
 
   .lang-dropdown-item:hover {
     background: #F1F5F9 !important;
-    color: #0284C7 !important;
+    color: #881337 !important;
   }
 
   .lang-dropdown-item.active {
-    background: rgba(2, 132, 199, 0.1) !important;
-    color: #0284C7 !important;
+    background: rgba(136, 19, 55, 0.1) !important;
+    color: #881337 !important;
     font-weight: 700 !important;
   }
 
@@ -5802,7 +6848,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
   }
 
   .lang-check {
-    color: #0284C7 !important;
+    color: #881337 !important;
     font-weight: bold !important;
   }
 
@@ -5931,6 +6977,24 @@ html.js-ready .reveal-on-scroll.is-revealed {
     text-decoration: none !important;
   }
 
+  .nwp-ticker-wave {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 37px !important;
+    z-index: 5 !important;
+    margin-bottom: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .nwp-ticker-wave .nmf-waves {
+    height: 28px !important;
+  }
+
+  .nwp-ticker-wave .nmf-wave-layer-3 {
+    fill: rgba(61, 9, 18, 0.96) !important;
+  }
+
   .announcement-ticker-section {
     position: absolute !important;
     bottom: 0 !important;
@@ -5941,9 +7005,9 @@ html.js-ready .reveal-on-scroll.is-revealed {
     margin: 0 !important;
     flex-shrink: 0 !important;
     height: 38px !important;
-    background: rgba(7, 25, 47, 0.96) !important;
+    background: rgba(61, 9, 18, 0.96) !important;
     backdrop-filter: blur(10px) !important;
-    border-top: 1px solid rgba(236, 172, 88, 0.3) !important;
+    border-top: none !important;
     display: flex !important;
     align-items: center !important;
     box-sizing: border-box !important;
@@ -5967,7 +7031,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
     padding: 2px 7px !important;
     font-size: 0.58rem !important;
     font-weight: 700 !important;
-    color: #07192F !important;
+    color: #3D0912 !important;
     background: linear-gradient(135deg, #ECAC58 0%, #D97706 100%) !important;
     border-radius: 12px !important;
     white-space: nowrap !important;
@@ -6038,7 +7102,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
 
   .nav-brand-main {
     max-width: 100% !important;
-    font-size: 0.58rem !important;
+    font-size: 0.74rem !important;
     letter-spacing: -0.2px !important;
     white-space: nowrap !important;
     overflow: hidden !important;
@@ -6048,7 +7112,7 @@ html.js-ready .reveal-on-scroll.is-revealed {
 
   .nav-brand-sub {
     max-width: 100% !important;
-    font-size: 0.48rem !important;
+    font-size: 0.56rem !important;
     letter-spacing: -0.1px !important;
     white-space: nowrap !important;
     overflow: hidden !important;
@@ -6088,28 +7152,35 @@ html.js-ready .reveal-on-scroll.is-revealed {
       padding: 0 6px !important;
       gap: 4px !important;
     }
+
     .nav-brand-group {
       gap: 4px !important;
       margin-right: 4px !important;
     }
+
     .nav-brand-emblems {
       gap: 3px !important;
     }
+
     .nav-emblem-crest {
       height: 28px !important;
     }
+
     .nav-emblem-province {
       height: 28px !important;
       width: 28px !important;
     }
+
     .nav-brand-main {
-      font-size: 0.51rem !important;
+      font-size: 0.66rem !important;
       letter-spacing: -0.25px !important;
     }
+
     .nav-brand-sub {
-      font-size: 0.42rem !important;
+      font-size: 0.50rem !important;
       letter-spacing: -0.1px !important;
     }
+
     .nav-lang-trigger {
       padding: 2px 5px !important;
       font-size: 0.60rem !important;
@@ -6202,6 +7273,14 @@ html.js-ready .reveal-on-scroll.is-revealed {
     border-radius: 8px !important;
   }
 
+  .nwp-ticker-wave {
+    bottom: 35px !important;
+  }
+
+  .nwp-ticker-wave .nmf-waves {
+    height: 24px !important;
+  }
+
   .announcement-ticker-section {
     position: absolute !important;
     bottom: 0 !important;
@@ -6212,9 +7291,9 @@ html.js-ready .reveal-on-scroll.is-revealed {
     margin: 0 !important;
     flex-shrink: 0 !important;
     height: 36px !important;
-    background: rgba(7, 25, 47, 0.96) !important;
+    background: rgba(61, 9, 18, 0.96) !important;
     backdrop-filter: blur(10px) !important;
-    border-top: 1px solid rgba(236, 172, 88, 0.3) !important;
+    border-top: none !important;
     display: flex !important;
     align-items: center !important;
     box-sizing: border-box !important;
@@ -6300,6 +7379,16 @@ html.js-ready .reveal-on-scroll.is-revealed {
     -webkit-user-select: none !important;
   }
 
+  .rti-intro-card .nwp-subhead {
+    font-size: 1.06rem !important;
+  }
+
+  .rti-intro-text {
+    font-size: 0.84rem !important;
+    line-height: 1.65 !important;
+    text-align: justify !important;
+  }
+
   /* Dynamic SVG Curved Bar Canvas with Notch Scoop (Clear Frosted Glass) */
   .nwp-bnav-svg-bg {
     position: absolute !important;
@@ -6315,16 +7404,16 @@ html.js-ready .reveal-on-scroll.is-revealed {
   /* The Floating Circular Badge cradled in the Scoop */
   .nwp-floating-circle {
     position: absolute !important;
-    top: -18px !important;
+    top: -8px !important;
     left: 0;
-    width: 48px !important;
-    height: 48px !important;
+    width: 40px !important;
+    height: 40px !important;
     border-radius: 50% !important;
-    background: linear-gradient(135deg, rgba(14, 165, 233, 0.90) 0%, rgba(2, 132, 199, 0.94) 100%) !important;
+    background: linear-gradient(135deg, rgba(159, 18, 57, 0.94) 0%, rgba(136, 19, 55, 0.98) 100%) !important;
     backdrop-filter: blur(14px) !important;
     -webkit-backdrop-filter: blur(14px) !important;
-    border: 3.5px solid rgba(255, 255, 255, 0.95) !important;
-    box-shadow: 0 8px 24px rgba(2, 132, 199, 0.55), 0 0 16px rgba(56, 189, 248, 0.40), inset 0 1.5px 2px rgba(255, 255, 255, 0.60) !important;
+    border: 3px solid rgba(255, 255, 255, 0.95) !important;
+    box-shadow: 0 6px 18px rgba(136, 19, 55, 0.48), 0 0 12px rgba(236, 172, 88, 0.38), inset 0 1.5px 2px rgba(255, 255, 255, 0.60) !important;
     display: flex !important;
     justify-content: center !important;
     align-items: center !important;
@@ -6340,15 +7429,15 @@ html.js-ready .reveal-on-scroll.is-revealed {
     display: flex !important;
     justify-content: center !important;
     align-items: center !important;
-    width: 22px !important;
-    height: 22px !important;
+    width: 19px !important;
+    height: 19px !important;
     color: #ffffff !important;
   }
 
   .nwp-floating-icon svg {
     display: block !important;
-    width: 22px !important;
-    height: 22px !important;
+    width: 19px !important;
+    height: 19px !important;
     fill: #ffffff !important;
     filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)) !important;
   }
@@ -6462,11 +7551,11 @@ html.js-ready .reveal-on-scroll.is-revealed {
   }
 
   .nwp-bnav-item.active .nwp-bnav-text {
-    color: #38BDF8 !important;
+    color: #ECAC58 !important;
     font-size: 0.70rem !important;
     font-weight: 750 !important;
     transform: translateY(1px) !important;
-    text-shadow: 0 0 8px rgba(56, 189, 248, 0.5) !important;
+    text-shadow: 0 0 8px rgba(236, 172, 88, 0.5) !important;
   }
 }
 
@@ -6582,9 +7671,9 @@ html.js-ready .reveal-on-scroll.is-revealed {
   }
 
   .division-card {
-    padding: 14px 16px 12px 16px !important;
-    min-height: 164px !important;
-    height: 164px !important;
+    padding: 16px 16px 14px 16px !important;
+    min-height: 0 !important;
+    height: auto !important;
   }
 
   .division-title {
@@ -6592,7 +7681,8 @@ html.js-ready .reveal-on-scroll.is-revealed {
   }
 
   .division-desc {
-    font-size: 0.75rem !important;
+    font-size: 0.79rem !important;
+    line-height: 1.52 !important;
   }
 
   .nwp-about-intro-card {
@@ -6861,12 +7951,299 @@ html.js-ready .reveal-on-scroll.is-revealed {
     gap: 10px !important;
   }
 
-  .nmf-citizen-service > span {
+  .nmf-citizen-service>span {
     font-size: 0.74rem !important;
   }
 
   .nmf-call-pill {
     font-size: 0.82rem !important;
     padding: 7px 20px !important;
+  }
+}
+
+/* Floating Bottom-Right WhatsApp Button */
+.nwp-wa-float {
+  position: fixed;
+  right: 24px;
+  bottom: 102px;
+  z-index: 9990;
+  width: 58px;
+  height: 58px;
+  background: transparent;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.28));
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2), filter 0.25s ease;
+}
+
+.nwp-wa-float svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.nwp-wa-float:hover {
+  transform: translateY(-4px) scale(1.07);
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.36));
+}
+
+@media (max-width: 768px) {
+  .nwp-wa-float {
+    right: 16px;
+    bottom: 96px;
+    width: 50px;
+    height: 50px;
+  }
+}
+
+
+/* Division & Sub-Division Telephone Directory in Contact Us (Compact) */
+.nwp-contact-glass-card,
+.nwp-inquiry-glass-card {
+  padding: 22px 24px !important;
+}
+
+.nwp-contact-glass-card .nwp-subhead,
+.nwp-inquiry-glass-card .nwp-subhead,
+#contact .nwp-subhead {
+  margin-bottom: 12px !important;
+  padding-bottom: 10px !important;
+}
+
+.nwp-contact-glass-card .nwp-contact-item {
+  padding: 9px 12px !important;
+  margin-bottom: 8px !important;
+  gap: 11px !important;
+}
+
+.nwp-contact-glass-card .nwp-contact-item > div:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.nwp-div-phones-list {
+  display: grid;
+  margin-top: 7px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .nwp-div-phones-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.nwp-div-phone-group {
+  background: #FFF9FA;
+  border: 1px solid #FECDD3;
+  border-radius: 8px;
+  padding: 5px 9px;
+}
+
+.nwp-div-phone-group-title {
+  font-size: 0.69rem;
+  font-weight: 800;
+  color: #6E1320;
+  margin-bottom: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.25px;
+}
+
+.nwp-div-phone-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+  border-top: 1px dashed rgba(136, 19, 55, 0.12);
+  font-size: 0.74rem;
+}
+
+.nwp-div-phone-row:first-of-type {
+  border-top: none;
+}
+
+.nwp-div-phone-name {
+  color: #334155;
+  font-weight: 600;
+}
+
+.nwp-div-phone-num {
+  color: #881337;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nwp-div-phone-num:hover {
+  text-decoration: underline;
+  color: #4E0D17;
+}
+
+
+/* Full-Height Stretch for Inquiry Form Card */
+.nwp-inquiry-glass-card {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.nwp-inquiry-glass-card #nwpInquiryForm {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 2px;
+}
+
+.nwp-inquiry-glass-card #nwpInquiryForm .form-group:has(textarea),
+.nwp-inquiry-glass-card #nwpInquiryForm>div:has(textarea) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.nwp-inquiry-glass-card #nwpInquiryForm textarea {
+  flex: 1 1 auto;
+  min-height: 95px;
+  resize: vertical;
+}
+
+.nwp-inquiry-glass-card #nwpInquiryForm button[type="submit"] {
+  margin-top: auto;
+}
+
+
+/* Protected Download Modal: PIN / Public Email OTP Mode Tabs */
+.nwp-dl-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  background: #FFF1F2;
+  border: 1px solid #FECDD3;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+
+.nwp-dl-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #6E1320;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nwp-dl-mode-tab.active {
+  background: linear-gradient(135deg, #4E0D17 0%, #881337 100%);
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(78, 13, 23, 0.24);
+}
+
+.nwp-pub-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+
+.nwp-pub-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-family: inherit;
+  color: #0F172A;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nwp-pub-input:focus {
+  border-color: #881337;
+  box-shadow: 0 0 0 3px rgba(136, 19, 55, 0.14);
+}
+
+.nwp-pub-otp-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  border-radius: 10px;
+  color: #065F46;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.nwp-pub-otp-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.nwp-pub-otp-msg {
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.nwp-pub-otp-timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(6, 95, 70, 0.2);
+}
+
+.nwp-pub-otp-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid #6EE7B7;
+  color: #047857;
+  font-size: 0.74rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.nwp-pub-otp-timer.is-warning {
+  background: #FEF2F2;
+  border-color: #FCA5A5;
+  color: #B91C1C;
+}
+
+.nwp-pub-change-btn {
+  border: none;
+  background: transparent;
+  color: #881337;
+  font-weight: 700;
+  font-size: 0.76rem;
+  cursor: pointer;
+  text-decoration: underline;
+  flex-shrink: 0;
+}
+
+@media (max-width: 520px) {
+  .nwp-pub-grid {
+    grid-template-columns: 1fr;
   }
 }

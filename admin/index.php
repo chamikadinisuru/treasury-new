@@ -6,6 +6,7 @@
  */
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/translations.php';
 require_once __DIR__ . '/../includes/admin_translations.php';
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -13,29 +14,72 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // Enforce Super Admin / Staff Authentication
-if (!isset($_SESSION['admin_user'])) {
+if (empty($_SESSION['admin_user']) || !is_array($_SESSION['admin_user']) || empty($_SESSION['admin_user']['id'])) {
+    unset($_SESSION['admin_user']);
     header('Location: ' . base_url('admin/login.php'));
     exit;
 }
 
 $db = get_db_connection();
+require_once __DIR__ . '/../includes/analytics.php';
+$live_analytics = ['views' => ['total' => 0, 'today' => 0], 'usage' => ['active_now' => 0, 'unique_today' => 0], 'downloads' => ['total' => 0, 'today' => 0, 'top_file' => '—'], 'engagement' => ['top_page' => 'home', 'top_page_views' => 0, 'today_events' => 0], 'updated_at' => date('H:i:s')];
+try { $live_analytics = nwp_get_live_analytics($db); } catch (Throwable $e) {}
+
+$public_downloads_list = [];
+try {
+    $db->exec("
+        CREATE TABLE IF NOT EXISTS treasury_public_downloads (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            doc_id INT NOT NULL,
+            doc_ref VARCHAR(100) NOT NULL DEFAULT '',
+            doc_title VARCHAR(255) NOT NULL DEFAULT '',
+            full_name VARCHAR(150) NOT NULL,
+            nic VARCHAR(30) NOT NULL,
+            mobile VARCHAR(30) NOT NULL,
+            email VARCHAR(180) NOT NULL,
+            ip_address VARCHAR(64) NOT NULL DEFAULT '',
+            downloaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_downloaded_at (downloaded_at),
+            INDEX idx_doc_id (doc_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+    $public_downloads_list = $db->query("SELECT * FROM treasury_public_downloads ORDER BY downloaded_at DESC, id DESC LIMIT 500")->fetchAll(PDO::FETCH_ASSOC);
+    if (isset($_GET['mark_pub_dl_seen']) && $_GET['mark_pub_dl_seen'] === '1') {
+        $max_pub_id = (int)$db->query("SELECT COALESCE(MAX(id), 0) FROM treasury_public_downloads")->fetchColumn();
+        $stSeen = $db->prepare("INSERT INTO treasury_settings (setting_key, setting_value) VALUES ('admin_last_seen_pub_dl_id', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
+        $stSeen->execute([(string)$max_pub_id]);
+        header('Content-Type: text/plain');
+        echo 'ok';
+        exit;
+    }
+    $last_seen_pub_dl_id = (int)get_site_setting('admin_last_seen_pub_dl_id', '0');
+    $stNewPub = $db->prepare("SELECT COUNT(*) FROM treasury_public_downloads WHERE id > ?");
+    $stNewPub->execute([$last_seen_pub_dl_id]);
+    $new_public_downloads = (int)$stNewPub->fetchColumn();
+} catch (Throwable $e) {
+    $new_public_downloads = 0;
+}
+$total_public_downloads = count($public_downloads_list);
 
 // Refresh admin session data from DB
 $stmtFresh = $db->prepare("SELECT * FROM treasury_admins WHERE id = ?");
 $stmtFresh->execute([$_SESSION['admin_user']['id']]);
 $freshAdmin = $stmtFresh->fetch(PDO::FETCH_ASSOC);
-if ($freshAdmin) {
-    $_SESSION['admin_user'] = [
-        'id' => $freshAdmin['id'],
-        'username' => $freshAdmin['username'],
-        'name' => $freshAdmin['full_name'],
-        'email' => $freshAdmin['email'],
-        'phone' => $freshAdmin['phone'] ?? '',
-        'designation' => $freshAdmin['designation'] ?? 'Provincial Treasury (All Units)',
-        'profile_image' => $freshAdmin['profile_image'] ?? null,
-        'role' => $freshAdmin['role']
-    ];
+if (!$freshAdmin) {
+    unset($_SESSION['admin_user']);
+    header('Location: ' . base_url('admin/login.php'));
+    exit;
 }
+$_SESSION['admin_user'] = [
+    'id' => $freshAdmin['id'],
+    'username' => $freshAdmin['username'],
+    'name' => $freshAdmin['full_name'],
+    'email' => $freshAdmin['email'],
+    'phone' => $freshAdmin['phone'] ?? '',
+    'designation' => $freshAdmin['designation'] ?? 'Provincial Treasury (All Units)',
+    'profile_image' => $freshAdmin['profile_image'] ?? null,
+    'role' => $freshAdmin['role']
+];
 $current_admin = $_SESSION['admin_user'];
 
 // Admin Dashboard Language Controller
@@ -140,90 +184,62 @@ if (!function_exists('get_localized_division_data')) {
         $desc = trim($div['description'] ?? '');
         $order = (int)($div['division_order'] ?? 0);
 
-        // Pre-defined official government translations for standard 5 divisions
+        // Pre-defined official government translations for the 3 Treasury Departments
         $division_i18n = [
-            1 => [ // Revenue
+            1 => [ // Finance & Revenue Department
                 'en' => [
-                    'title' => 'Provincial Revenue Division',
+                    'title' => 'Finance & Revenue Department',
                     'description' => 'Supervises provincial revenue collection, tax policies, court fines, and stamp duties across North Western Province.'
                 ],
                 'si' => [
-                    'title' => 'පළාත් ආදායම් දෙපාර්තමේන්තුව',
-                    'description' => 'වයඹ පළාත් සභාවේ ආදායම් කළමනාකරණය, මූල්‍ය ප්‍රතිපත්ති සම්පාදනය, මුදල් ප්‍රතිපාදන මුදාහැරීම සහ බැංකු ගිණුම් මෙහෙයුම්.'
+                    'title' => "මුදල් හා ආදායම් දෙපාර්\u{200D}තමේන්තුව",
+                    'description' => "වයඹ පළාත් සභාවේ ආදායම් කළමනාකරණය, මූල්‍ය ප්‍රතිපත්ති සම්පාදනය, මුදල් ප්‍රතිපාදන මුදාහැරීම සහ බැංකු ගිණුම් මෙහෙයුම්."
                 ],
                 'ta' => [
-                    'title' => 'மாகாண வருமானப் பிரிவு',
+                    'title' => 'நிதி மற்றும் வருமான திணைக்களம்',
                     'description' => 'வடமேல் மாகாணம் முழுவதிலும் மாகாண வருவாய் சேகரிப்பு, வரிக் கொள்கைகள், நீதிமன்ற அபராதங்கள் மற்றும் முத்திரைத் தீர்வைகளை மேற்பார்வையிடுகிறது.'
                 ]
             ],
-            2 => [ // Financial Accounts
+            2 => [ // Accounts & Payments Department
                 'en' => [
-                    'title' => 'Financial Accounts Division',
-                    'description' => 'Maintains central provincial ledger, monthly treasury reconciliation, public officer loan accounts, and annual financial statements.'
+                    'title' => 'Accounts & Payments Department',
+                    'description' => 'Maintains central provincial ledger, monthly treasury reconciliation, public officer loan accounts, motor vehicle revenue licenses, and annual financial statements.'
                 ],
                 'si' => [
-                    'title' => 'මූල්‍ය ගිණුම් අංශය',
-                    'description' => 'පළාත් සභා වාර්ෂික මූල්‍ය ප්‍රකාශන පිළියෙළ කිරීම, මාසික ගිණුම් සාරාංශ සැකසීම, රාජ්‍ය ගිණුම් කාරක සභා (COPA) වාර්තාකරණය.'
+                    'title' => "ගිණුම් හා ගෙවීම් දෙපාර්\u{200D}තමේන්තුව",
+                    'description' => "පළාත් සභා වාර්\u{200D}ෂික මූල්‍ය ප්‍රකාශන පිළියෙළ කිරීම, මාසික ගිණුම් සාරාංශ සැකසීම, වාහන ආදායම් බලපත්‍ර කටයුතු හා රාජ්‍ය ගිණුම් කාරක සභා (COPA) වාර්\u{200D}තාකරණය."
                 ],
                 'ta' => [
-                    'title' => 'நிதி கணக்குகள் பிரிவு',
-                    'description' => 'மத்திய மாகாண பேரேடு, மாதாந்த திறைசேரி நல்லிணக்கம், அரச உத்தியோகத்தர் கடன் கணக்குகள் மற்றும் வருடாந்த நிதி அறிக்கைகளை பராமரிக்கிறது.'
+                    'title' => 'கணக்குகள் மற்றும் கொடுப்பனவுகள் திணைக்களம்',
+                    'description' => 'மத்திய மாகாண பேரேடு, மாதாந்த திறைசேரி நல்லிணக்கம், அரச உத்தியோகத்தர் கடன் கணக்குகள், வாகன வருவாய் உரிமம் மற்றும் வருடாந்த நிதி அறிக்கைகளை பராமரிக்கிறது.'
                 ]
             ],
-            3 => [ // Budget & Financial Planning
+            3 => [ // Budget Department
                 'en' => [
-                    'title' => 'Budget & Financial Planning',
+                    'title' => 'Budget Department',
                     'description' => 'Formulates annual provincial budget estimates, fund allocations, supplementary grants, and capital development funding.'
                 ],
                 'si' => [
-                    'title' => 'අයවැය හා මූල්‍ය සැලසුම් අංශය',
-                    'description' => 'වාර්ෂික පළාත් අයවැය ඇස්තමේන්තු සකස් කිරීම, විසර්ජන ප්‍රඥප්ති සම්පාදනය, පරිපූරක ප්‍රතිපාදන සැපයීම සහ මූල්‍ය සැලසුම්කරණය.'
+                    'title' => "අයවැය දෙපාර්\u{200D}තමේන්තුව",
+                    'description' => "වාර්\u{200D}ෂික පළාත් අයවැය ඇස්තමේන්තු සකස් කිරීම, විසර්\u{200D}ජන ප්‍රඥප්ති සම්පාදනය, පරිපූරක ප්‍රතිපාදන සැපයීම සහ මූල්‍ය සැලසුම්කරණය."
                 ],
                 'ta' => [
-                    'title' => 'வரவுசெலவுத் திட்டம் மற்றும் நிதித் திட்டமிடல்',
+                    'title' => 'வரவுசெலவுத் திட்டத் திணைக்களம்',
                     'description' => 'வருடாந்த மாகாண வரவுசெலவுத் திட்ட மதிப்பீடுகள், நிதி ஒதுக்கீடுகள், குறைநிரப்பு மானியங்கள் மற்றும் மூலதன அபிவிருத்தி நிதியுதவி ஆகியவற்றை உருவாக்குகிறது.'
-                ]
-            ],
-            4 => [ // Internal Audit
-                'en' => [
-                    'title' => 'Internal Audit Division',
-                    'description' => 'Conducts independent financial audits, statutory reviews, regulatory compliance, and risk assessments for all departments.'
-                ],
-                'si' => [
-                    'title' => 'අභ්‍යන්තර විගණන අංශය',
-                    'description' => 'පළාත් ආයතනවල මූල්‍ය පාලන පද්ධති පරීක්ෂාව, විගණන විමසුම් නිරාකරණය සහ මූල්‍ය විනය හා කාර්යක්ෂමතාව තහවුරු කිරීම.'
-                ],
-                'ta' => [
-                    'title' => 'உள் தணிக்கைப் பிரிவு',
-                    'description' => 'அனைத்து திணைக்களங்களுக்கும் சுயாதீன நிதித் தணிக்கைகள், சட்டரீதியான மீளாய்வுகள், ஒழுங்குமுறை இணக்கம் மற்றும் இடர் மதிப்பீடுகளை மேற்கொள்கிறது.'
-                ]
-            ],
-            5 => [ // General Administration & IT
-                'en' => [
-                    'title' => 'General Administration & IT',
-                    'description' => 'Oversees administrative staffing, digital infrastructure, RTI requests, and public web service portal operations.'
-                ],
-                'si' => [
-                    'title' => 'පොදු පරිපාලන හා තොරතුරු තාක්ෂණ අංශය',
-                    'description' => 'පරිපාලන කාර්ය මණ්ඩලය, ඩිජිටල් යටිතල පහසුකම්, තොරතුරු දැනගැනීමේ (RTI) ඉල්ලීම් සහ මහජන වෙබ් සේවා මෙහෙයුම් අධීක්ෂණය.'
-                ],
-                'ta' => [
-                    'title' => 'பொது நிர்வாகம் மற்றும் தகவல் தொழில்நுட்பம்',
-                    'description' => 'நிர்வாகப் பணியாளர்கள், டிஜிட்டல் உள்கட்டமைப்பு, தகவல் அறியும் உரிமை (RTI) கோரிக்கைகள் மற்றும் பொது இணைய சேவை போர்டல் செயல்பாடுகளை மேற்பார்வையிடுகிறது.'
                 ]
             ]
         ];
 
         $matched_key = null;
-        if ($order >= 1 && $order <= 5 && isset($division_i18n[$order])) {
+        $t = mb_strtolower($title . ' ' . ($div['link'] ?? ''), 'UTF-8');
+        if (strpos($t, '#account') !== false || strpos($t, 'account') !== false || strpos($t, 'ගිණුම්') !== false || strpos($t, 'கணக்கு') !== false) {
+            $matched_key = 2;
+        } elseif (strpos($t, '#revenue') !== false || strpos($t, 'revenue') !== false || strpos($t, 'ආදායම්') !== false || strpos($t, 'வருமான') !== false) {
+            $matched_key = 1;
+        } elseif (strpos($t, '#budget') !== false || strpos($t, 'budget') !== false || strpos($t, 'අයවැය') !== false || strpos($t, 'வரவுசெலவு') !== false) {
+            $matched_key = 3;
+        } elseif ($order >= 1 && $order <= 3 && isset($division_i18n[$order])) {
             $matched_key = $order;
-        } else {
-            $t = mb_strtolower($title, 'UTF-8');
-            if (strpos($t, 'revenue') !== false || strpos($t, 'ආදායම්') !== false || strpos($t, 'வருமான') !== false) $matched_key = 1;
-            elseif (strpos($t, 'account') !== false || strpos($t, 'ගිණුම්') !== false || strpos($t, 'கணக்கு') !== false) $matched_key = 2;
-            elseif (strpos($t, 'budget') !== false || strpos($t, 'අයවැය') !== false || strpos($t, 'வரவுசெலவு') !== false) $matched_key = 3;
-            elseif (strpos($t, 'audit') !== false || strpos($t, 'විගණන') !== false || strpos($t, 'தணிக்கை') !== false) $matched_key = 4;
-            elseif (strpos($t, 'admin') !== false || strpos($t, 'it') !== false || strpos($t, 'පරිපාලන') !== false || strpos($t, 'நிர்வாக') !== false) $matched_key = 5;
         }
 
         if ($matched_key && isset($division_i18n[$matched_key][$lang])) {
@@ -284,7 +300,7 @@ if (!function_exists('get_localized_directive_title')) {
                 'ta' => 'தகவல் அறியும் உரிமை உத்தியோகபூர்வ விண்ணப்பப் படிவம் (RTI 01)'
             ],
             'Monthly Provincial Revenue Return & Remittance Schedule' => [
-                'si' => 'මාසික පළාත් ආදායම් වාර්තාව හා ප්‍රේෂණ කාලසටහන',
+                'si' => 'මාසික පළාත් ආදායම් වාර්‍තාව හා ප්‍රේෂණ කාලසටහන',
                 'en' => 'Monthly Provincial Revenue Return & Remittance Schedule',
                 'ta' => 'மாதாந்திர மாகாண வருவாய் அறிக்கை மற்றும் பணப்பரிமாற்ற அட்டவணை'
             ],
@@ -294,7 +310,7 @@ if (!function_exists('get_localized_directive_title')) {
                 'ta' => 'முற்பணக் கொடுப்பනவு உறுதிச்சீட்டு (பொது 35)'
             ],
             'Staff Distress Loan Application & Guarantee Agreement' => [
-                'si' => 'කාර්ය මණ්ඩල ආපදා ණය හා ඇපකර ගිවිසුම් අයදුම්පත',
+                'si' => 'කාර්‍ය මණ්ඩල ආපදා ණය හා ඇපකර ගිවිසුම් අයදුම්පත',
                 'en' => 'Staff Distress Loan Application & Guarantee Agreement',
                 'ta' => 'ஊழியர் அவசரக் கடன் விண்ணப்பப் படிவம் மற்றும் உத்தரவாத ஒப்பந்தம்'
             ],
@@ -304,7 +320,7 @@ if (!function_exists('get_localized_directive_title')) {
                 'ta' => 'மாகாண வருவாய் மதிப்பீடுகள் மற்றும் செலவு முன்னறிவிப்பு படிவம்'
             ],
             'Virement Request Application Format (Appropriations Transfer)' => [
-                'si' => 'විසර්ජන මාරුකිරීම් ඉල්ලුම්පත්‍ර ආකෘතිය (Virement Request)',
+                'si' => 'විසර්‍ජන මාරුකිරීම් ඉල්ලුම්පත්‍ර ආකෘතිය (Virement Request)',
                 'en' => 'Virement Request Application Format (Appropriations Transfer)',
                 'ta' => 'ஒதுக்கீட்டு மாற்ற விண்ணப்பப் படிவம் (Virement Request)'
             ],
@@ -319,12 +335,12 @@ if (!function_exists('get_localized_directive_title')) {
                 'ta' => 'மாதாந்திர நிதிக் கணக்குகள் மற்றும் முற்பணக் கணக்கு எல்லைகள்'
             ],
             'Provincial Revenue Collection & Stamp Duty Directives' => [
-                'si' => 'පළාත් ආදායම් එකතුකිරීම් සහ මුද්දර ගාස්තු මාර්ගෝපදේශ',
+                'si' => 'පළාත් ආදායම් එකතුකිරීම් සහ මුද්දර ගාස්තු මාර්‍ගෝපදේශ',
                 'en' => 'Provincial Revenue Collection & Stamp Duty Directives',
                 'ta' => 'மாகாண வருவாய் சேகரிப்பு மற்றும் முத்திரை வரி வழிகாட்டுதல்கள்'
             ],
             'Provincial Annual Budget Estimates & Appropriations 2027' => [
-                'si' => '2027 පළාත් වාර්ෂික අයවැය ඇස්තමේන්තු සහ විසර්ජන නියෝග',
+                'si' => '2027 පළාත් වාර්‍ෂික අයවැය ඇස්තමේන්තු සහ විසර්‍ජන නියෝග',
                 'en' => 'Provincial Annual Budget Estimates & Appropriations 2027',
                 'ta' => 'மாகாண வருடாந்த வரவுசெலவுத் திட்ட மதிப்பீடுகள் 2027'
             ]
@@ -475,13 +491,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'add_directive') {
         $category = trim($_POST['category'] ?? 'circular');
         $division_id = (int)($_POST['division_id'] ?? 1);
+        $institution_code = ($category === 'treasury_print') ? trim($_POST['institution_code'] ?? '') : null;
+        if ($institution_code === '') $institution_code = null;
         $issue_date = trim($_POST['issue_date'] ?? date('Y-m-d'));
+        $issue_year = trim($_POST['issue_year'] ?? '');
+        $issue_month = trim($_POST['issue_month'] ?? '');
+        if ($category === 'treasury_print' && preg_match('/^\d{4}$/', $issue_year) && preg_match('/^(0[1-9]|1[0-2])$/', $issue_month)) {
+            $day = '01';
+            if (preg_match('/^\d{4}-\d{2}-(\d{2})$/', $issue_date, $dm)) {
+                $maxDay = (int)date('t', strtotime("$issue_year-$issue_month-01"));
+                $d = min((int)$dm[1], $maxDay);
+                $day = str_pad((string)$d, 2, '0', STR_PAD_LEFT);
+            }
+            $issue_date = "$issue_year-$issue_month-$day";
+        }
         $ref_no = trim($_POST['ref_no'] ?? '');
         if (empty($ref_no)) {
             $ref_no = get_next_directive_ref_no($db, $category, $division_id, $issue_date);
         }
         $title = trim($_POST['title'] ?? '');
         $applicable = trim($_POST['applicable'] ?? 'All Provincial Departments');
+        if ($category === 'treasury_print' && !empty($institution_code)) {
+            $instStmt = $db->prepare("SELECT name_si FROM treasury_institutions WHERE inst_code = ? LIMIT 1");
+            $instStmt->execute([$institution_code]);
+            $instName = $instStmt->fetchColumn();
+            if ($instName && ($applicable === '' || $applicable === 'All Provincial Departments')) {
+                $applicable = $institution_code . ' - ' . $instName;
+            }
+        }
         $file_type = trim($_POST['file_type'] ?? 'PDF');
         $file_size = trim($_POST['file_size'] ?? '450 KB');
         $file_path = trim($_POST['file_path'] ?? 'assets/topbar/nwp-logo.png');
@@ -490,10 +527,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (isset($_FILES['document_file']) && $_FILES['document_file']['error'] === UPLOAD_ERR_OK) {
             $docFile = $_FILES['document_file'];
             $docExt = strtolower(pathinfo($docFile['name'], PATHINFO_EXTENSION));
-            $allowedDocs = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png', 'webp'];
+            $allowedDocs = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'zip', 'jpg', 'jpeg', 'png', 'webp'];
 
             if (in_array($docExt, $allowedDocs) && $docFile['size'] <= 30 * 1024 * 1024) {
-                $docDir = __DIR__ . '/../uploads/documents/';
+                $isProtectedPrint = ($category === 'treasury_print');
+                $subFolder = $isProtectedPrint ? 'uploads/protected_prints/' : 'uploads/documents/';
+                $docDir = __DIR__ . '/../' . $subFolder;
                 if (!is_dir($docDir)) {
                     mkdir($docDir, 0777, true);
                 }
@@ -514,7 +553,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 if (file_exists($destPath)) {
-                    $file_path = 'uploads/documents/' . $docFileName;
+                    $file_path = $subFolder . $docFileName;
                     $file_size = format_file_size(filesize($destPath));
                     $file_type = strtoupper($docExt);
                 }
@@ -526,18 +565,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $title_en = trim($_POST['title_en'] ?? '');
         $title_si = trim($_POST['title_si'] ?? '');
         $title_ta = trim($_POST['title_ta'] ?? '');
-        if (empty($title_en)) $title_en = $title;
-        if (empty($title_si)) $title_si = $title;
-        if (empty($title_ta)) $title_ta = $title;
+        $hasSiTitle = (bool)preg_match('/[\x{0D80}-\x{0DFF}]/u', $title);
+        $hasTaTitle = (bool)preg_match('/[\x{0B80}-\x{0BFF}]/u', $title);
+        $srcTitleLang = $hasSiTitle ? 'si' : ($hasTaTitle ? 'ta' : 'en');
+        if (empty($title_en) || ($title_en === $title && $srcTitleLang !== 'en')) {
+            $title_en = nwp_server_translate($title, $srcTitleLang, 'en');
+        }
+        if (empty($title_si) || ($title_si === $title && $srcTitleLang !== 'si')) {
+            $title_si = nwp_server_translate($title, $srcTitleLang, 'si');
+        }
+        if (empty($title_ta) || ($title_ta === $title && $srcTitleLang !== 'ta')) {
+            $title_ta = nwp_server_translate($title, $srcTitleLang, 'ta');
+        }
 
         $applicable_en = trim($_POST['applicable_en'] ?? '');
         $applicable_si = trim($_POST['applicable_si'] ?? '');
         $applicable_ta = trim($_POST['applicable_ta'] ?? '');
-        if (empty($applicable_en)) $applicable_en = $applicable;
-        if (empty($applicable_si)) $applicable_si = $applicable;
-        if (empty($applicable_ta)) $applicable_ta = $applicable;
+        $hasSiApp = (bool)preg_match('/[\x{0D80}-\x{0DFF}]/u', $applicable);
+        $hasTaApp = (bool)preg_match('/[\x{0B80}-\x{0BFF}]/u', $applicable);
+        $srcAppLang = $hasSiApp ? 'si' : ($hasTaApp ? 'ta' : 'en');
+        if (empty($applicable_en) || ($applicable_en === $applicable && $srcAppLang !== 'en')) {
+            $applicable_en = nwp_server_translate($applicable, $srcAppLang, 'en');
+        }
+        if (empty($applicable_si) || ($applicable_si === $applicable && $srcAppLang !== 'si')) {
+            $applicable_si = nwp_server_translate($applicable, $srcAppLang, 'si');
+        }
+        if (empty($applicable_ta) || ($applicable_ta === $applicable && $srcAppLang !== 'ta')) {
+            $applicable_ta = nwp_server_translate($applicable, $srcAppLang, 'ta');
+        }
 
         if (!empty($ref_no) && !empty($title)) {
+            $description = trim($_POST['description'] ?? '');
             // Auto-save category in treasury_categories if not already exists
             if (!empty($category)) {
                 try {
@@ -552,8 +610,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } catch(Exception $e) {}
             }
 
-            $stmt = $db->prepare("INSERT INTO treasury_downloads (ref_no, title, title_en, title_si, title_ta, category, division_id, issue_date, applicable, applicable_en, applicable_si, applicable_ta, file_type, file_size, file_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-            $stmt->execute([$ref_no, $title, $title_en, $title_si, $title_ta, $category, $division_id, $issue_date, $applicable, $applicable_en, $applicable_si, $applicable_ta, $file_type, $file_size, $file_path]);
+            ensure_treasury_institutions_table();
+            $stmt = $db->prepare("INSERT INTO treasury_downloads (ref_no, title, title_en, title_si, title_ta, category, division_id, institution_code, issue_date, applicable, applicable_en, applicable_si, applicable_ta, file_type, file_size, file_path, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            $stmt->execute([$ref_no, $title, $title_en, $title_si, $title_ta, $category, $division_id, $institution_code, $issue_date, $applicable, $applicable_en, $applicable_si, $applicable_ta, $file_type, $file_size, $file_path, $description]);
             $flash_msg = 'New Directive [' . htmlspecialchars($ref_no) . '] published successfully! (File: ' . htmlspecialchars($file_type) . ', ' . htmlspecialchars($file_size) . ')';
         } else {
             $flash_msg = 'Please provide both Reference Number and Title.';
@@ -811,6 +870,93 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    // 11. Save Website Settings (Social Media, Contact, RTI, Portal Links, Map & Page i18n)
+    if ($action === 'save_site_settings') {
+        ensure_treasury_settings_table();
+        $allowedKeys = array_keys(get_default_site_settings());
+        $postedSettings = $_POST['settings'] ?? [];
+        if (is_array($postedSettings)) {
+            $upsert = $db->prepare("INSERT INTO `treasury_settings` (`setting_key`, `setting_value`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `setting_value` = VALUES(`setting_value`)");
+            foreach ($postedSettings as $key => $rawVal) {
+                $keyStr = (string)$key;
+                $isAllowed = in_array($keyStr, $allowedKeys, true) || (bool)preg_match('/^i18n_(en|si|ta)_[a-zA-Z0-9_]+$/', $keyStr);
+                if ($isAllowed) {
+                    $val = trim((string)$rawVal);
+                    $upsert->execute([$keyStr, $val]);
+                }
+            }
+            get_site_settings(true);
+            $flash_msg = ($admin_lang === 'si')
+                ? 'වෙබ් අඩවි සැකසුම් සාර්ථකව යාවත්කාලීන කරන ලදී!'
+                : (($admin_lang === 'ta') ? 'இணையதள அமைப்புகள் வெற்றிகரமாக புதுப்பிக்கப்பட்டன!' : 'Website settings updated successfully!');
+            $flash_type = 'success';
+        }
+        if (!empty($_POST['ws_tab'])) {
+            $_SESSION['active_ws_tab'] = preg_replace('/[^a-z]/', '', (string)$_POST['ws_tab']);
+        }
+    }
+
+    // 12. Hero Slideshow CRUD (Add / Delete Slide)
+    if ($action === 'add_hero_slide') {
+        ensure_treasury_settings_table();
+        $defaultSlides = [
+            'assets/topbar/hero/1.jpg', 'assets/topbar/hero/2.jpg',
+            'assets/topbar/hero/3.jpg', 'assets/topbar/hero/4.jpg', 'assets/topbar/hero/5.jpg',
+            'assets/topbar/hero/6.jpg', 'assets/topbar/hero/7.jpg', 'assets/topbar/hero/8.jpg',
+            'assets/topbar/hero/9.jpg'
+        ];
+        $curJson = get_site_setting('home_hero_slides', '');
+        $slides = ($curJson !== '' && is_array(json_decode($curJson, true))) ? json_decode($curJson, true) : $defaultSlides;
+
+        if (isset($_FILES['hero_slide_file']) && $_FILES['hero_slide_file']['error'] === UPLOAD_ERR_OK) {
+            $ext = strtolower(pathinfo($_FILES['hero_slide_file']['name'], PATHINFO_EXTENSION));
+            if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                $heroDir = __DIR__ . '/../assets/topbar/hero/';
+                if (!is_dir($heroDir)) mkdir($heroDir, 0777, true);
+                $fname = 'slide_' . time() . '_' . mt_rand(100, 999) . '.' . $ext;
+                $dest = $heroDir . $fname;
+                if (!compress_image_gd($_FILES['hero_slide_file']['tmp_name'], $dest, 1920, 84)) {
+                    move_uploaded_file($_FILES['hero_slide_file']['tmp_name'], $dest);
+                }
+                if (file_exists($dest)) {
+                    array_unshift($slides, 'assets/topbar/hero/' . $fname);
+                    $db->prepare("INSERT INTO `treasury_settings` (`setting_key`, `setting_value`) VALUES ('home_hero_slides', ?) ON DUPLICATE KEY UPDATE `setting_value` = VALUES(`setting_value`)")->execute([json_encode(array_values($slides))]);
+                    get_site_settings(true);
+                    $flash_msg = 'New hero slideshow image added!';
+                    $flash_type = 'success';
+                }
+            } else {
+                $flash_msg = 'Invalid image format. Use JPG, PNG, or WEBP.';
+                $flash_type = 'error';
+            }
+        }
+        $_SESSION['active_ws_tab'] = 'home';
+    }
+
+    if ($action === 'delete_hero_slide') {
+        ensure_treasury_settings_table();
+        $defaultSlides = [
+            'assets/topbar/hero/1.jpg', 'assets/topbar/hero/2.jpg',
+            'assets/topbar/hero/3.jpg', 'assets/topbar/hero/4.jpg', 'assets/topbar/hero/5.jpg',
+            'assets/topbar/hero/6.jpg', 'assets/topbar/hero/7.jpg', 'assets/topbar/hero/8.jpg',
+            'assets/topbar/hero/9.jpg'
+        ];
+        $curJson = get_site_setting('home_hero_slides', '');
+        $slides = ($curJson !== '' && is_array(json_decode($curJson, true))) ? json_decode($curJson, true) : $defaultSlides;
+        $delIdx = (int)($_POST['slide_index'] ?? -1);
+        if (isset($slides[$delIdx]) && count($slides) > 1) {
+            array_splice($slides, $delIdx, 1);
+            $db->prepare("INSERT INTO `treasury_settings` (`setting_key`, `setting_value`) VALUES ('home_hero_slides', ?) ON DUPLICATE KEY UPDATE `setting_value` = VALUES(`setting_value`)")->execute([json_encode(array_values($slides))]);
+            get_site_settings(true);
+            $flash_msg = 'Hero slide removed!';
+            $flash_type = 'success';
+        } else {
+            $flash_msg = 'At least 1 hero slide must remain.';
+            $flash_type = 'error';
+        }
+        $_SESSION['active_ws_tab'] = 'home';
+    }
+
     // =========================================================================
     // POST/REDIRECT/GET (PRG) PATTERN: Prevent form resubmission on F5 refresh
     // =========================================================================
@@ -825,13 +971,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'add_directive' || $action === 'delete_directive' || $action === 'add_category') {
         $target_tab = 'view-documents';
     } elseif ($action === 'add_division' || $action === 'delete_division') {
-        $target_tab = 'view-divisions';
+        if (!empty($_POST['return_to_ws'])) {
+            $target_tab = 'view-site-settings';
+            $_SESSION['active_ws_tab'] = 'divisions';
+        } else {
+            $target_tab = 'view-divisions';
+        }
     } elseif ($action === 'save_announcement') {
         $target_tab = 'view-announcements';
     } elseif ($action === 'add_user') {
         $target_tab = 'view-users';
     } elseif ($action === 'resolve_inquiry' || $action === 'delete_inquiry') {
         $target_tab = 'view-inquiries';
+    } elseif ($action === 'save_site_settings' || $action === 'add_hero_slide' || $action === 'delete_hero_slide') {
+        $target_tab = 'view-site-settings';
     }
 
     $_SESSION['active_tab'] = $target_tab;
@@ -850,11 +1003,13 @@ $total_divisions = (int)$db->query("SELECT COUNT(*) FROM treasury_divisions")->f
 
 // Fetch Data for Tables and Charts
 $inquiries_list = $db->query("SELECT * FROM treasury_inquiries ORDER BY created_at DESC")->fetchAll();
-$downloads_list = $db->query("SELECT * FROM treasury_downloads ORDER BY id DESC LIMIT 50")->fetchAll();
+ensure_treasury_institutions_table();
+$downloads_list = $db->query("SELECT dl.*, ti.name_si AS inst_name_si FROM treasury_downloads dl LEFT JOIN treasury_institutions ti ON ti.inst_code COLLATE utf8mb4_unicode_ci = dl.institution_code COLLATE utf8mb4_unicode_ci ORDER BY dl.id DESC LIMIT 50")->fetchAll();
 $users_list = $db->query("SELECT id, full_name, username, email, role, created_at FROM treasury_admins ORDER BY id ASC")->fetchAll();
 $divisions_list = $db->query("SELECT * FROM treasury_divisions ORDER BY division_order ASC, id ASC")->fetchAll();
 $active_announcement = $db->query("SELECT * FROM treasury_announcements WHERE is_active = 1 ORDER BY id DESC LIMIT 1")->fetch();
 $default_ref_no = get_next_directive_ref_no($db, 'circular', 1);
+$site_settings = get_site_settings();
 
 // Categorization Counts for Donut Chart (Synchronized with Real DB Data)
 $cat_counts = [];
@@ -918,7 +1073,7 @@ foreach ($division_stats as $ds) {
         :root {
             /* Department of Provincial Treasury NWP Theme */
             --bg-canvas: #F8FAFC;
-            --bg-sidebar: #07192F;
+            --bg-sidebar: #3D0912;
             --bg-sidebar-hover: rgba(255, 255, 255, 0.08);
             --bg-card: #FFFFFF;
             --border-soft: #E2E8F0;
@@ -929,10 +1084,10 @@ foreach ($division_stats as $ds) {
             --text-subtle: #94A3B8;
             
             /* Official Treasury Palette */
-            --color-navy: #103466;
-            --color-blue: #0284C7;
-            --color-blue-dark: #0369A1;
-            --color-blue-light: #E0F2FE;
+            --color-navy: #6E1320;
+            --color-blue: #881337;
+            --color-blue-dark: #6E1320;
+            --color-blue-light: #FFE4E8;
             --color-gold: #ECAC58;
             --color-gold-dark: #D97706;
             --color-maroon: #6E1320;
@@ -945,8 +1100,8 @@ foreach ($division_stats as $ds) {
             --radius-sm: 8px;
             --radius-pill: 9999px;
             
-            --shadow-card: 0 4px 20px -2px rgba(16, 52, 102, 0.06), 0 2px 6px -1px rgba(16, 52, 102, 0.03);
-            --shadow-hover: 0 12px 28px -4px rgba(16, 52, 102, 0.12), 0 4px 10px -2px rgba(16, 52, 102, 0.05);
+            --shadow-card: 0 4px 20px -2px rgba(78, 13, 23, 0.06), 0 2px 6px -1px rgba(78, 13, 23, 0.03);
+            --shadow-hover: 0 12px 28px -4px rgba(78, 13, 23, 0.12), 0 4px 10px -2px rgba(78, 13, 23, 0.05);
             --transition-smooth: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
 
@@ -956,14 +1111,31 @@ foreach ($division_stats as $ds) {
             padding: 0;
         }
 
+        @font-face {
+            font-family: 'Iskoola Pota';
+            src: local('Iskoola Pota'), local('IskoolaPota'), url('<?php echo base_url('assets/fonts/iskpota.ttf'); ?>') format('truetype');
+            font-weight: 100 900;
+            font-style: normal;
+            unicode-range: U+0D80-0DFF, U+200C-200D;
+            font-display: swap;
+        }
+
+        html {
+            font-size: 17px;
+        }
+
         body {
-            font-family: 'Plus Jakarta Sans', 'Noto Sans Sinhala', 'Noto Sans Tamil', sans-serif;
+            font-family: 'Iskoola Pota', 'Plus Jakarta Sans', 'Noto Sans Sinhala', 'Noto Sans Tamil', sans-serif;
             background-color: var(--bg-canvas);
             color: var(--text-main);
             height: 100vh;
             max-height: 100vh;
             display: flex;
             overflow: hidden; /* Complete No-Scroll App Canvas */
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
         }
 
         /* ==========================================================================
@@ -973,7 +1145,7 @@ foreach ($division_stats as $ds) {
             width: 280px;
             height: 100vh;
             max-height: 100vh;
-            background: linear-gradient(180deg, #07192F 0%, #0B2545 100%);
+            background: linear-gradient(180deg, #3D0912 0%, #4E0D17 100%);
             color: #FFFFFF;
             flex-shrink: 0;
             display: flex;
@@ -982,7 +1154,7 @@ foreach ($division_stats as $ds) {
             position: sticky;
             top: 0;
             z-index: 100;
-            box-shadow: 4px 0 24px rgba(7, 25, 47, 0.2);
+            box-shadow: 4px 0 24px rgba(61, 9, 18, 0.2);
             overflow: hidden; /* 100% No Scrollbar */
             box-sizing: border-box;
         }
@@ -1160,7 +1332,7 @@ foreach ($division_stats as $ds) {
         }
 
         .nav-btn.active {
-            background: linear-gradient(90deg, rgba(2, 132, 199, 0.28) 0%, rgba(2, 132, 199, 0.08) 100%);
+            background: linear-gradient(90deg, rgba(136, 19, 55, 0.28) 0%, rgba(136, 19, 55, 0.08) 100%);
             color: #FFFFFF;
             font-weight: 700;
             border-left: 3.5px solid var(--color-blue);
@@ -1178,7 +1350,7 @@ foreach ($division_stats as $ds) {
         .nav-badge {
             margin-left: auto;
             background: var(--color-gold);
-            color: #07192F;
+            color: #3D0912;
             font-size: 0.68rem;
             font-weight: 800;
             padding: 1px 7px;
@@ -1209,7 +1381,13 @@ foreach ($division_stats as $ds) {
             height: 100vh;
             max-height: 100vh;
             overflow: hidden;
-            background-color: var(--bg-canvas);
+            background-color: #F8D7DC;
+            background-image:
+                radial-gradient(ellipse 68% 60% at 14% 28%, rgba(232, 165, 174, 0.88) 0%, rgba(248, 215, 220, 0.45) 48%, transparent 75%),
+                radial-gradient(ellipse 70% 58% at 84% 26%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 245, 246, 0.65) 45%, transparent 78%),
+                radial-gradient(ellipse 75% 55% at 72% 88%, rgba(240, 188, 196, 0.85) 0%, rgba(252, 224, 228, 0.4) 55%, transparent 80%),
+                radial-gradient(ellipse 55% 45% at 22% 90%, rgba(255, 245, 246, 0.85) 0%, transparent 70%),
+                linear-gradient(128deg, #E8A5AE 0%, #FBE8EB 36%, #FFF7F8 62%, #F4C6CD 100%);
         }
 
         /* Topbar Header */
@@ -1251,7 +1429,8 @@ foreach ($division_stats as $ds) {
         .topbar-actions {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 8px;
+            flex-shrink: 0;
         }
 
         /* Language Pill Dropdown */
@@ -1262,14 +1441,16 @@ foreach ($division_stats as $ds) {
         .lang-pill-btn {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
+            gap: 6px;
+            height: 34px;
+            padding: 0 12px;
             background: #F1F5F9;
             border: 1px solid var(--border-soft);
             border-radius: var(--radius-pill);
             color: var(--text-main);
-            font-size: 0.85rem;
+            font-size: 0.78rem;
             font-weight: 600;
+            white-space: nowrap;
             cursor: pointer;
             transition: var(--transition-smooth);
         }
@@ -1321,20 +1502,62 @@ foreach ($division_stats as $ds) {
         }
 
         .lang-opt-btn.active {
-            background: #E0F2FE;
-            color: #0369A1;
+            background: #FFE4E8;
+            color: #6E1320;
             font-weight: 700;
+        }
+
+        /* Admin Font Size Selector Pill */
+        .admin-font-aa {
+            font-weight: 800;
+            color: #881337;
+            letter-spacing: -0.4px;
+        }
+
+        .admin-font-menu {
+            min-width: 195px;
+            padding: 8px;
+        }
+
+        .admin-font-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #0F172A;
+            padding: 2px 6px 7px 6px;
+            margin-bottom: 5px;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .admin-font-badge {
+            background: #FFE4E8;
+            color: #881337;
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+        }
+
+        .admin-font-tag {
+            margin-left: auto;
+            font-size: 0.75rem;
+            font-weight: 800;
+            opacity: 0.8;
         }
 
         /* Profile Pill Button */
         .profile-pill-btn {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
-            padding: 6px 14px 6px 8px;
+            gap: 7px;
+            height: 34px;
+            padding: 0 12px 0 5px;
             background: #F8FAFC;
             border: 1px solid var(--border-soft);
             border-radius: var(--radius-pill);
+            white-space: nowrap;
             cursor: pointer;
             transition: var(--transition-smooth);
         }
@@ -1345,20 +1568,20 @@ foreach ($division_stats as $ds) {
         }
 
         .profile-pill-avatar {
-            width: 30px;
-            height: 30px;
+            width: 24px;
+            height: 24px;
             border-radius: 50%;
             background: var(--color-blue);
             color: #FFFFFF;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.85rem;
+            font-size: 0.74rem;
             font-weight: 700;
         }
 
         .profile-pill-name {
-            font-size: 0.84rem;
+            font-size: 0.78rem;
             font-weight: 700;
             color: var(--text-main);
             text-transform: capitalize;
@@ -1368,14 +1591,16 @@ foreach ($division_stats as $ds) {
         .signout-pill-btn {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
+            gap: 6px;
+            height: 34px;
+            padding: 0 12px;
             background: #FEF2F2;
             color: #DC2626;
             border: 1px solid #FEE2E2;
             border-radius: var(--radius-pill);
-            font-size: 0.84rem;
+            font-size: 0.78rem;
             font-weight: 700;
+            white-space: nowrap;
             cursor: pointer;
             text-decoration: none;
             transition: var(--transition-smooth);
@@ -1402,11 +1627,11 @@ foreach ($division_stats as $ds) {
             background: transparent;
         }
         .dashboard-content::-webkit-scrollbar-thumb {
-            background: rgba(16, 52, 102, 0.15);
+            background: rgba(78, 13, 23, 0.15);
             border-radius: 10px;
         }
         .dashboard-content::-webkit-scrollbar-thumb:hover {
-            background: rgba(16, 52, 102, 0.3);
+            background: rgba(78, 13, 23, 0.3);
         }
 
         .content-view {
@@ -1449,21 +1674,22 @@ foreach ($division_stats as $ds) {
         .metric-cards-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
-            margin-bottom: 28px;
+            gap: 18px;
+            margin-bottom: 20px;
             align-items: stretch;
         }
 
         .metric-card {
             border-radius: var(--radius-xl);
-            padding: 22px 20px;
+            padding: 14px 16px;
             position: relative;
             overflow: hidden;
             color: #FFFFFF;
-            min-height: 180px;
+            min-height: 132px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            gap: 10px;
             box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.06);
             transition: var(--transition-smooth);
         }
@@ -1475,8 +1701,8 @@ foreach ($division_stats as $ds) {
 
         /* Card 1: Deep Treasury Navy - Circulars & Rate Books */
         .metric-card.card-navy {
-            background: linear-gradient(135deg, #103466 0%, #0b274e 50%, #07192F 100%);
-            border-top: 3px solid #38BDF8;
+            background: linear-gradient(135deg, #6E1320 0%, #4E0D17 50%, #3D0912 100%);
+            border-top: 3px solid #ECAC58;
         }
 
         /* Card 2: Treasury Gold - Citizen Inquiries */
@@ -1487,8 +1713,8 @@ foreach ($division_stats as $ds) {
 
         /* Card 3: Treasury Ocean Blue - Announcements */
         .metric-card.card-maroon {
-            background: linear-gradient(135deg, #0284C7 0%, #0369A1 50%, #075985 100%);
-            border-top: 3px solid #7DD3FC;
+            background: linear-gradient(135deg, #881337 0%, #6E1320 50%, #5A101B 100%);
+            border-top: 3px solid #FDA4AF;
         }
 
         /* Card 4: Treasury Teal / Emerald - Divisions */
@@ -1498,54 +1724,54 @@ foreach ($division_stats as $ds) {
         }
 
         .metric-val {
-            font-size: 2.2rem;
+            font-size: 1.75rem;
             font-weight: 800;
             line-height: 1;
-            margin-bottom: 8px;
+            margin-bottom: 4px;
             text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
 
         .metric-label {
-            font-size: 0.95rem;
+            font-size: 0.88rem;
             font-weight: 700;
             letter-spacing: 0.2px;
-            margin-bottom: 4px;
+            margin-bottom: 2px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            min-height: 22px;
+            min-height: 18px;
             line-height: 1.3;
         }
 
         .metric-sub {
-            font-size: 0.74rem;
-            color: rgba(255, 255, 255, 0.75);
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.8);
             font-weight: 500;
             line-height: 1.35;
-            max-width: 65%;
-            height: 34px;
+            max-width: 72%;
+            white-space: nowrap;
             overflow: hidden;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
+            text-overflow: ellipsis;
+            margin-top: 2px;
         }
 
         .metric-action-btn {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 14px;
+            padding: 5px 12px;
             background: rgba(255, 255, 255, 0.18);
             border: 1px solid rgba(255, 255, 255, 0.25);
             backdrop-filter: blur(8px);
             border-radius: var(--radius-pill);
             color: #FFFFFF;
-            font-size: 0.78rem;
+            font-size: 0.74rem;
             font-weight: 700;
             cursor: pointer;
             text-decoration: none;
             width: fit-content;
-            margin-top: auto;
+            position: relative;
+            z-index: 2;
             transition: var(--transition-smooth);
         }
 
@@ -1554,13 +1780,125 @@ foreach ($division_stats as $ds) {
             transform: translateX(2px);
         }
 
+        /* Real-Time Website Analytics Panel (4 Categories) */
+        .rt-analytics-panel {
+            background: #FFFFFF;
+            border: 1.5px solid #FECDD3;
+            border-radius: var(--radius-lg);
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-card);
+        }
+        .rt-analytics-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .rt-analytics-title {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #3D0912;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .rt-live-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.74rem;
+            color: #64748B;
+            font-weight: 600;
+        }
+        .rt-live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #ECFDF5;
+            border: 1px solid #A7F3D0;
+            color: #047857;
+            font-weight: 800;
+            font-size: 0.70rem;
+            letter-spacing: 0.4px;
+        }
+        .rt-analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+        .rt-stat-card {
+            background: linear-gradient(135deg, #FFFDFD 0%, #FFF5F6 100%);
+            border: 1.5px solid #FECDD3;
+            border-radius: 14px;
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .rt-stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(78, 13, 23, 0.10);
+        }
+        .rt-stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .rt-stat-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #6E1320;
+        }
+        .rt-stat-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #4E0D17 0%, #881337 100%);
+            color: #FDE68A;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.92rem;
+            flex-shrink: 0;
+        }
+        .rt-stat-val {
+            font-size: 2.05rem;
+            font-weight: 800;
+            color: #3D0912;
+            line-height: 1.05;
+        }
+        .rt-stat-sub {
+            font-size: 0.74rem;
+            color: #64748B;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .rt-stat-sub strong {
+            color: #881337;
+        }
+        @media (max-width: 1100px) {
+            .rt-analytics-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .rt-analytics-grid { grid-template-columns: 1fr; }
+        }
+
         /* 3D Claymorphic Icons positioned on the right */
         .clay-3d-graphic {
             position: absolute;
-            right: 14px;
-            bottom: 18px;
-            width: 74px;
-            height: 74px;
+            right: 12px;
+            bottom: 12px;
+            width: 56px;
+            height: 56px;
             pointer-events: none;
             filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.25));
         }
@@ -1576,9 +1914,9 @@ foreach ($division_stats as $ds) {
         }
 
         .chart-card {
-            background: #FFFFFF;
+            background: linear-gradient(145deg, #FFFFFF 0%, #FFF5F6 58%, #FFE4E8 100%);
             border-radius: var(--radius-xl);
-            border: 1px solid var(--border-soft);
+            border: 1px solid #FECDD3;
             padding: 24px 26px;
             box-shadow: var(--shadow-card);
             position: relative;
@@ -1769,9 +2107,9 @@ foreach ($division_stats as $ds) {
            5. DATA TABLES & CONTENT CARDS
            ========================================================================== */
         .content-card {
-            background: #FFFFFF;
+            background: linear-gradient(145deg, #FFFFFF 0%, #FFF5F6 58%, #FFE4E8 100%);
             border-radius: var(--radius-xl);
-            border: 1px solid var(--border-soft);
+            border: 1px solid #FECDD3;
             padding: 26px 28px;
             box-shadow: var(--shadow-card);
             margin-bottom: 28px;
@@ -1811,12 +2149,12 @@ foreach ($division_stats as $ds) {
             font-weight: 700;
             cursor: pointer;
             transition: var(--transition-smooth);
-            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+            box-shadow: 0 4px 12px rgba(136, 19, 55, 0.25);
         }
 
         .btn-action-primary:hover {
             transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+            box-shadow: 0 6px 16px rgba(136, 19, 55, 0.35);
         }
 
         /* Modern Table Style */
@@ -1919,27 +2257,40 @@ foreach ($division_stats as $ds) {
         .form-label {
             display: block;
             font-size: 0.82rem;
-            font-weight: 700;
-            color: var(--text-main);
+            font-weight: 800;
+            color: #3D0912;
             margin-bottom: 6px;
+            letter-spacing: 0.1px;
         }
 
         .form-control {
             width: 100%;
             padding: 10px 14px;
-            border: 1.5px solid var(--border-soft);
+            border: 1.5px solid #FDA4AF;
             border-radius: var(--radius-md);
             font-size: 0.88rem;
+            font-weight: 600;
             font-family: inherit;
-            color: var(--text-main);
+            color: #0F172A;
             background: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(78, 13, 23, 0.06), inset 0 1px 2px rgba(15, 23, 42, 0.03);
             transition: var(--transition-smooth);
+        }
+
+        .form-control::placeholder {
+            color: #64748B;
+            font-weight: 500;
+        }
+
+        .form-control:hover {
+            border-color: #ECAC58;
         }
 
         .form-control:focus {
             outline: none;
-            border-color: var(--color-blue);
-            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+            border-color: #881337;
+            background: #FFFFFF;
+            box-shadow: 0 0 0 3.5px rgba(136, 19, 55, 0.2), 0 4px 12px rgba(136, 19, 55, 0.12);
         }
 
         textarea.form-control {
@@ -1952,7 +2303,7 @@ foreach ($division_stats as $ds) {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(7, 25, 47, 0.6);
+            background: rgba(61, 9, 18, 0.6);
             backdrop-filter: blur(8px);
             z-index: 10000;
             align-items: center;
@@ -2005,7 +2356,7 @@ foreach ($division_stats as $ds) {
             position: fixed;
             bottom: 24px;
             right: 28px;
-            background: #103466;
+            background: #6E1320;
             color: #FFFFFF;
             border: 1px solid var(--color-blue);
             padding: 12px 20px;
@@ -2074,7 +2425,7 @@ foreach ($division_stats as $ds) {
         .officer-main-title {
             font-size: 1.35rem;
             font-weight: 800;
-            color: #07192F;
+            color: #3D0912;
             line-height: 1.2;
             margin-bottom: 4px;
         }
@@ -2109,33 +2460,69 @@ foreach ($division_stats as $ds) {
         /* Directive Category Filter Bar */
         .directive-filter-bar {
             display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
+            flex-direction: column;
             gap: 12px;
-            background: #F8FAFC;
-            border: 1px solid #E2E8F0;
+            background: linear-gradient(145deg, #FFF9FA 0%, #FDF2F4 100%);
+            border: 1px solid #FECDD3;
             border-radius: 14px;
-            padding: 10px 14px;
-            margin-bottom: 16px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+        }
+        .directive-search-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #FFFFFF;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 10px;
+            padding: 9px 14px;
+            width: 100%;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .directive-search-box:focus-within {
+            border-color: #881337;
+            box-shadow: 0 0 0 3px rgba(136, 19, 55, 0.12);
+        }
+        .directive-search-box input {
+            font-family: inherit;
+            border: none;
+            outline: none;
+            font-size: 0.85rem;
+            color: #1E293B;
+            width: 100%;
+            background: transparent;
+        }
+        .directive-search-box input::placeholder {
+            color: #94A3B8;
+        }
+        .directive-search-box .search-icon {
+            font-size: 0.95rem;
+            color: #64748B;
+            flex-shrink: 0;
         }
         .category-pills-wrap {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
+            width: 100%;
+            padding-top: 2px;
         }
         .cat-pill-btn {
+            font-family: inherit;
             display: inline-flex;
             align-items: center;
             gap: 6px;
             background: #FFFFFF;
             color: #475569;
             border: 1px solid #CBD5E1;
-            border-radius: 20px;
-            padding: 6px 13px;
-            font-size: 0.8rem;
+            border-radius: 999px;
+            padding: 5px 11px;
+            font-size: 0.78rem;
             font-weight: 600;
+            line-height: 1.25;
+            white-space: nowrap;
             cursor: pointer;
             transition: all 0.2s ease;
         }
@@ -2143,59 +2530,34 @@ foreach ($division_stats as $ds) {
             background: #F1F5F9;
             color: var(--color-navy);
             border-color: #94A3B8;
+            transform: translateY(-1px);
         }
         .cat-pill-btn.active {
-            background: linear-gradient(135deg, #07192F, #103466);
+            background: linear-gradient(135deg, #3D0912, #6E1320);
             color: #FFFFFF;
-            border-color: #07192F;
-            box-shadow: 0 2px 6px rgba(7, 25, 47, 0.2);
+            border-color: #3D0912;
+            box-shadow: 0 2px 6px rgba(61, 9, 18, 0.2);
         }
         .cat-pill-badge {
             background: #F1F5F9;
-            color: #07192F;
-            font-size: 0.72rem;
+            color: #3D0912;
+            font-size: 0.7rem;
             font-weight: 700;
-            padding: 2px 7px;
-            border-radius: 10px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            line-height: 1.3;
             transition: all 0.2s ease;
         }
         .cat-pill-btn.active .cat-pill-badge {
             background: rgba(255, 255, 255, 0.25);
             color: #FFFFFF;
         }
-        .directive-search-box {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: #FFFFFF;
-            border: 1px solid #CBD5E1;
-            border-radius: 20px;
-            padding: 5px 12px;
-            min-width: 240px;
-            transition: border-color 0.2s ease;
-        }
-        .directive-search-box:focus-within {
-            border-color: #0284C7;
-            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
-        }
-        .directive-search-box input {
-            border: none;
-            outline: none;
-            font-size: 0.8rem;
-            color: #1E293B;
-            width: 100%;
-            background: transparent;
-        }
-        .directive-search-box .search-icon {
-            font-size: 0.85rem;
-            color: #64748B;
-        }
         .officer-white-card {
             background: #FFFFFF;
             border: 1px solid #E2E8F0;
             border-radius: 18px;
             padding: 24px 26px;
-            box-shadow: 0 4px 20px rgba(7, 25, 47, 0.04);
+            box-shadow: 0 4px 20px rgba(61, 9, 18, 0.04);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -2218,9 +2580,9 @@ foreach ($division_stats as $ds) {
             width: 76px;
             height: 76px;
             border-radius: 50%;
-            border: 2.5px solid #0284C7;
+            border: 2.5px solid #881337;
             overflow: hidden;
-            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.22);
+            box-shadow: 0 4px 14px rgba(136, 19, 55, 0.22);
             background: #FFFFFF;
             display: flex;
             align-items: center;
@@ -2236,7 +2598,7 @@ foreach ($division_stats as $ds) {
             width: 100%;
             height: 100%;
             border-radius: 50%;
-            background: linear-gradient(135deg, #0284C7 0%, #07192F 100%);
+            background: linear-gradient(135deg, #881337 0%, #3D0912 100%);
             color: #FFFFFF;
             font-size: 1.8rem;
             font-weight: 800;
@@ -2251,7 +2613,7 @@ foreach ($division_stats as $ds) {
             width: 26px;
             height: 26px;
             border-radius: 50%;
-            background: #07192F;
+            background: #3D0912;
             border: 2px solid #FFFFFF;
             color: #FFFFFF;
             font-size: 0.72rem;
@@ -2263,7 +2625,7 @@ foreach ($division_stats as $ds) {
             transition: all 0.2s ease;
         }
         .officer-camera-badge:hover {
-            background: #0284C7;
+            background: #881337;
             transform: scale(1.1);
         }
         .officer-title-area {
@@ -2273,7 +2635,7 @@ foreach ($division_stats as $ds) {
         .officer-name-title {
             font-size: 1.15rem;
             font-weight: 800;
-            color: #07192F;
+            color: #3D0912;
             margin: 0 0 6px 0;
             white-space: nowrap;
             overflow: hidden;
@@ -2287,7 +2649,7 @@ foreach ($division_stats as $ds) {
             margin-bottom: 8px;
         }
         .officer-role-pill {
-            background: #07192F;
+            background: #3D0912;
             color: #FFFFFF;
             font-size: 0.68rem;
             font-weight: 800;
@@ -2322,7 +2684,7 @@ foreach ($division_stats as $ds) {
         }
         .btn-officer-photo:hover {
             background: #E2E8F0;
-            color: #07192F;
+            color: #3D0912;
         }
         .officer-remove-photo {
             font-size: 0.74rem;
@@ -2358,9 +2720,9 @@ foreach ($division_stats as $ds) {
             box-sizing: border-box;
         }
         .officer-input:focus {
-            border-color: #0284C7;
+            border-color: #881337;
             outline: none;
-            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+            box-shadow: 0 0 0 3px rgba(136, 19, 55, 0.15);
         }
         .officer-input-disabled {
             background: #F8FAFC !important;
@@ -2376,7 +2738,7 @@ foreach ($division_stats as $ds) {
             width: 100%;
             padding: 12px 24px;
             border-radius: 50px;
-            background: linear-gradient(135deg, #07192F 0%, #103466 100%);
+            background: linear-gradient(135deg, #3D0912 0%, #6E1320 100%);
             color: #FFFFFF;
             font-size: 0.92rem;
             font-weight: 700;
@@ -2386,13 +2748,13 @@ foreach ($division_stats as $ds) {
             align-items: center;
             justify-content: center;
             gap: 8px;
-            box-shadow: 0 4px 14px rgba(7, 25, 47, 0.25);
+            box-shadow: 0 4px 14px rgba(61, 9, 18, 0.25);
             transition: all 0.2s ease;
             margin-top: 10px;
         }
         .btn-officer-action:hover {
-            background: linear-gradient(135deg, #0284C7 0%, #07192F 100%);
-            box-shadow: 0 6px 18px rgba(2, 132, 199, 0.35);
+            background: linear-gradient(135deg, #881337 0%, #3D0912 100%);
+            box-shadow: 0 6px 18px rgba(136, 19, 55, 0.35);
             transform: translateY(-1px);
         }
         .security-card-header {
@@ -2404,7 +2766,7 @@ foreach ($division_stats as $ds) {
         .security-title {
             font-size: 1.15rem;
             font-weight: 800;
-            color: #07192F;
+            color: #3D0912;
             margin: 0 0 3px 0;
         }
         .security-sub {
@@ -2423,9 +2785,9 @@ foreach ($division_stats as $ds) {
             white-space: nowrap;
         }
         .security-notice-banner {
-            background: #EFF6FF;
-            border: 1px solid #BAE6FD;
-            color: #0369A1;
+            background: #FFF5F6;
+            border: 1px solid #FECDD3;
+            color: #6E1320;
             border-radius: 10px;
             padding: 10px 14px;
             font-size: 0.78rem;
@@ -2458,7 +2820,7 @@ foreach ($division_stats as $ds) {
             transition: color 0.2s ease;
         }
         .btn-eye-toggle:hover {
-            color: #0284C7;
+            color: #881337;
         }
 
         /* Auto-Translate Announcement Styles */
@@ -2475,20 +2837,20 @@ foreach ($division_stats as $ds) {
             align-items: center;
             gap: 8px;
             padding: 9px 18px;
-            background: linear-gradient(135deg, #103466 0%, #07192F 100%);
+            background: linear-gradient(135deg, #6E1320 0%, #3D0912 100%);
             color: #FFFFFF;
             border: none;
             border-radius: 8px;
             font-size: 0.82rem;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 3px 10px rgba(7, 25, 47, 0.2);
+            box-shadow: 0 3px 10px rgba(61, 9, 18, 0.2);
             transition: all 0.2s ease;
         }
         .btn-auto-translate-all:hover {
-            background: linear-gradient(135deg, #0284C7 0%, #07192F 100%);
+            background: linear-gradient(135deg, #881337 0%, #3D0912 100%);
             transform: translateY(-1px);
-            box-shadow: 0 5px 14px rgba(2, 132, 199, 0.3);
+            box-shadow: 0 5px 14px rgba(136, 19, 55, 0.3);
         }
         .smart-translate-banner {
             background: #FFFBEB;
@@ -2538,8 +2900,104 @@ foreach ($division_stats as $ds) {
         }
         .btn-translate-single:hover {
             background: #E2E8F0;
-            color: #07192F;
+            color: #3D0912;
             border-color: #94A3B8;
+        }
+
+        /* Website Settings Sub-Navigation Panel (Standalone Section Pills) */
+        .ws-subnav-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 0 0 14px 0;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #F1F5F9;
+            border-radius: 0;
+            margin-bottom: 18px;
+            box-shadow: none;
+        }
+        .ws-subnav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 1.5px solid #E2E8F0;
+            background: #FFFFFF;
+            color: #3D0912;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .ws-subnav-btn:hover {
+            background: #FFF1F2;
+            border-color: #881337;
+            color: #4E0D17;
+        }
+        .ws-subnav-btn.active {
+            background: linear-gradient(135deg, #4E0D17 0%, #6E1320 100%);
+            border-color: #ECAC58;
+            color: #FFFFFF;
+            font-weight: 700;
+            box-shadow: 0 3px 10px rgba(78, 13, 23, 0.22);
+        }
+        .ws-subpanel {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .ws-subpanel.active {
+            display: flex;
+        }
+        .ws-subpanel .form-row {
+            display: grid !important;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+            gap: 12px !important;
+            align-items: start;
+        }
+        .ws-subpanel .form-row > div {
+            min-width: 0;
+        }
+        @media (max-width: 768px) {
+            .ws-subpanel .form-row {
+                grid-template-columns: 1fr !important;
+            }
+        }
+        .ws-hero-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+        }
+        .ws-hero-thumb {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1.5px solid #FECDD3;
+            background: #0F172A;
+            height: 92px;
+        }
+        .ws-hero-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .ws-hero-del {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(220, 38, 38, 0.9);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 6px;
+            padding: 2px 7px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
         }
         .ticker-textarea {
             width: 100%;
@@ -2557,9 +3015,9 @@ foreach ($division_stats as $ds) {
             min-height: 72px;
         }
         .ticker-textarea:focus {
-            border-color: #0284C7;
+            border-color: #881337;
             outline: none;
-            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+            box-shadow: 0 0 0 3px rgba(136, 19, 55, 0.15);
         }
 
         /* ==========================================================================
@@ -2582,10 +3040,15 @@ foreach ($division_stats as $ds) {
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 20px 26px !important;
+            padding: 14px 20px !important;
             margin-bottom: 0 !important;
             box-sizing: border-box;
             overflow: hidden;
+        }
+
+        .publish-fullscreen-card .card-head-row {
+            margin-bottom: 10px !important;
+            padding-bottom: 8px !important;
         }
 
         .publish-fullscreen-form {
@@ -2599,47 +3062,57 @@ foreach ($division_stats as $ds) {
         .publish-fullscreen-grid {
             flex: 1;
             display: grid;
-            grid-template-columns: 1.12fr 0.98fr;
-            gap: 20px;
+            grid-template-columns: 1.15fr 0.95fr;
+            gap: 16px;
             align-items: stretch;
             min-height: 0;
         }
 
         .publish-panel-box {
-            background: #F8FAFC;
-            border: 1px solid #E2E8F0;
+            background: linear-gradient(145deg, #FFFFFF 0%, #FFF5F6 60%, #FCE7EA 100%);
+            border: 1px solid #FECDD3;
             border-radius: 14px;
-            padding: 18px 22px;
+            padding: 12px 18px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 12px;
+            gap: 7px;
             min-height: 0;
             box-sizing: border-box;
+        }
+
+        .publish-fullscreen-form .form-label {
+            font-size: 0.77rem !important;
+            margin-bottom: 2px !important;
+        }
+
+        .publish-fullscreen-form .form-control {
+            padding: 6px 10px !important;
+            font-size: 0.81rem !important;
         }
 
         .publish-panel-head {
             font-weight: 800;
             color: var(--color-navy);
-            font-size: 0.88rem;
+            font-size: 0.84rem;
             display: flex;
             align-items: center;
             gap: 8px;
-            padding-bottom: 8px;
+            padding-bottom: 6px;
             border-bottom: 1.5px solid #E2E8F0;
         }
 
         .publish-upload-zone {
             background: #FFFFFF;
-            border: 1.5px dashed #0284C7;
+            border: 1.5px dashed #881337;
             border-radius: 12px;
             padding: 14px 16px;
             transition: var(--transition-smooth);
         }
 
         .publish-upload-zone:hover {
-            border-color: #0369A1;
-            background: #F0F9FF;
+            border-color: #6E1320;
+            background: #FFF5F6;
         }
 
         /* No-scroll styling for Category Modal */
@@ -2747,6 +3220,15 @@ foreach ($division_stats as $ds) {
                     <?php endif; ?>
                 </button>
             </li>
+            <li class="nav-item">
+                <button class="nav-btn" onclick="switchTab('view-public-downloads', this)">
+                    <span class="nav-icon">👤</span>
+                    <span><?php echo $admin_lang === 'si' ? 'මහජන බාගත කිරීම්' : ($admin_lang === 'ta' ? 'பொது பதிவிறக்கங்கள்' : 'Public Downloads'); ?></span>
+                    <?php if (!empty($new_public_downloads) && $new_public_downloads > 0): ?>
+                        <span class="nav-badge" id="pubDlNavBadge"><?php echo $new_public_downloads; ?></span>
+                    <?php endif; ?>
+                </button>
+            </li>
 
             <li class="sidebar-divider"></li>
 
@@ -2766,6 +3248,12 @@ foreach ($division_stats as $ds) {
                 <button class="nav-btn" onclick="switchTab('view-profile', this)">
                     <span class="nav-icon">🪪</span>
                     <span><?php echo ta('nav_profile'); ?></span>
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-btn" onclick="switchTab('view-site-settings', this)">
+                    <span class="nav-icon">⚙️</span>
+                    <span><?php echo ta('nav_settings'); ?></span>
                 </button>
             </li>
 
@@ -2795,10 +3283,35 @@ foreach ($division_stats as $ds) {
                 <h1 class="topbar-title">
                     <?php echo ta('top_welcome'); ?>, <?php echo htmlspecialchars($current_admin['name']); ?> 👋
                 </h1>
-                <div class="topbar-sub"><?php echo ta('top_sub'); ?></div>
             </div>
 
             <div class="topbar-actions">
+                <!-- Font Size Selector Pill Dropdown -->
+                <div class="lang-pill-wrap" id="admin-font-wrap">
+                    <button type="button" class="lang-pill-btn" onclick="toggleAdminFontMenu(event)" title="<?php echo $admin_lang === 'si' ? 'අකුරු ප්‍රමාණය වෙනස් කරන්න' : ($admin_lang === 'ta' ? 'எழுத்து அளவை மாற்றுக' : 'Adjust Font Size'); ?>">
+                        <span class="admin-font-aa">Aa</span>
+                        <span>⌵</span>
+                    </button>
+                    <div class="lang-dropdown-menu admin-font-menu" id="admin-font-menu">
+                        <div class="admin-font-head">
+                            <span><?php echo $admin_lang === 'si' ? 'අකුරු ප්‍රමාණය' : ($admin_lang === 'ta' ? 'எழுத்து அளவு' : 'Font Size'); ?></span>
+                            <span class="admin-font-badge" id="admin-font-badge">100%</span>
+                        </div>
+                        <button type="button" class="lang-opt-btn admin-font-opt" data-size="14" onclick="setAdminFontSize(14, event)">
+                            <span><?php echo $admin_lang === 'si' ? 'කුඩා (Small)' : ($admin_lang === 'ta' ? 'சிறியது (Small)' : 'Small'); ?></span>
+                            <span class="admin-font-tag">A-</span>
+                        </button>
+                        <button type="button" class="lang-opt-btn admin-font-opt active" data-size="16" onclick="setAdminFontSize(16, event)">
+                            <span><?php echo $admin_lang === 'si' ? 'සාමාන්‍ය (Medium)' : ($admin_lang === 'ta' ? 'நடுத்தரம் (Medium)' : 'Medium'); ?></span>
+                            <span class="admin-font-tag">A</span>
+                        </button>
+                        <button type="button" class="lang-opt-btn admin-font-opt" data-size="18" onclick="setAdminFontSize(18, event)">
+                            <span><?php echo $admin_lang === 'si' ? 'විශාල (Large)' : ($admin_lang === 'ta' ? 'பெரியது (Large)' : 'Large'); ?></span>
+                            <span class="admin-font-tag">A+</span>
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Language Selector Pill Dropdown -->
                 <div class="lang-pill-wrap">
                     <button type="button" class="lang-pill-btn" onclick="toggleLangMenu()">
@@ -2958,6 +3471,61 @@ foreach ($division_stats as $ds) {
                     </div>
                 </section>
 
+                <!-- Real-Time Website Analytics (4 Categories) -->
+                <section class="rt-analytics-panel" aria-label="Live Website Analytics">
+                    <div class="rt-analytics-header">
+                        <div class="rt-analytics-title">
+                            <span>📊</span>
+                            <span><?php echo $admin_lang === 'si' ? 'වෙබ් අඩවි සජීවී විශ්ලේෂණ (Real-Time Analytics)' : ($admin_lang === 'ta' ? 'இணையதள நேரடி பகுப்பாய்வு (Real-Time)' : 'Live Website Analytics (Real-Time)'); ?></span>
+                        </div>
+                        <div class="rt-live-meta">
+                            <span class="rt-live-pill"><span class="live-dot"></span> LIVE</span>
+                            <span id="rt-updated-at"><?php echo htmlspecialchars($live_analytics['updated_at']); ?></span>
+                        </div>
+                    </div>
+                    <div class="rt-analytics-grid">
+                        <!-- 1. Website Views -->
+                        <div class="rt-stat-card">
+                            <div class="rt-stat-top">
+                                <span class="rt-stat-label"><?php echo $admin_lang === 'si' ? 'වෙබ් නැරඹුම් (Views)' : ($admin_lang === 'ta' ? 'பார்வைகள் (Views)' : 'Website Views'); ?></span>
+                                <span class="rt-stat-icon">👁️</span>
+                            </div>
+                            <div class="rt-stat-val" id="rt-views-total"><?php echo number_format((int)$live_analytics['views']['total']); ?></div>
+                            <div class="rt-stat-sub"><?php echo $admin_lang === 'si' ? 'අද දින:' : ($admin_lang === 'ta' ? 'இன்று:' : 'Today:'); ?> <strong id="rt-views-today"><?php echo number_format((int)$live_analytics['views']['today']); ?></strong></div>
+                        </div>
+
+                        <!-- 2. Active Usage (Live Visitors) -->
+                        <div class="rt-stat-card">
+                            <div class="rt-stat-top">
+                                <span class="rt-stat-label"><?php echo $admin_lang === 'si' ? 'සජීවී භාවිතය (Active Usage)' : ($admin_lang === 'ta' ? 'நேரடி பயன்பாடு (Usage)' : 'Active Usage (Live)'); ?></span>
+                                <span class="rt-stat-icon">⚡</span>
+                            </div>
+                            <div class="rt-stat-val" id="rt-usage-active"><?php echo number_format((int)$live_analytics['usage']['active_now']); ?></div>
+                            <div class="rt-stat-sub"><?php echo $admin_lang === 'si' ? 'අද අනන්‍ය පරිශීලකයින්:' : ($admin_lang === 'ta' ? 'இன்றைய பயனர்கள்:' : 'Unique Today:'); ?> <strong id="rt-usage-unique"><?php echo number_format((int)$live_analytics['usage']['unique_today']); ?></strong></div>
+                        </div>
+
+                        <!-- 3. Document Downloads -->
+                        <div class="rt-stat-card">
+                            <div class="rt-stat-top">
+                                <span class="rt-stat-label"><?php echo $admin_lang === 'si' ? 'බාගත කිරීම් (Downloads)' : ($admin_lang === 'ta' ? 'பதிவிறக்கங்கள் (Downloads)' : 'Total Downloads'); ?></span>
+                                <span class="rt-stat-icon">📥</span>
+                            </div>
+                            <div class="rt-stat-val" id="rt-dl-total"><?php echo number_format((int)$live_analytics['downloads']['total']); ?></div>
+                            <div class="rt-stat-sub"><?php echo $admin_lang === 'si' ? 'අද දින:' : ($admin_lang === 'ta' ? 'இன்று:' : 'Today:'); ?> <strong id="rt-dl-today"><?php echo number_format((int)$live_analytics['downloads']['today']); ?></strong></div>
+                        </div>
+
+                        <!-- 4. Top Page & Engagement -->
+                        <div class="rt-stat-card">
+                            <div class="rt-stat-top">
+                                <span class="rt-stat-label"><?php echo $admin_lang === 'si' ? 'වැඩිම පිවිසුම් පිටුව (Top Usage)' : ($admin_lang === 'ta' ? 'அதிகம் பார்க்கப்பட்ட பக்கம்' : 'Top Page & Activity'); ?></span>
+                                <span class="rt-stat-icon">🔥</span>
+                            </div>
+                            <div class="rt-stat-val" id="rt-top-page-views"><?php echo number_format((int)$live_analytics['engagement']['top_page_views']); ?></div>
+                            <div class="rt-stat-sub"><strong id="rt-top-page-name"><?php echo htmlspecialchars(strtoupper($live_analytics['engagement']['top_page'])); ?></strong> &bull; <?php echo $admin_lang === 'si' ? 'අද ක්‍රියා:' : ($admin_lang === 'ta' ? 'இன்று:' : 'Today:'); ?> <strong id="rt-today-events"><?php echo number_format((int)$live_analytics['engagement']['today_events']); ?></strong></div>
+                        </div>
+                    </div>
+                </section>
+
                 <!-- Analytics Row: Donut Chart + Column Bar Chart -->
                 <section class="analytics-grid">
                     <!-- Widget 1: Directives by Classification -->
@@ -2978,13 +3546,13 @@ foreach ($division_stats as $ds) {
                                     <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#EAA023" stroke-width="4.8"
                                             stroke-dasharray="<?php echo $pct_rate_books; ?> <?php echo (100 - $pct_rate_books); ?>" stroke-dashoffset="25"></circle>
                                     <!-- Segment 2: Circulars (Ocean Sky Blue) -->
-                                    <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#0284C7" stroke-width="4.8"
+                                    <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#881337" stroke-width="4.8"
                                             stroke-dasharray="<?php echo $pct_circulars; ?> <?php echo (100 - $pct_circulars); ?>" stroke-dashoffset="<?php echo (25 - $pct_rate_books); ?>"></circle>
                                     <!-- Segment 3: Applications & Forms (Teal) -->
                                     <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#00B896" stroke-width="4.8"
                                             stroke-dasharray="<?php echo $pct_apps; ?> <?php echo (100 - $pct_apps); ?>" stroke-dashoffset="<?php echo (25 - ($pct_rate_books + $pct_circulars)); ?>"></circle>
                                     <!-- Segment 4: Vouchers & RTI (Navy) -->
-                                    <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#103466" stroke-width="4.8"
+                                    <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#6E1320" stroke-width="4.8"
                                             stroke-dasharray="<?php echo $pct_gazettes; ?> <?php echo (100 - $pct_gazettes); ?>" stroke-dashoffset="<?php echo (25 - ($pct_rate_books + $pct_circulars + $pct_apps)); ?>"></circle>
                                 </svg>
                                 <div class="donut-center-badge">
@@ -3003,7 +3571,7 @@ foreach ($division_stats as $ds) {
                                 </div>
                                 <div class="legend-item">
                                     <div class="legend-dot-label">
-                                        <span class="legend-color-dot" style="background:#0284C7;"></span>
+                                        <span class="legend-color-dot" style="background:#881337;"></span>
                                         <span><?php echo ta('chart_legend_circulars'); ?></span>
                                     </div>
                                     <span class="legend-val"><?php echo $circulars_count; ?> (<?php echo $pct_circulars; ?>%)</span>
@@ -3017,7 +3585,7 @@ foreach ($division_stats as $ds) {
                                 </div>
                                 <div class="legend-item">
                                     <div class="legend-dot-label">
-                                        <span class="legend-color-dot" style="background:#103466;"></span>
+                                        <span class="legend-color-dot" style="background:#6E1320;"></span>
                                         <span><?php echo ta('chart_legend_vouchers'); ?></span>
                                     </div>
                                     <span class="legend-val"><?php echo $gazettes_count; ?> (<?php echo $pct_gazettes; ?>%)</span>
@@ -3039,8 +3607,8 @@ foreach ($division_stats as $ds) {
                         <div class="bar-chart-wrap">
                             <?php 
                             $barGradients = [
-                                'linear-gradient(180deg, #0284C7 0%, #0369A1 100%)', // Ocean Blue
-                                'linear-gradient(180deg, #103466 0%, #07192F 100%)', // Navy Blue
+                                'linear-gradient(180deg, #881337 0%, #6E1320 100%)', // Ocean Blue
+                                'linear-gradient(180deg, #6E1320 0%, #3D0912 100%)', // Navy Blue
                                 'linear-gradient(180deg, #EAA023 0%, #D97706 100%)', // Amber Gold
                                 'linear-gradient(180deg, #059669 0%, #047857 100%)', // Emerald Green
                                 'linear-gradient(180deg, #6366F1 0%, #4F46E5 100%)', // Indigo Purple
@@ -3106,11 +3674,11 @@ foreach ($division_stats as $ds) {
                                                 📅 <?php echo date('Y-m-d', strtotime($inq['created_at'])); ?><br>
                                                 <span style="font-size: 0.74rem; color: #94A3B8;">⏰ <?php echo date('H:i A', strtotime($inq['created_at'])); ?></span>
                                             </td>
-                                            <td style="font-weight: 700; color: #07192F;">
+                                            <td style="font-weight: 700; color: #3D0912;">
                                                 <span class="inquiry-name-text"><?php echo htmlspecialchars(get_localized_inquiry_text($inq['name'], $admin_lang)); ?></span>
                                             </td>
                                             <td>
-                                                <div style="font-weight: 600; color: #0284C7; font-size: 0.82rem;">✉️ <?php echo htmlspecialchars($inq['email']); ?></div>
+                                                <div style="font-weight: 600; color: #881337; font-size: 0.82rem;">✉️ <?php echo htmlspecialchars($inq['email']); ?></div>
                                                 <?php if (!empty($inq['phone'])): ?>
                                                     <div style="font-size: 0.74rem; color: #64748B; margin-top: 2px;">📞 <?php echo htmlspecialchars($inq['phone']); ?></div>
                                                 <?php endif; ?>
@@ -3119,7 +3687,7 @@ foreach ($division_stats as $ds) {
                                                 <?php 
                                                     $loc_inq_div = get_localized_division_data(['title' => $inq['division'] ?: 'General', 'division_order' => 0], $admin_lang);
                                                 ?>
-                                                <span style="background: #E0F2FE; color: #0369A1; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 0.76rem; display: inline-block;">
+                                                <span style="background: #FFE4E8; color: #6E1320; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 0.76rem; display: inline-block;">
                                                     🏛️ <?php echo htmlspecialchars($loc_inq_div['title']); ?>
                                                 </span>
                                             </td>
@@ -3135,7 +3703,7 @@ foreach ($division_stats as $ds) {
                                                     if ($admin_lang === 'si' && ($is_latin || $has_tamil)) {
                                                         $needs_trans = true;
                                                         $src_l = $is_latin ? 'en' : 'ta';
-                                                        $btn_t = '✨ සිංහලට පරිවර්තනය';
+                                                        $btn_t = '✨ සිංහලට පරිවර්‍තනය';
                                                     } elseif ($admin_lang === 'en' && ($has_sinhala || $has_tamil)) {
                                                         $needs_trans = true;
                                                         $src_l = $has_sinhala ? 'si' : 'ta';
@@ -3148,7 +3716,7 @@ foreach ($division_stats as $ds) {
                                                 ?>
                                                 <span class="inquiry-msg-text" data-orig="<?php echo htmlspecialchars($inq['message']); ?>"><?php echo htmlspecialchars($display_msg); ?></span>
                                                 <?php if ($needs_trans): ?>
-                                                    <button type="button" class="btn-translate-inquiry" onclick="translateInquiry(this, '<?php echo $src_l; ?>', '<?php echo $admin_lang; ?>')" title="Translate to <?php echo $current_admin_lang_name; ?>" style="margin-left:6px; font-size:0.72rem; padding:2px 7px; background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; border-radius:6px; cursor:pointer;"><?php echo $btn_t; ?></button>
+                                                    <button type="button" class="btn-translate-inquiry" onclick="translateInquiry(this, '<?php echo $src_l; ?>', '<?php echo $admin_lang; ?>')" title="Translate to <?php echo $current_admin_lang_name; ?>" style="margin-left:6px; font-size:0.72rem; padding:2px 7px; background:#FFF5F6; color:#881337; border:1px solid #FECDD3; border-radius:6px; cursor:pointer;"><?php echo $btn_t; ?></button>
                                                 <?php endif; ?>
                                             </td>
                                         </tr>
@@ -3182,6 +3750,20 @@ foreach ($division_stats as $ds) {
 
                     <!-- Category Filter & Search Section -->
                     <div class="directive-filter-bar">
+                        <!-- Quick Search + Month Filter Row -->
+                        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; width:100%;">
+                            <div class="directive-search-box" style="flex:1; min-width:240px;">
+                                <span class="search-icon">🔍</span>
+                                <input type="text" id="directive-search-input" placeholder="<?php echo htmlspecialchars(ta('filter_search_placeholder')); ?>" oninput="filterDirectiveSearch(this.value)">
+                                <button type="button" onclick="clearDirectiveSearch()" id="directive-search-clear" style="display:none; background:none; border:none; color:#94A3B8; cursor:pointer; font-size:0.85rem; padding:0 4px;">✕</button>
+                            </div>
+                            <div class="directive-search-box" style="width:auto; min-width:210px; padding:6px 12px; gap:8px;">
+                                <span style="font-size:0.85rem;">📅</span>
+                                <input type="month" id="directive-month-input" onchange="filterDirectiveMonth(this.value)" title="Filter by Published Month" style="border:none; outline:none; background:transparent; font-family:inherit; font-size:0.85rem; color:#4E0D17; font-weight:600; cursor:pointer;">
+                                <button type="button" onclick="clearDirectiveMonth()" id="directive-month-clear" style="display:none; background:none; border:none; color:#881337; cursor:pointer; font-size:0.85rem; font-weight:700; padding:0 4px;" title="Clear Month Filter">✕</button>
+                            </div>
+                        </div>
+
                         <div class="category-pills-wrap">
                             <button type="button" class="cat-pill-btn active" onclick="filterDirectiveCategory('all', this)">
                                 <span><?php echo ta('filter_all'); ?></span>
@@ -3212,13 +3794,6 @@ foreach ($division_stats as $ds) {
                             </button>
                             <?php endforeach; ?>
                         </div>
-
-                        <!-- Quick Search Box -->
-                        <div class="directive-search-box">
-                            <span class="search-icon">🔍</span>
-                            <input type="text" id="directive-search-input" placeholder="<?php echo htmlspecialchars(ta('filter_search_placeholder')); ?>" oninput="filterDirectiveSearch(this.value)">
-                            <button type="button" onclick="clearDirectiveSearch()" id="directive-search-clear" style="display:none; background:none; border:none; color:#94A3B8; cursor:pointer; font-size:0.8rem; padding:0 2px;">✕</button>
-                        </div>
                     </div>
 
                     <div class="data-table-wrap">
@@ -3240,7 +3815,7 @@ foreach ($division_stats as $ds) {
                                         $badge_style = 'background:#F1F5F9; color:#475569; border: 1px solid #E2E8F0;';
                                         $cat_display = ucfirst($doc['category']);
                                         if ($cat === 'circular') {
-                                            $badge_style = 'background:#E0F2FE; color:#0369A1; border: 1px solid #BAE6FD;';
+                                            $badge_style = 'background:#FFE4E8; color:#6E1320; border: 1px solid #FECDD3;';
                                             $cat_display = ($admin_lang === 'si' ? '📜 චක්‍රලේඛ' : ($admin_lang === 'ta' ? '📜 சுற்றறிக்கை' : '📜 Circular'));
                                         } elseif ($cat === 'prints' || $cat === 'rate_book') {
                                             $badge_style = 'background:#FEF3C7; color:#92400E; border: 1px solid #FDE68A;';
@@ -3254,20 +3829,40 @@ foreach ($division_stats as $ds) {
                                         } elseif ($cat === 'rti') {
                                             $badge_style = 'background:#E0E7FF; color:#3730A3; border: 1px solid #C7D2FE;';
                                             $cat_display = '⚖️ RTI';
+                                        } elseif ($cat === 'treasury_print') {
+                                            $badge_style = 'background:#FFE4E8; color:#6E1320; border: 1px solid #FDA4AF;';
+                                            $cat_display = ($admin_lang === 'si' ? '📁 භාණ්ඩාගාර මුද්‍රිත' : ($admin_lang === 'ta' ? '📁 திறைசேரி அச்சு' : '📁 Treasury Print'));
                                         }
 
                                         $display_title = get_localized_directive_title($doc, $admin_lang);
+                                        $inst_code_val = trim((string)($doc['institution_code'] ?? ''));
+                                        $inst_name_val = trim((string)($doc['inst_name_si'] ?? ''));
+                                        $inst_label = $inst_code_val !== ''
+                                            ? ('[' . $inst_code_val . ']' . ($inst_name_val !== '' ? ' ' . $inst_name_val : ''))
+                                            : '';
+                                        $raw_doc_date = trim((string)($doc['issue_date'] ?? ''));
+                                        if ($raw_doc_date === '') $raw_doc_date = trim((string)($doc['created_at'] ?? ''));
+                                        $doc_month = (strlen($raw_doc_date) >= 7) ? substr($raw_doc_date, 0, 7) : '';
                                     ?>
-                                    <tr class="directive-row" data-category="<?php echo htmlspecialchars($cat); ?>" data-search="<?php echo strtolower(htmlspecialchars($doc['ref_no'] . ' ' . $doc['title'] . ' ' . ($doc['title_si'] ?? '') . ' ' . ($doc['title_ta'] ?? '') . ' ' . $display_title . ' ' . $doc['category'] . ' ' . $doc['file_type'])); ?>">
+                                    <tr class="directive-row" data-category="<?php echo htmlspecialchars($cat); ?>" data-month="<?php echo htmlspecialchars($doc_month); ?>" data-search="<?php echo strtolower(htmlspecialchars($doc['ref_no'] . ' ' . $doc['title'] . ' ' . ($doc['title_si'] ?? '') . ' ' . ($doc['title_ta'] ?? '') . ' ' . $display_title . ' ' . $doc['category'] . ' ' . $doc['file_type'] . ' ' . $inst_label)); ?>">
                                         <td><strong style="color:var(--color-navy);"><?php echo htmlspecialchars($doc['ref_no']); ?></strong></td>
-                                        <td style="font-weight:600;"><span class="directive-title-text" data-orig="<?php echo htmlspecialchars($doc['title']); ?>"><?php echo htmlspecialchars($display_title); ?></span></td>
+                                        <td style="font-weight:600;">
+                                            <span class="directive-title-text" data-orig="<?php echo htmlspecialchars($doc['title']); ?>"><?php echo htmlspecialchars($display_title); ?></span>
+                                            <?php if ($inst_label !== ''): ?>
+                                                <div style="margin-top:4px;">
+                                                    <span style="display:inline-flex; align-items:center; gap:4px; background:#FFF5F6; color:#881337; border:1px solid #FECDD3; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700;">
+                                                        🏛️ <?php echo htmlspecialchars($inst_label); ?>
+                                                    </span>
+                                                </div>
+                                            <?php endif; ?>
+                                        </td>
                                         <td>
                                             <span style="<?php echo $badge_style; ?> padding:3px 10px; border-radius:12px; font-weight:700; font-size:0.75rem; display:inline-block;">
                                                 <?php echo $cat_display; ?>
                                             </span>
                                         </td>
                                         <td><?php echo htmlspecialchars($doc['issue_date']); ?></td>
-                                        <td><span style="color:#0284C7; font-weight:700;"><?php echo htmlspecialchars($doc['file_type'] ?: 'PDF'); ?></span></td>
+                                        <td><span style="color:#881337; font-weight:700;"><?php echo htmlspecialchars($doc['file_type'] ?: 'PDF'); ?></span></td>
                                         <td>
                                             <form method="POST" onsubmit="return confirm('Delete this directive?');" style="display:inline;">
                                                 <input type="hidden" name="action" value="delete_directive">
@@ -3322,34 +3917,37 @@ foreach ($division_stats as $ds) {
                                     <span style="font-size: 1.15rem;">📋</span> <span><?php echo ta('panel_meta'); ?></span>
                                 </div>
 
-                                <div class="form-row" style="margin: 0; gap: 14px;">
-                                    <div style="flex: 1;">
-                                        <label class="form-label" style="font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between;">
+                                <div class="form-row" style="margin: 0; gap: 14px; align-items: flex-end;">
+                                    <div style="flex: 1; min-width: 0;">
+                                        <label class="form-label" style="font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; min-height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 6px; white-space: nowrap;">
                                             <span><?php echo ta('lbl_ref_no'); ?></span>
-                                            <span id="ref-auto-badge" style="font-size: 0.70rem; font-weight: 700; color: #0284C7; background: #E0F2FE; border: 1px solid #BAE6FD; padding: 2px 8px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; transition: all 0.2s ease;" title="Click to regenerate sequential reference number" onclick="regenerateRefNo(true)">
+                                            <span id="ref-auto-badge" style="font-size: 0.68rem; font-weight: 700; color: #881337; background: #FFE4E8; border: 1px solid #FECDD3; padding: 2px 7px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap;" title="Click to regenerate sequential reference number" onclick="regenerateRefNo(true)">
                                                 ⚡ Auto-Generated
                                             </span>
                                         </label>
                                         <div style="position: relative;">
-                                            <input type="text" id="directive_ref_no" name="ref_no" value="<?php echo htmlspecialchars($default_ref_no); ?>" class="form-control" placeholder="e.g. PT/CIR/2026/06 or 06/2026" required style="padding: 8px 36px 8px 12px; font-size: 0.86rem; border-radius: 8px; font-family: 'Consolas', 'Courier New', monospace; font-weight: 600; letter-spacing: 0.3px; color: #0C4A6E; background: #F8FAFC;">
-                                            <button type="button" onclick="regenerateRefNo(true)" title="Regenerate Reference Number" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 0.95rem; color: #0284C7; padding: 3px; display: flex; align-items: center; justify-content: center;" onmouseover="this.style.opacity='0.6'" onmouseout="this.style.opacity='1'">
+                                            <input type="text" id="directive_ref_no" name="ref_no" value="<?php echo htmlspecialchars($default_ref_no); ?>" class="form-control" placeholder="e.g. PT/CIR/2026/06 or 06/2026" required style="height: 36px; box-sizing: border-box; padding: 6px 36px 6px 12px; font-size: 0.84rem; border-radius: 8px; font-family: 'Consolas', 'Courier New', monospace; font-weight: 700; letter-spacing: 0.3px; color: #6E1320; background: #FFFFFF;">
+                                            <button type="button" onclick="regenerateRefNo(true)" title="Regenerate Reference Number" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 0.95rem; color: #881337; padding: 3px; display: flex; align-items: center; justify-content: center;" onmouseover="this.style.opacity='0.6'" onmouseout="this.style.opacity='1'">
                                                 🔄
                                             </button>
                                         </div>
                                     </div>
-                                    <div style="flex: 1;">
-                                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
-                                            <label class="form-label" style="font-size: 0.82rem; font-weight: 700; margin-bottom: 0;"><?php echo ta('lbl_category'); ?></label>
-                                            <div style="display: flex; align-items: center; gap: 6px;">
-                                                <button type="button" id="btnDeleteCurrentCat" onclick="deleteSelectedCategory()" style="display: none; background: rgba(239, 68, 68, 0.12); color: #DC2626; border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 6px; padding: 2px 8px; font-size: 0.74rem; font-weight: 700; cursor: pointer; transition: all 0.2s ease;" title="Delete this selected category">
+                                    <div style="flex: 1.15; min-width: 0;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; min-height: 24px;">
+                                            <label class="form-label" style="font-size: 0.82rem; font-weight: 700; margin-bottom: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><?php echo ta('lbl_category'); ?></label>
+                                            <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+                                                <button type="button" id="btnEditCurrentCat" onclick="editSelectedCategory()" style="background: rgba(245, 158, 11, 0.12); color: #B45309; border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 6px; padding: 2px 6px; font-size: 0.69rem; font-weight: 700; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; display: inline-flex; align-items: center; gap: 3px;" title="Edit selected category">
+                                                    ✏️ Edit
+                                                </button>
+                                                <button type="button" id="btnDeleteCurrentCat" onclick="deleteSelectedCategory()" style="display: none; background: rgba(239, 68, 68, 0.12); color: #DC2626; border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 6px; padding: 2px 6px; font-size: 0.69rem; font-weight: 700; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; align-items: center; gap: 3px;" title="Delete this selected category">
                                                     🗑️ Delete
                                                 </button>
-                                                <button type="button" onclick="openAddCategoryModal()" style="background: rgba(2, 132, 199, 0.1); color: #0284C7; border: 1px solid rgba(2, 132, 199, 0.35); border-radius: 6px; padding: 2px 8px; font-size: 0.74rem; font-weight: 700; cursor: pointer; transition: all 0.2s ease;" title="Add or Manage Categories">
+                                                <button type="button" onclick="openAddCategoryModal()" style="background: rgba(136, 19, 55, 0.1); color: #881337; border: 1px solid rgba(136, 19, 55, 0.35); border-radius: 6px; padding: 2px 6px; font-size: 0.69rem; font-weight: 700; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; display: inline-flex; align-items: center; gap: 3px;" title="Add or Manage Categories">
                                                     ➕ Add New
                                                 </button>
                                             </div>
                                         </div>
-                                        <select id="directive_category" name="category" class="form-control" onchange="handleDirectiveCategoryChange(this)" required style="padding: 8px 12px; font-size: 0.86rem; border-radius: 8px;">
+                                        <select id="directive_category" name="category" class="form-control" onchange="handleDirectiveCategoryChange(this)" required style="height: 36px; box-sizing: border-box; padding: 6px 12px; font-size: 0.84rem; border-radius: 8px;">
                                             <?php 
                                             $all_db_cats = get_all_categories();
                                             foreach ($all_db_cats as $c): 
@@ -3363,7 +3961,7 @@ foreach ($division_stats as $ds) {
                                             ?>
                                                 <option value="<?php echo htmlspecialchars($c['category_key']); ?>"><?php echo htmlspecialchars($c_icon . $c_label); ?></option>
                                             <?php endforeach; ?>
-                                            <option value="__add_new_category__" style="color: #0284C7; font-weight: 700; background: #F0F9FF;">➕ Add New Category...</option>
+                                            <option value="__add_new_category__" style="color: #881337; font-weight: 700; background: #FFF5F6;">➕ Add New Category...</option>
                                         </select>
                                     </div>
                                 </div>
@@ -3371,6 +3969,11 @@ foreach ($division_stats as $ds) {
                                 <div>
                                     <label class="form-label" style="font-size: 0.82rem; font-weight: 700; margin-bottom: 4px;"><?php echo ta('lbl_title'); ?></label>
                                     <input type="text" name="title" class="form-control" placeholder="Official title in Sinhala, English or Tamil" required style="padding: 8px 12px; font-size: 0.86rem; border-radius: 8px;">
+                                </div>
+
+                                <div>
+                                    <label class="form-label" style="font-size: 0.82rem; font-weight: 700; margin-bottom: 4px;"><?php echo $admin_lang === 'si' ? 'උප මාතෘකාව / විස්තරය (Sub Title)' : ($admin_lang === 'ta' ? 'உப தலைப்பு / விளக்கம் (Sub Title)' : 'Sub Title / Description'); ?></label>
+                                    <input type="text" name="description" class="form-control" placeholder="<?php echo $admin_lang === 'si' ? 'ප්‍රධාන මාතෘකාවට යටින් පෙනෙන කෙටි විස්තරය (Optional)' : 'Brief subtitle / summary displayed under the main title (Optional)'; ?>" style="padding: 8px 12px; font-size: 0.86rem; border-radius: 8px;">
                                 </div>
 
                                 <div class="form-row" style="margin: 0; gap: 14px;">
@@ -3386,13 +3989,66 @@ foreach ($division_stats as $ds) {
                                     </div>
                                     <div style="flex: 0.8;">
                                         <label class="form-label" style="font-size: 0.82rem; font-weight: 700; margin-bottom: 4px;"><?php echo ta('lbl_issue_date'); ?></label>
-                                        <input type="date" id="directive_issue_date" name="issue_date" class="form-control" value="<?php echo date('Y-m-d'); ?>" onchange="onDirectiveMetaChange()" style="padding: 8px 12px; font-size: 0.86rem; border-radius: 8px;">
+                                        <input type="date" id="directive_issue_date" name="issue_date" class="form-control" value="<?php echo date('Y-m-d'); ?>" onchange="syncYearMonthFromIssueDate(); onDirectiveMetaChange();" style="padding: 8px 12px; font-size: 0.86rem; border-radius: 8px;">
                                     </div>
+                                </div>
+
+                                <div id="directive_year_month_row" class="form-row" style="display: none; margin: 0; gap: 14px;">
+                                    <div style="flex: 1;">
+                                        <label class="form-label" style="font-size: 0.82rem; font-weight: 700; margin-bottom: 4px;"><?php echo $admin_lang === 'si' ? 'වර්‍ෂය (Year)' : ($admin_lang === 'ta' ? 'ஆண்டு (Year)' : 'Year'); ?></label>
+                                        <select id="directive_issue_year" name="issue_year" class="form-control" onchange="syncIssueDateFromYearMonth()" style="padding: 8px 12px; font-size: 0.86rem; border-radius: 8px;">
+                                            <?php 
+                                            $curY = (int)date('Y');
+                                            for ($y = $curY + 1; $y >= $curY - 10; $y--): ?>
+                                                <option value="<?php echo $y; ?>" <?php echo $y === $curY ? 'selected' : ''; ?>><?php echo $y; ?></option>
+                                            <?php endfor; ?>
+                                        </select>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <label class="form-label" style="font-size: 0.82rem; font-weight: 700; margin-bottom: 4px;"><?php echo $admin_lang === 'si' ? 'මාසය (Month)' : ($admin_lang === 'ta' ? 'மாதம் (Month)' : 'Month'); ?></label>
+                                        <select id="directive_issue_month" name="issue_month" class="form-control" onchange="syncIssueDateFromYearMonth()" style="padding: 8px 12px; font-size: 0.86rem; border-radius: 8px;">
+                                            <?php
+                                            $curM = date('m');
+                                            $adm_months = [
+                                                '01' => ($admin_lang === 'si' ? '01 - ජනවාරි' : ($admin_lang === 'ta' ? '01 - ஜனவரி' : '01 - January')),
+                                                '02' => ($admin_lang === 'si' ? '02 - පෙබරවාරි' : ($admin_lang === 'ta' ? '02 - பிப்ரவரி' : '02 - February')),
+                                                '03' => ($admin_lang === 'si' ? '03 - මාර්‍තු' : ($admin_lang === 'ta' ? '03 - மார்ச்' : '03 - March')),
+                                                '04' => ($admin_lang === 'si' ? '04 - අප්‍රේල්' : ($admin_lang === 'ta' ? '04 - ஏப்ரல்' : '04 - April')),
+                                                '05' => ($admin_lang === 'si' ? '05 - මැයි' : ($admin_lang === 'ta' ? '05 - மே' : '05 - May')),
+                                                '06' => ($admin_lang === 'si' ? '06 - ජූනි' : ($admin_lang === 'ta' ? '06 - ஜூன்' : '06 - June')),
+                                                '07' => ($admin_lang === 'si' ? '07 - ජූලි' : ($admin_lang === 'ta' ? '07 - ஜூலை' : '07 - July')),
+                                                '08' => ($admin_lang === 'si' ? '08 - අගෝස්තු' : ($admin_lang === 'ta' ? '08 - ஆகஸ்ட்' : '08 - August')),
+                                                '09' => ($admin_lang === 'si' ? '09 - සැප්තැම්බර්' : ($admin_lang === 'ta' ? '09 - செப்டம்பர்' : '09 - September')),
+                                                '10' => ($admin_lang === 'si' ? '10 - ඔක්තෝබර්' : ($admin_lang === 'ta' ? '10 - அக்டோபர்' : '10 - October')),
+                                                '11' => ($admin_lang === 'si' ? '11 - නොවැම්බර්' : ($admin_lang === 'ta' ? '11 - நவம்பர்' : '11 - November')),
+                                                '12' => ($admin_lang === 'si' ? '12 - දෙසැම්බර්' : ($admin_lang === 'ta' ? '12 - டிசம்பர்' : '12 - December')),
+                                            ];
+                                            foreach ($adm_months as $mk => $mlabel): ?>
+                                                <option value="<?php echo $mk; ?>" <?php echo $mk === $curM ? 'selected' : ''; ?>><?php echo htmlspecialchars($mlabel); ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div id="directive_institution_row" style="display: none;">
+                                    <label class="form-label" style="font-size: 0.82rem; font-weight: 700; margin-bottom: 4px;">
+                                        🔒 <?php echo $admin_lang === 'si' ? 'අදාළ ආයතනය තෝරන්න (Unique Code Protected)' : ($admin_lang === 'ta' ? 'நிறுவனத்தைத் தேர்ந்தெடுக்கவும் (Unique Code)' : 'Target Institution (Unique Code Protected)'); ?> *
+                                    </label>
+                                    <select id="directive_institution" name="institution_code" class="form-control" onchange="syncApplicableWithInstitution(this)" style="padding: 8px 12px; font-size: 0.86rem; border-radius: 8px;">
+                                        <option value=""><?php echo $admin_lang === 'si' ? '-- ආයතනය තෝරන්න --' : ($admin_lang === 'ta' ? '-- நிறுவனத்தைத் தேர்ந்தெடுக்கவும் --' : '-- Select Institution --'); ?></option>
+                                        <?php
+                                        $nwp_institutions = get_all_treasury_institutions();
+                                        foreach ($nwp_institutions as $inst): ?>
+                                            <option value="<?php echo htmlspecialchars($inst['inst_code']); ?>" data-inst-name="<?php echo htmlspecialchars($inst['inst_code'] . ' - ' . $inst['name_si']); ?>">
+                                                <?php echo htmlspecialchars($inst['inst_code'] . ' — ' . $inst['name_si']); ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
                                 </div>
 
                                 <div>
                                     <label class="form-label" style="font-size: 0.82rem; font-weight: 700; margin-bottom: 4px;"><?php echo ta('lbl_target_scope'); ?></label>
-                                    <input type="text" name="applicable" class="form-control" value="All Provincial Departments" placeholder="e.g. All Provincial Ministries, Departments" style="padding: 8px 12px; font-size: 0.86rem; border-radius: 8px;">
+                                    <input type="text" id="directive_applicable_input" name="applicable" class="form-control" value="All Provincial Departments" placeholder="e.g. All Provincial Ministries, Departments" style="padding: 8px 12px; font-size: 0.86rem; border-radius: 8px;">
                                 </div>
                             </div>
 
@@ -3408,9 +4064,9 @@ foreach ($division_stats as $ds) {
                                         <label class="form-label" style="font-size: 0.82rem; font-weight: 700; color: var(--color-navy); margin-bottom: 6px; display: block;">
                                             <?php echo ta('lbl_choose_file'); ?>
                                         </label>
-                                        <input type="file" name="document_file" class="form-control" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp" style="padding: 7px 10px; font-size: 0.82rem; background: #F8FAFC; border-radius: 8px;">
+                                        <input type="file" name="document_file" class="form-control" accept=".pdf,.doc,.docx,.xls,.xlsx,.zip,.jpg,.jpeg,.png,.webp" style="padding: 7px 10px; font-size: 0.82rem; background: #FFFFFF; border-radius: 8px;">
                                         
-                                        <div style="margin-top: 9px; font-size: 0.74rem; color: #0369A1; background: #E0F2FE; padding: 7px 12px; border-radius: 8px; display: flex; align-items: center; gap: 8px; text-align: left; line-height: 1.4;">
+                                        <div style="margin-top: 9px; font-size: 0.74rem; color: #6E1320; background: #FFE4E8; padding: 7px 12px; border-radius: 8px; display: flex; align-items: center; gap: 8px; text-align: left; line-height: 1.4;">
                                             <span style="font-size: 1rem; flex-shrink: 0;">⚡</span>
                                             <span><strong>Smart GD Compression:</strong> <?php echo ta('lbl_gd_info'); ?></span>
                                         </div>
@@ -3439,6 +4095,67 @@ foreach ($division_stats as $ds) {
                             </div>
                         </div>
                     </form>
+                </div>
+            </div>
+
+            <!-- ======================================================================
+                 TAB 2B: PUBLIC TREASURY PRINT DOWNLOADS LOG (OTP VERIFIED)
+                 ====================================================================== -->
+            <div id="view-public-downloads" class="content-view">
+                <div class="content-card">
+                    <div class="card-head-row" style="flex-wrap:wrap; gap:12px;">
+                        <div>
+                            <h2 class="card-head-title">👤 <?php echo $admin_lang === 'si' ? 'මහජන භාණ්ඩාගාර මුද්‍රණ බාගත කිරීම් (Email OTP Verified)' : ($admin_lang === 'ta' ? 'பொது திறைசேரி அச்சு பதிவிறக்கங்கள் (OTP)' : 'Public Treasury Print Downloads (Email OTP Verified)'); ?></h2>
+                            <p class="card-head-sub"><?php echo $admin_lang === 'si' ? 'ලියාපදිංචි නොවූ මහජන පරිශීලකයින් Email OTP මඟින් තහවුරු කර බාගත කළ සම්පූර්‍ණ විස්තර.' : ($admin_lang === 'ta' ? 'Email OTP மூலம் சரிபார்க்கப்பட்டு பதிவிறக்கம் செய்யப்பட்ட பொது பயனர்களின் விவரங்கள்.' : 'Complete log of unregistered public users who verified via Email OTP and downloaded Treasury Print documents.'); ?></p>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <input type="date" id="pubDlDateFilter" class="form-control" onchange="filterPublicDownloadsTable()" title="<?php echo $admin_lang === 'si' ? 'දිනය අනුව පෙරන්න' : 'Filter by Date'; ?>" style="width:160px;">
+                            <input type="text" id="pubDlSearch" class="form-control" autocomplete="off" placeholder="<?php echo $admin_lang === 'si' ? 'නම, NIC, දුරකථන, Email හෝ ලේඛනය...' : 'Search name, NIC, mobile, email, doc...'; ?>" oninput="filterPublicDownloadsTable()" style="min-width:220px; flex:1;">
+                            <button type="button" class="btn-action-primary" onclick="resetPublicDownloadsFilter()" title="Reset Filters" style="padding:8px 12px; background:#FFF1F2; color:#881337; border:1px solid #FECDD3; box-shadow:none;">↺</button>
+                        </div>
+                    </div>
+
+                    <div class="data-table-wrap">
+                        <table class="data-table" id="publicDownloadsTable">
+                            <thead>
+                                <tr>
+                                    <th style="width:65px; text-align:center;">#</th>
+                                    <th style="width:150px;"><?php echo ta('tbl_datetime'); ?></th>
+                                    <th style="width:180px;"><?php echo $admin_lang === 'si' ? 'පරිශීලක නම' : ($admin_lang === 'ta' ? 'பெயர்' : 'User Name'); ?></th>
+                                    <th style="width:135px;">NIC</th>
+                                    <th style="width:130px;"><?php echo $admin_lang === 'si' ? 'දුරකථන' : ($admin_lang === 'ta' ? 'தொலைபேசி' : 'Mobile No'); ?></th>
+                                    <th style="width:200px;">Email</th>
+                                    <th><?php echo $admin_lang === 'si' ? 'බාගත කළ ලේඛනය' : ($admin_lang === 'ta' ? 'பதிவிறக்கிய ஆவணம்' : 'Downloaded Document'); ?></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php if (!empty($public_downloads_list)): ?>
+                                    <?php foreach ($public_downloads_list as $pdl): ?>
+                                        <tr class="pub-dl-row" data-date="<?php echo htmlspecialchars(substr((string)$pdl['downloaded_at'], 0, 10)); ?>">
+                                            <td style="text-align:center; font-weight:700;">#<?php echo (int)$pdl['id']; ?></td>
+                                            <td style="font-size:0.82rem; color:#475569;"><?php echo htmlspecialchars($pdl['downloaded_at']); ?></td>
+                                            <td style="font-weight:700; color:#3D0912;"><?php echo htmlspecialchars($pdl['full_name']); ?></td>
+                                            <td><span style="background:#FFF1F2; color:#881337; padding:3px 8px; border-radius:6px; font-weight:700; font-size:0.78rem;"><?php echo htmlspecialchars($pdl['nic']); ?></span></td>
+                                            <td style="font-weight:600;"><?php echo htmlspecialchars($pdl['mobile']); ?></td>
+                                            <td style="font-size:0.84rem;"><a href="mailto:<?php echo htmlspecialchars($pdl['email']); ?>" style="color:#881337; text-decoration:none; font-weight:600;"><?php echo htmlspecialchars($pdl['email']); ?></a></td>
+                                            <td>
+                                                <?php if (!empty($pdl['doc_ref'])): ?>
+                                                    <span style="background:#FEF3C7; color:#92400E; padding:2px 7px; border-radius:6px; font-size:0.74rem; font-weight:700; margin-right:6px;"><?php echo htmlspecialchars($pdl['doc_ref']); ?></span>
+                                                <?php endif; ?>
+                                                <span style="font-weight:600; color:#0F172A;"><?php echo htmlspecialchars($pdl['doc_title']); ?></span>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="7" style="text-align:center; padding:32px; color:#64748B;">
+                                            <?php echo $admin_lang === 'si' ? 'තවමත් මහජන බාගත කිරීම් කිසිවක් වාර්තා වී නොමැත.' : ($admin_lang === 'ta' ? 'பொது பதிவிறக்கங்கள் எதுவும் இன்னும் பதிவு செய்யப்படவில்லை.' : 'No public OTP-verified downloads recorded yet.'); ?>
+                                        </td>
+                                    </tr>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
@@ -3475,11 +4192,11 @@ foreach ($division_stats as $ds) {
                                                 📅 <?php echo date('Y-m-d', strtotime($inq['created_at'])); ?><br>
                                                 <span style="font-size: 0.74rem; color: #94A3B8;">⏰ <?php echo date('H:i A', strtotime($inq['created_at'])); ?></span>
                                             </td>
-                                            <td style="font-weight: 700; color: #07192F; font-size: 0.92rem;">
+                                            <td style="font-weight: 700; color: #3D0912; font-size: 0.92rem;">
                                                 <span class="inquiry-name-text"><?php echo htmlspecialchars(get_localized_inquiry_text($inq['name'], $admin_lang)); ?></span>
                                             </td>
                                             <td>
-                                                <div style="font-weight: 600; color: #0284C7; font-size: 0.84rem;">✉️ <?php echo htmlspecialchars($inq['email']); ?></div>
+                                                <div style="font-weight: 600; color: #881337; font-size: 0.84rem;">✉️ <?php echo htmlspecialchars($inq['email']); ?></div>
                                                 <?php if (!empty($inq['phone'])): ?>
                                                     <div style="font-size: 0.76rem; color: #64748B; margin-top: 2px;">📞 <?php echo htmlspecialchars($inq['phone']); ?></div>
                                                 <?php endif; ?>
@@ -3488,7 +4205,7 @@ foreach ($division_stats as $ds) {
                                                 <?php 
                                                     $loc_inq_div2 = get_localized_division_data(['title' => $inq['division'] ?: 'General Inquiry', 'division_order' => 0], $admin_lang);
                                                 ?>
-                                                <span style="background: #E0F2FE; color: #0369A1; padding: 4px 11px; border-radius: 12px; font-weight: 700; font-size: 0.78rem; display: inline-block;">
+                                                <span style="background: #FFE4E8; color: #6E1320; padding: 4px 11px; border-radius: 12px; font-weight: 700; font-size: 0.78rem; display: inline-block;">
                                                     🏛️ <?php echo htmlspecialchars($loc_inq_div2['title']); ?>
                                                 </span>
                                             </td>
@@ -3504,7 +4221,7 @@ foreach ($division_stats as $ds) {
                                                     if ($admin_lang === 'si' && ($is_latin || $has_tamil)) {
                                                         $needs_trans = true;
                                                         $src_l = $is_latin ? 'en' : 'ta';
-                                                        $btn_t = '✨ සිංහලට පරිවර්තනය';
+                                                        $btn_t = '✨ සිංහලට පරිවර්‍තනය';
                                                     } elseif ($admin_lang === 'en' && ($has_sinhala || $has_tamil)) {
                                                         $needs_trans = true;
                                                         $src_l = $has_sinhala ? 'si' : 'ta';
@@ -3517,7 +4234,7 @@ foreach ($division_stats as $ds) {
                                                 ?>
                                                 <span class="inquiry-msg-text" data-orig="<?php echo htmlspecialchars($inq['message']); ?>"><?php echo nl2br(htmlspecialchars($display_msg)); ?></span>
                                                 <?php if ($needs_trans): ?>
-                                                    <button type="button" class="btn-translate-inquiry" onclick="translateInquiry(this, '<?php echo $src_l; ?>', '<?php echo $admin_lang; ?>')" title="Translate to <?php echo $current_admin_lang_name; ?>" style="margin-left:6px; font-size:0.74rem; padding:2px 8px; background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; border-radius:6px; cursor:pointer;"><?php echo $btn_t; ?></button>
+                                                    <button type="button" class="btn-translate-inquiry" onclick="translateInquiry(this, '<?php echo $src_l; ?>', '<?php echo $admin_lang; ?>')" title="Translate to <?php echo $current_admin_lang_name; ?>" style="margin-left:6px; font-size:0.74rem; padding:2px 8px; background:#FFF5F6; color:#881337; border:1px solid #FECDD3; border-radius:6px; cursor:pointer;"><?php echo $btn_t; ?></button>
                                                 <?php endif; ?>
                                             </td>
                                         </tr>
@@ -3582,7 +4299,7 @@ foreach ($division_stats as $ds) {
                                     <span>✨</span> <span><?php echo ta('btn_translate_from_si'); ?></span>
                                 </button>
                             </div>
-                            <textarea id="ticker_si" name="title_si" class="ticker-textarea" rows="2" placeholder="දැනුම්දීම: වයඹ පළාත් භාණ්ඩාගාර දෙපාර්තමේන්තුවේ නව වක්‍රලේඛ ප්‍රකාශයට පත් කර ඇත..."><?php echo htmlspecialchars($active_announcement['title_si'] ?? ''); ?></textarea>
+                            <textarea id="ticker_si" name="title_si" class="ticker-textarea" rows="2" placeholder="දැනුම්දීම: වයඹ පළාත් භාණ්ඩාගාරයේ නව වක්‍රලේඛ ප්‍රකාශයට පත් කර ඇත..."><?php echo htmlspecialchars($active_announcement['title_si'] ?? ''); ?></textarea>
                         </div>
 
                         <!-- 3. TAMIL ANNOUNCEMENT -->
@@ -3595,11 +4312,11 @@ foreach ($division_stats as $ds) {
                                     <span>✨</span> <span><?php echo ta('btn_translate_from_ta'); ?></span>
                                 </button>
                             </div>
-                            <textarea id="ticker_ta" name="title_ta" class="ticker-textarea" rows="2" placeholder="அறிவிப்பு: வடமேல் மாகாண திறைசேரித் திணைக்களத்தின் புதிய சுற்றறிக்கைகள் வெளியிடப்பட்டுள்ளன..."><?php echo htmlspecialchars($active_announcement['title_ta'] ?? ''); ?></textarea>
+                            <textarea id="ticker_ta" name="title_ta" class="ticker-textarea" rows="2" placeholder="அறிவிப்பு: வடமேல் மாகாண திறைசேரியின் புதிய சுற்றறிக்கைகள் வெளியிடப்பட்டுள்ளன..."><?php echo htmlspecialchars($active_announcement['title_ta'] ?? ''); ?></textarea>
                         </div>
 
                         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding-top: 14px; border-top: 1px solid #F1F5F9;">
-                            <button type="submit" class="btn-action-primary" style="padding: 12px 28px; font-size: 0.92rem; border-radius: 24px; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);">
+                            <button type="submit" class="btn-action-primary" style="padding: 12px 28px; font-size: 0.92rem; border-radius: 24px; box-shadow: 0 4px 14px rgba(136, 19, 55, 0.35);">
                                 <span>💾</span> <span><?php echo ta('btn_save_publish_ticker'); ?></span>
                             </button>
                             <div style="font-size: 0.82rem; color: #64748B; display: flex; align-items: center; gap: 6px;">
@@ -3645,7 +4362,7 @@ foreach ($division_stats as $ds) {
                                         <td><code><?php echo htmlspecialchars($usr['username']); ?></code></td>
                                         <td><?php echo htmlspecialchars($usr['email']); ?></td>
                                         <td>
-                                            <span style="padding:3px 10px; border-radius:12px; font-weight:800; font-size:0.74rem; background:<?php echo $usr['role'] === 'superadmin' ? '#FEF3C7; color:#92400E;' : '#E0F2FE; color:#0369A1;'; ?>">
+                                            <span style="padding:3px 10px; border-radius:12px; font-weight:800; font-size:0.74rem; background:<?php echo $usr['role'] === 'superadmin' ? '#FEF3C7; color:#92400E;' : '#FFE4E8; color:#6E1320;'; ?>">
                                                 <?php echo strtoupper(htmlspecialchars($usr['role'])); ?>
                                             </span>
                                         </td>
@@ -3677,12 +4394,12 @@ foreach ($division_stats as $ds) {
                         <?php foreach ($divisions_list as $div): 
                             $loc_div = get_localized_division_data($div, $admin_lang);
                         ?>
-                            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:16px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; position:relative; transition:all 0.2s ease;" onmouseover="this.style.boxShadow='0 6px 18px rgba(7,25,47,0.08)'; this.style.borderColor='#CBD5E1';" onmouseout="this.style.boxShadow='none'; this.style.borderColor='#E2E8F0';">
+                            <div style="background:linear-gradient(145deg, #FFFFFF 0%, #FFF5F6 58%, #FFE4E8 100%); border:1px solid #FECDD3; border-radius:16px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; position:relative; transition:all 0.2s ease;" onmouseover="this.style.boxShadow='0 6px 18px rgba(136, 19, 55,0.12)'; this.style.borderColor='#FDA4AF';" onmouseout="this.style.boxShadow='none'; this.style.borderColor='#FECDD3';">
                                 <div>
                                     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
                                         <div style="font-size:1.9rem;"><?php echo htmlspecialchars($div['icon'] ?: '🏛️'); ?></div>
                                         <div style="display:flex; align-items:center; gap:6px;">
-                                            <span style="font-size:0.7rem; font-weight:700; color:#0284C7; background:#E0F2FE; padding:2px 8px; border-radius:12px;">#<?php echo (int)$div['division_order']; ?></span>
+                                            <span style="font-size:0.7rem; font-weight:700; color:#881337; background:#FFE4E8; padding:2px 8px; border-radius:12px;">#<?php echo (int)$div['division_order']; ?></span>
                                             <form method="POST" onsubmit="return confirm('Are you sure you want to delete this division?');" style="margin:0; display:inline;">
                                                 <input type="hidden" name="action" value="delete_division">
                                                 <input type="hidden" name="division_id" value="<?php echo (int)$div['id']; ?>">
@@ -3690,7 +4407,7 @@ foreach ($division_stats as $ds) {
                                             </form>
                                         </div>
                                     </div>
-                                    <h3 class="division-card-title" style="color:#07192F; font-size:1.05rem; font-weight:800; margin-bottom:8px; line-height:1.3;">
+                                    <h3 class="division-card-title" style="color:#3D0912; font-size:1.05rem; font-weight:800; margin-bottom:8px; line-height:1.3;">
                                         <?php echo (int)$div['division_order'] . '. ' . htmlspecialchars($loc_div['title']); ?>
                                     </h3>
                                     <p class="division-card-desc" style="font-size:0.84rem; color:#64748B; line-height:1.55; margin-bottom:14px;">
@@ -3698,13 +4415,704 @@ foreach ($division_stats as $ds) {
                                     </p>
                                 </div>
                                 <?php if (!empty($div['link'])): ?>
-                                    <div style="border-top:1px dashed #E2E8F0; padding-top:10px; font-size:0.76rem; color:#0284C7; display:flex; align-items:center; justify-content:space-between;">
+                                    <div style="border-top:1px dashed #E2E8F0; padding-top:10px; font-size:0.76rem; color:#881337; display:flex; align-items:center; justify-content:space-between;">
                                         <span>Portal: <code><?php echo htmlspecialchars($div['link']); ?></code></span>
                                         <span>➔</span>
                                     </div>
                                 <?php endif; ?>
                             </div>
                         <?php endforeach; ?>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================================================
+                 TAB 6B: WEBSITE SETTINGS (SOCIAL MEDIA, CONTACT, RTI, LINKS & MAP)
+                 ====================================================================== -->
+            <?php
+            $active_ws_tab = $_SESSION['active_ws_tab'] ?? 'home';
+            unset($_SESSION['active_ws_tab']);
+            if (!in_array($active_ws_tab, ['home', 'downloads', 'divisions', 'about', 'rti', 'contact', 'footer'], true)) {
+                $active_ws_tab = 'home';
+            }
+            $ws_i18n_val = function(string $l, string $k) use ($site_settings, $nwp_translations): string {
+                $sk = 'i18n_' . $l . '_' . $k;
+                if (isset($site_settings[$sk]) && $site_settings[$sk] !== '') {
+                    return (string)$site_settings[$sk];
+                }
+                return (string)($nwp_translations[$l][$k] ?? '');
+            };
+            $default_slides_list = [
+                'assets/topbar/hero/1.jpg', 'assets/topbar/hero/2.jpg',
+                'assets/topbar/hero/3.jpg', 'assets/topbar/hero/4.jpg', 'assets/topbar/hero/5.jpg',
+                'assets/topbar/hero/6.jpg', 'assets/topbar/hero/7.jpg', 'assets/topbar/hero/8.jpg',
+                'assets/topbar/hero/9.jpg'
+            ];
+            $cur_slides_json = $site_settings['home_hero_slides'] ?? '';
+            $ws_hero_slides = ($cur_slides_json !== '' && is_array(json_decode($cur_slides_json, true))) ? json_decode($cur_slides_json, true) : $default_slides_list;
+            ?>
+            <div id="view-site-settings" class="content-view">
+                <div class="content-card">
+                    <div class="card-head-row" style="border-bottom: 1px solid #FECDD3; padding-bottom: 10px; margin-bottom: 14px;">
+                        <div>
+                            <h2 class="card-head-title">⚙️ <?php echo ta('nav_settings'); ?></h2>
+                            <p class="card-head-sub">
+                                <?php echo $admin_lang === 'si'
+                                    ? 'පහත Website Navigation Panel එකෙන් අදාළ පිටුව තෝරා එහි ඇති සියලුම components වෙනස් කිරීම (CRUD) සිදු කරන්න.'
+                                    : ($admin_lang === 'ta'
+                                        ? 'கீழே உள்ள வழிசெலுத்தல் பட்டியிலிருந்து பிரிவைத் தேர்ந்தெடுத்து அனைத்து கூறுகளையும் நிர்வகிக்கவும்.'
+                                        : 'Select a website section from the navigation bar below to manage & CRUD all components on that page.'); ?>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Website-Matched Section Navigation Panel -->
+                    <div class="ws-subnav-bar" role="tablist">
+                        <button type="button" class="ws-subnav-btn <?php echo $active_ws_tab === 'home' ? 'active' : ''; ?>" data-ws-tab="home" onclick="switchWsTab('home', this)">
+                            <span>🏠</span> <span><?php echo t('navHome'); ?></span>
+                        </button>
+                        <button type="button" class="ws-subnav-btn <?php echo $active_ws_tab === 'downloads' ? 'active' : ''; ?>" data-ws-tab="downloads" onclick="switchWsTab('downloads', this)">
+                            <span>📥</span> <span><?php echo t('navDownloads'); ?></span>
+                        </button>
+                        <button type="button" class="ws-subnav-btn <?php echo $active_ws_tab === 'divisions' ? 'active' : ''; ?>" data-ws-tab="divisions" onclick="switchWsTab('divisions', this)">
+                            <span>🏛️</span> <span><?php echo t('navDivisions'); ?></span>
+                        </button>
+                        <button type="button" class="ws-subnav-btn <?php echo $active_ws_tab === 'about' ? 'active' : ''; ?>" data-ws-tab="about" onclick="switchWsTab('about', this)">
+                            <span>ℹ️</span> <span><?php echo t('navAbout'); ?></span>
+                        </button>
+                        <button type="button" class="ws-subnav-btn <?php echo $active_ws_tab === 'rti' ? 'active' : ''; ?>" data-ws-tab="rti" onclick="switchWsTab('rti', this)">
+                            <span>⚖️</span> <span><?php echo t('navRti'); ?></span>
+                        </button>
+                        <button type="button" class="ws-subnav-btn <?php echo $active_ws_tab === 'contact' ? 'active' : ''; ?>" data-ws-tab="contact" onclick="switchWsTab('contact', this)">
+                            <span>📞</span> <span><?php echo t('navContact'); ?></span>
+                        </button>
+                        <button type="button" class="ws-subnav-btn <?php echo $active_ws_tab === 'footer' ? 'active' : ''; ?>" data-ws-tab="footer" onclick="switchWsTab('footer', this)">
+                            <span>🦶</span> <span>Footer</span>
+                        </button>
+                    </div>
+
+                    <!-- 1. HOME SECTION COMPONENTS -->
+                    <div id="ws-panel-home" class="ws-subpanel <?php echo $active_ws_tab === 'home' ? 'active' : ''; ?>">
+                        <form method="POST" style="display:flex; flex-direction:column; gap:14px;">
+                            <input type="hidden" name="action" value="save_site_settings">
+                            <input type="hidden" name="ws_tab" value="home">
+                            <div class="publish-panel-box">
+                                <div class="publish-panel-head"><span>🏠</span> <span>Hero Banner &amp; Featured Titles (EN / SI / TA)</span></div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div style="flex:1;"><label class="form-label">Hero Kicker (EN)</label><input type="text" name="settings[i18n_en_brandSub]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'brandSub')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">Hero Kicker (සිංහල)</label><input type="text" name="settings[i18n_si_brandSub]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'brandSub')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">Hero Kicker (தமிழ்)</label><input type="text" name="settings[i18n_ta_brandSub]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'brandSub')); ?>"></div>
+                                </div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div style="flex:1;"><label class="form-label">Hero Main Title (EN)</label><input type="text" name="settings[i18n_en_brandMain]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'brandMain')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">Hero Main Title (සිංහල)</label><input type="text" name="settings[i18n_si_brandMain]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'brandMain')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">Hero Main Title (தமிழ்)</label><input type="text" name="settings[i18n_ta_brandMain]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'brandMain')); ?>"></div>
+                                </div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div style="flex:1;"><label class="form-label">Hero Tagline (EN)</label><input type="text" name="settings[i18n_en_heroTagline]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'heroTagline')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">Hero Tagline (සිංහල)</label><input type="text" name="settings[i18n_si_heroTagline]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'heroTagline')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">Hero Tagline (தமிழ்)</label><input type="text" name="settings[i18n_ta_heroTagline]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'heroTagline')); ?>"></div>
+                                </div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div style="flex:1;"><label class="form-label">Featured Section Heading (EN)</label><input type="text" name="settings[i18n_en_featuredDownloadsTitle]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'featuredDownloadsTitle')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">Featured Section Heading (සිංහල)</label><input type="text" name="settings[i18n_si_featuredDownloadsTitle]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'featuredDownloadsTitle')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">Featured Section Heading (தமிழ்)</label><input type="text" name="settings[i18n_ta_featuredDownloadsTitle]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'featuredDownloadsTitle')); ?>"></div>
+                                </div>
+                                <div style="display:flex; justify-content:flex-end; margin-top:6px;">
+                                    <button type="submit" class="btn-action-primary" style="padding:8px 20px;"><span>💾</span> <span>Save Home Texts</span></button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Hero Slideshow Images CRUD -->
+                        <div class="publish-panel-box">
+                            <div class="publish-panel-head" style="justify-content:space-between;">
+                                <span>🖼️ Hero Slideshow Images (<?php echo count($ws_hero_slides); ?>)</span>
+                            </div>
+                            <form method="POST" enctype="multipart/form-data" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                                <input type="hidden" name="action" value="add_hero_slide">
+                                <input type="file" name="hero_slide_file" accept=".jpg,.jpeg,.png,.webp" class="form-control" style="flex:1; min-width:220px; padding:6px 10px;" required>
+                                <button type="submit" class="btn-action-primary" style="padding:8px 16px; white-space:nowrap;"><span>➕</span> <span>Upload Slide</span></button>
+                            </form>
+                            <div class="ws-hero-grid">
+                                <?php foreach ($ws_hero_slides as $sIdx => $sRel): ?>
+                                    <div class="ws-hero-thumb">
+                                        <img src="<?php echo htmlspecialchars(base_url(ltrim((string)$sRel, '/'))); ?>" alt="Slide <?php echo $sIdx + 1; ?>">
+                                        <form method="POST" onsubmit="return confirm('Remove this hero slide?');" style="margin:0;">
+                                            <input type="hidden" name="action" value="delete_hero_slide">
+                                            <input type="hidden" name="slide_index" value="<?php echo $sIdx; ?>">
+                                            <button type="submit" class="ws-hero-del" title="Delete Slide">✕</button>
+                                        </form>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. DOWNLOADS SECTION COMPONENTS -->
+                    <div id="ws-panel-downloads" class="ws-subpanel <?php echo $active_ws_tab === 'downloads' ? 'active' : ''; ?>">
+                        <form method="POST" style="display:flex; flex-direction:column; gap:14px;">
+                            <input type="hidden" name="action" value="save_site_settings">
+                            <input type="hidden" name="ws_tab" value="downloads">
+                            <div class="publish-panel-box">
+                                <div class="publish-panel-head"><span>📥</span> <span>Downloads Page Banner &amp; Labels (EN / SI / TA)</span></div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div style="flex:1;"><label class="form-label">Banner Kicker (EN)</label><input type="text" name="settings[i18n_en_dlPageKicker]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'dlPageKicker')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">Banner Kicker (සිංහල)</label><input type="text" name="settings[i18n_si_dlPageKicker]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'dlPageKicker')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">Banner Kicker (தமிழ்)</label><input type="text" name="settings[i18n_ta_dlPageKicker]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'dlPageKicker')); ?>"></div>
+                                </div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div style="flex:1;"><label class="form-label">Page Title (EN)</label><input type="text" name="settings[i18n_en_dlPageTitle]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'dlPageTitle')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">Page Title (සිංහල)</label><input type="text" name="settings[i18n_si_dlPageTitle]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'dlPageTitle')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">Page Title (தமிழ்)</label><input type="text" name="settings[i18n_ta_dlPageTitle]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'dlPageTitle')); ?>"></div>
+                                </div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div style="flex:1;"><label class="form-label">Page Description (EN)</label><input type="text" name="settings[i18n_en_dlPageDesc]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'dlPageDesc')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">Page Description (සිංහල)</label><input type="text" name="settings[i18n_si_dlPageDesc]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'dlPageDesc')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">Page Description (தமிழ்)</label><input type="text" name="settings[i18n_ta_dlPageDesc]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'dlPageDesc')); ?>"></div>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:6px;">
+                                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                        <button type="button" class="btn-action-primary" style="background:#881337; padding:7px 14px; font-size:0.8rem;" onclick="openAddCategoryModal()">🗂️ Manage Categories (CRUD)</button>
+                                        <button type="button" class="btn-action-primary" style="background:#0F172A; padding:7px 14px; font-size:0.8rem;" onclick="switchTab('view-documents', null)">📑 Manage Documents (<?php echo $total_docs; ?>)</button>
+                                        <button type="button" class="btn-action-primary" style="background:#059669; padding:7px 14px; font-size:0.8rem;" onclick="switchTab('view-publish-directive', null)">➕ Publish New Document</button>
+                                    </div>
+                                    <button type="submit" class="btn-action-primary" style="padding:8px 20px;"><span>💾</span> <span>Save Downloads Texts</span></button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- 3. OUR DIVISIONS SECTION COMPONENTS -->
+                    <div id="ws-panel-divisions" class="ws-subpanel <?php echo $active_ws_tab === 'divisions' ? 'active' : ''; ?>">
+                        <form method="POST" style="display:flex; flex-direction:column; gap:14px;">
+                            <input type="hidden" name="action" value="save_site_settings">
+                            <input type="hidden" name="ws_tab" value="divisions">
+                            <div class="publish-panel-box">
+                                <div class="publish-panel-head"><span>🏛️</span> <span>Divisions Page Banner &amp; Department Names (EN / SI / TA)</span></div>
+
+                                <!-- Page Banner Title -->
+                                <div style="background:#FFF8F9; border:1px solid #F3D5DE; border-radius:10px; padding:10px 12px;">
+                                    <div style="font-size:0.75rem; font-weight:800; color:#5A101B; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:6px;">📄 Page Banner Title</div>
+                                    <div class="form-row" style="margin:0; gap:12px;">
+                                        <div style="flex:1;"><label class="form-label">Page Title (EN)</label><input type="text" name="settings[i18n_en_divPageTitle]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'divPageTitle')); ?>"></div>
+                                        <div style="flex:1;"><label class="form-label">Page Title (සිංහල)</label><input type="text" name="settings[i18n_si_divPageTitle]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'divPageTitle')); ?>"></div>
+                                        <div style="flex:1;"><label class="form-label">Page Title (தமிழ்)</label><input type="text" name="settings[i18n_ta_divPageTitle]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'divPageTitle')); ?>"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Main Category 1: Accounts & Payments + Sub Categories -->
+                                <div style="background:#fff; border:1.5px solid #E5C1CB; border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px;">
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <span style="background:#5A101B; color:#fff; font-size:0.7rem; font-weight:800; padding:3px 8px; border-radius:6px;">MAIN CATEGORY 01</span>
+                                        <span style="font-weight:800; color:#4E0D17; font-size:0.86rem;">📑 Accounts &amp; Payments Department</span>
+                                    </div>
+                                    <div class="form-row" style="margin:0; gap:12px;">
+                                        <div style="flex:1;"><label class="form-label">Main Name (EN)</label><input type="text" name="settings[i18n_en_divAcc]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'divAcc')); ?>"></div>
+                                        <div style="flex:1;"><label class="form-label">Main Name (සිංහල)</label><input type="text" name="settings[i18n_si_divAcc]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'divAcc')); ?>"></div>
+                                        <div style="flex:1;"><label class="form-label">Main Name (தமிழ்)</label><input type="text" name="settings[i18n_ta_divAcc]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'divAcc')); ?>"></div>
+                                    </div>
+                                    <div style="margin-left:14px; padding:10px 12px; background:#FFF5F6; border-left:3.5px solid #881337; border-radius:0 8px 8px 0; display:flex; flex-direction:column; gap:8px;">
+                                        <div style="font-size:0.74rem; font-weight:800; color:#881337; display:flex; align-items:center; gap:6px;">
+                                            <span style="background:#FFE4E6; color:#881337; padding:2px 7px; border-radius:5px;">SUB-CATEGORIES</span>
+                                            <span>↳ Under Accounts &amp; Payments</span>
+                                        </div>
+                                        <div class="form-row" style="margin:0; gap:12px;">
+                                            <div style="flex:1;"><label class="form-label">↳ Sub 1 (EN)</label><input type="text" name="settings[i18n_en_divAccSub1]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'divAccSub1')); ?>"></div>
+                                            <div style="flex:1;"><label class="form-label">↳ Sub 1 (සිංහල)</label><input type="text" name="settings[i18n_si_divAccSub1]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'divAccSub1')); ?>"></div>
+                                            <div style="flex:1;"><label class="form-label">↳ Sub 1 (தமிழ்)</label><input type="text" name="settings[i18n_ta_divAccSub1]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'divAccSub1')); ?>"></div>
+                                        </div>
+                                        <div class="form-row" style="margin:0; gap:12px;">
+                                            <div style="flex:1;"><label class="form-label">↳ Sub 2 (EN)</label><input type="text" name="settings[i18n_en_divAccSub2]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'divAccSub2')); ?>"></div>
+                                            <div style="flex:1;"><label class="form-label">↳ Sub 2 (සිංහල)</label><input type="text" name="settings[i18n_si_divAccSub2]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'divAccSub2')); ?>"></div>
+                                            <div style="flex:1;"><label class="form-label">↳ Sub 2 (தமிழ்)</label><input type="text" name="settings[i18n_ta_divAccSub2]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'divAccSub2')); ?>"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Main Category 2: Finance & Revenue + Sub Categories -->
+                                <div style="background:#fff; border:1.5px solid #E5C1CB; border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px;">
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <span style="background:#5A101B; color:#fff; font-size:0.7rem; font-weight:800; padding:3px 8px; border-radius:6px;">MAIN CATEGORY 02</span>
+                                        <span style="font-weight:800; color:#4E0D17; font-size:0.86rem;">💰 Finance &amp; Revenue Department</span>
+                                    </div>
+                                    <div class="form-row" style="margin:0; gap:12px;">
+                                        <div style="flex:1;"><label class="form-label">Main Name (EN)</label><input type="text" name="settings[i18n_en_divRev]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'divRev')); ?>"></div>
+                                        <div style="flex:1;"><label class="form-label">Main Name (සිංහල)</label><input type="text" name="settings[i18n_si_divRev]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'divRev')); ?>"></div>
+                                        <div style="flex:1;"><label class="form-label">Main Name (தமிழ்)</label><input type="text" name="settings[i18n_ta_divRev]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'divRev')); ?>"></div>
+                                    </div>
+                                    <div style="margin-left:14px; padding:10px 12px; background:#FFF5F6; border-left:3.5px solid #881337; border-radius:0 8px 8px 0; display:flex; flex-direction:column; gap:8px;">
+                                        <div style="font-size:0.74rem; font-weight:800; color:#881337; display:flex; align-items:center; gap:6px;">
+                                            <span style="background:#FFE4E6; color:#881337; padding:2px 7px; border-radius:5px;">SUB-CATEGORIES</span>
+                                            <span>↳ Under Finance &amp; Revenue</span>
+                                        </div>
+                                        <div class="form-row" style="margin:0; gap:12px;">
+                                            <div style="flex:1;"><label class="form-label">↳ Sub 1 (EN)</label><input type="text" name="settings[i18n_en_divRevSub1]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'divRevSub1')); ?>"></div>
+                                            <div style="flex:1;"><label class="form-label">↳ Sub 1 (සිංහල)</label><input type="text" name="settings[i18n_si_divRevSub1]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'divRevSub1')); ?>"></div>
+                                            <div style="flex:1;"><label class="form-label">↳ Sub 1 (தமிழ்)</label><input type="text" name="settings[i18n_ta_divRevSub1]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'divRevSub1')); ?>"></div>
+                                        </div>
+                                        <div class="form-row" style="margin:0; gap:12px;">
+                                            <div style="flex:1;"><label class="form-label">↳ Sub 2 (EN)</label><input type="text" name="settings[i18n_en_divRevSub2]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'divRevSub2')); ?>"></div>
+                                            <div style="flex:1;"><label class="form-label">↳ Sub 2 (සිංහල)</label><input type="text" name="settings[i18n_si_divRevSub2]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'divRevSub2')); ?>"></div>
+                                            <div style="flex:1;"><label class="form-label">↳ Sub 2 (தமிழ்)</label><input type="text" name="settings[i18n_ta_divRevSub2]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'divRevSub2')); ?>"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Main Category 3: Budget Department -->
+                                <div style="background:#fff; border:1.5px solid #E5C1CB; border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px;">
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <span style="background:#5A101B; color:#fff; font-size:0.7rem; font-weight:800; padding:3px 8px; border-radius:6px;">MAIN CATEGORY 03</span>
+                                        <span style="font-weight:800; color:#4E0D17; font-size:0.86rem;">📊 Budget Department</span>
+                                    </div>
+                                    <div class="form-row" style="margin:0; gap:12px;">
+                                        <div style="flex:1;"><label class="form-label">Main Name (EN)</label><input type="text" name="settings[i18n_en_divBud]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'divBud')); ?>"></div>
+                                        <div style="flex:1;"><label class="form-label">Main Name (සිංහල)</label><input type="text" name="settings[i18n_si_divBud]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'divBud')); ?>"></div>
+                                        <div style="flex:1;"><label class="form-label">Main Name (தமிழ்)</label><input type="text" name="settings[i18n_ta_divBud]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'divBud')); ?>"></div>
+                                    </div>
+                                </div>
+
+                                <div style="display:flex; justify-content:flex-end; margin-top:6px;">
+                                    <button type="submit" class="btn-action-primary" style="padding:8px 20px;"><span>💾</span> <span>Save Divisions Texts</span></button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Divisions CRUD Table + Add -->
+                        <div class="publish-panel-box">
+                            <div class="publish-panel-head" style="justify-content:space-between;">
+                                <span>🏛️ Treasury Divisions CRUD (<?php echo count($divisions_list); ?>)</span>
+                                <button type="button" class="btn-action-primary" style="padding:5px 12px; font-size:0.78rem;" onclick="openModal('modal-add-division')">➕ Add Division</button>
+                            </div>
+                            <div class="data-table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Division Name</th>
+                                            <th>Portal Link</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($divisions_list as $div): $loc_d = get_localized_division_data($div, $admin_lang); ?>
+                                            <tr>
+                                                <td><?php echo (int)$div['division_order']; ?></td>
+                                                <td><strong><?php echo htmlspecialchars(($div['icon'] ?: '🏛️') . ' ' . $loc_d['title']); ?></strong></td>
+                                                <td><code><?php echo htmlspecialchars($div['link'] ?? ''); ?></code></td>
+                                                <td>
+                                                    <form method="POST" onsubmit="return confirm('Delete this division?');" style="display:inline;">
+                                                        <input type="hidden" name="action" value="delete_division">
+                                                        <input type="hidden" name="return_to_ws" value="1">
+                                                        <input type="hidden" name="division_id" value="<?php echo (int)$div['id']; ?>">
+                                                        <button type="submit" class="btn-tbl-action btn-tbl-delete">🗑️ Delete</button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- Divisions Page Full Content, Sub-Divisions & Bullet Points CRUD -->
+                        <?php
+                        $div_detail_data = function_exists('get_divisions_detail_data') ? get_divisions_detail_data() : [];
+                        $div_detail_json = json_encode($div_detail_data, JSON_UNESCAPED_UNICODE);
+                        ?>
+                        <form method="POST" id="divisionsDetailCrudForm" style="display:flex; flex-direction:column; gap:14px;">
+                            <input type="hidden" name="action" value="save_site_settings">
+                            <input type="hidden" name="ws_tab" value="divisions">
+                            <input type="hidden" name="settings[divisions_detail_content]" id="divisionsDetailContentInput" value="<?php echo htmlspecialchars($div_detail_json); ?>">
+                            <div class="publish-panel-box">
+                                <div class="publish-panel-head" style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                                    <span>📑 <?php echo $admin_lang === 'si' ? 'අංශ විස්තර, උප-අංශ සහ කරුණු (Divisions Page Details CRUD)' : ($admin_lang === 'ta' ? 'பிரிவு விவரங்கள் & துணைப் பிரிவுகள் (CRUD)' : 'Divisions Page Details, Sub-Divisions & Bullet Points (CRUD)'); ?></span>
+                                    <div style="display:flex; gap:8px; align-items:center;">
+                                        <button type="button" class="btn-action-primary" style="padding:6px 14px; font-size:0.78rem; background:#0F766E;" onclick="addDivisionDetailBlock()">➕ Add Department</button>
+                                        <button type="submit" class="btn-action-primary" style="padding:6px 16px; font-size:0.8rem;">💾 Save &amp; Sync Live</button>
+                                    </div>
+                                </div>
+                                <div id="divisionsDetailEditorList" style="display:flex; flex-direction:column; gap:12px;"></div>
+                                <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+                                    <button type="submit" class="btn-action-primary" style="padding:9px 22px; font-size:0.86rem;">💾 <?php echo $admin_lang === 'si' ? 'අංශ විස්තර සුරකින්න (Live Update)' : ($admin_lang === 'ta' ? 'விவரங்களை சேமிக்கவும்' : 'Save Division Details &amp; Sync Live'); ?></button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- 4. ABOUT US SECTION COMPONENTS -->
+                    <div id="ws-panel-about" class="ws-subpanel <?php echo $active_ws_tab === 'about' ? 'active' : ''; ?>">
+                        <form method="POST" style="display:flex; flex-direction:column; gap:14px;">
+                            <input type="hidden" name="action" value="save_site_settings">
+                            <input type="hidden" name="ws_tab" value="about">
+                            <div class="publish-panel-box">
+                                <div class="publish-panel-head"><span>ℹ️</span> <span>About Us, Vision &amp; Mission (EN / SI / TA)</span></div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div style="flex:1;"><label class="form-label">About Title (EN)</label><input type="text" name="settings[i18n_en_aboutTitle]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'aboutTitle')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">About Title (සිංහල)</label><input type="text" name="settings[i18n_si_aboutTitle]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'aboutTitle')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">About Title (தமிழ்)</label><input type="text" name="settings[i18n_ta_aboutTitle]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'aboutTitle')); ?>"></div>
+                                </div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div style="flex:1;"><label class="form-label">About Subtitle (EN)</label><input type="text" name="settings[i18n_en_aboutDesc]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'aboutDesc')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">About Subtitle (සිංහල)</label><input type="text" name="settings[i18n_si_aboutDesc]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'aboutDesc')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">About Subtitle (தமிழ்)</label><input type="text" name="settings[i18n_ta_aboutDesc]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'aboutDesc')); ?>"></div>
+                                </div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div style="flex:1;"><label class="form-label">Intro Paragraph 1 (EN)</label><textarea name="settings[i18n_en_aboutIntroP1]" class="form-control" rows="2"><?php echo htmlspecialchars($ws_i18n_val('en', 'aboutIntroP1')); ?></textarea></div>
+                                    <div style="flex:1;"><label class="form-label">Intro Paragraph 1 (සිංහල)</label><textarea name="settings[i18n_si_aboutIntroP1]" class="form-control" rows="2"><?php echo htmlspecialchars($ws_i18n_val('si', 'aboutIntroP1')); ?></textarea></div>
+                                    <div style="flex:1;"><label class="form-label">Intro Paragraph 1 (தமிழ்)</label><textarea name="settings[i18n_ta_aboutIntroP1]" class="form-control" rows="2"><?php echo htmlspecialchars($ws_i18n_val('ta', 'aboutIntroP1')); ?></textarea></div>
+                                </div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div style="flex:1;"><label class="form-label">Intro Paragraph 2 (EN)</label><textarea name="settings[i18n_en_aboutIntroP2]" class="form-control" rows="2"><?php echo htmlspecialchars($ws_i18n_val('en', 'aboutIntroP2')); ?></textarea></div>
+                                    <div style="flex:1;"><label class="form-label">Intro Paragraph 2 (සිංහල)</label><textarea name="settings[i18n_si_aboutIntroP2]" class="form-control" rows="2"><?php echo htmlspecialchars($ws_i18n_val('si', 'aboutIntroP2')); ?></textarea></div>
+                                    <div style="flex:1;"><label class="form-label">Intro Paragraph 2 (தமிழ்)</label><textarea name="settings[i18n_ta_aboutIntroP2]" class="form-control" rows="2"><?php echo htmlspecialchars($ws_i18n_val('ta', 'aboutIntroP2')); ?></textarea></div>
+                                </div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div style="flex:1;"><label class="form-label">Vision Text (EN)</label><textarea name="settings[i18n_en_ourVisionText]" class="form-control" rows="2"><?php echo htmlspecialchars($ws_i18n_val('en', 'ourVisionText')); ?></textarea></div>
+                                    <div style="flex:1;"><label class="form-label">Vision Text (සිංහල)</label><textarea name="settings[i18n_si_ourVisionText]" class="form-control" rows="2"><?php echo htmlspecialchars($ws_i18n_val('si', 'ourVisionText')); ?></textarea></div>
+                                    <div style="flex:1;"><label class="form-label">Vision Text (தமிழ்)</label><textarea name="settings[i18n_ta_ourVisionText]" class="form-control" rows="2"><?php echo htmlspecialchars($ws_i18n_val('ta', 'ourVisionText')); ?></textarea></div>
+                                </div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div style="flex:1;"><label class="form-label">Mission Text (EN)</label><textarea name="settings[i18n_en_ourMissionText]" class="form-control" rows="2"><?php echo htmlspecialchars($ws_i18n_val('en', 'ourMissionText')); ?></textarea></div>
+                                    <div style="flex:1;"><label class="form-label">Mission Text (සිංහල)</label><textarea name="settings[i18n_si_ourMissionText]" class="form-control" rows="2"><?php echo htmlspecialchars($ws_i18n_val('si', 'ourMissionText')); ?></textarea></div>
+                                    <div style="flex:1;"><label class="form-label">Mission Text (தமிழ்)</label><textarea name="settings[i18n_ta_ourMissionText]" class="form-control" rows="2"><?php echo htmlspecialchars($ws_i18n_val('ta', 'ourMissionText')); ?></textarea></div>
+                                </div>
+                                <div style="display:flex; justify-content:flex-end; margin-top:6px;">
+                                    <button type="submit" class="btn-action-primary" style="padding:8px 20px;"><span>💾</span> <span>Save About &amp; Vision/Mission</span></button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- 5. RTI SERVICE SECTION COMPONENTS -->
+                    <div id="ws-panel-rti" class="ws-subpanel <?php echo $active_ws_tab === 'rti' ? 'active' : ''; ?>">
+                        <form method="POST" style="display:flex; flex-direction:column; gap:14px;">
+                            <input type="hidden" name="action" value="save_site_settings">
+                            <input type="hidden" name="ws_tab" value="rti">
+                            <div class="publish-panel-box">
+                                <div class="publish-panel-head"><span>⚖️</span> <span>RTI Service Content &amp; Officer Contact (EN / SI / TA)</span></div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div style="flex:1;"><label class="form-label">RTI Page Title (EN)</label><input type="text" name="settings[i18n_en_rtiPageTitle]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'rtiPageTitle')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">RTI Page Title (සිංහල)</label><input type="text" name="settings[i18n_si_rtiPageTitle]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'rtiPageTitle')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">RTI Page Title (தமிழ்)</label><input type="text" name="settings[i18n_ta_rtiPageTitle]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'rtiPageTitle')); ?>"></div>
+                                </div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div style="flex:1;"><label class="form-label">RTI Subtitle (EN)</label><input type="text" name="settings[i18n_en_rtiPageDesc]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'rtiPageDesc')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">RTI Subtitle (සිංහල)</label><input type="text" name="settings[i18n_si_rtiPageDesc]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'rtiPageDesc')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">RTI Subtitle (தமிழ்)</label><input type="text" name="settings[i18n_ta_rtiPageDesc]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'rtiPageDesc')); ?>"></div>
+                                </div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div style="flex:1;"><label class="form-label">RTI Intro Paragraph (EN)</label><textarea name="settings[i18n_en_rtiIntroP]" class="form-control" rows="2"><?php echo htmlspecialchars($ws_i18n_val('en', 'rtiIntroP')); ?></textarea></div>
+                                    <div style="flex:1;"><label class="form-label">RTI Intro Paragraph (සිංහල)</label><textarea name="settings[i18n_si_rtiIntroP]" class="form-control" rows="2"><?php echo htmlspecialchars($ws_i18n_val('si', 'rtiIntroP')); ?></textarea></div>
+                                    <div style="flex:1;"><label class="form-label">RTI Intro Paragraph (தமிழ்)</label><textarea name="settings[i18n_ta_rtiIntroP]" class="form-control" rows="2"><?php echo htmlspecialchars($ws_i18n_val('ta', 'rtiIntroP')); ?></textarea></div>
+                                </div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div style="flex:1;"><label class="form-label">RTI Information Officer Phone</label><input type="text" name="settings[rti_officer_phone]" class="form-control" value="<?php echo htmlspecialchars($site_settings['rti_officer_phone'] ?? ''); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">RTI Information Officer Email</label><input type="text" name="settings[rti_officer_email]" class="form-control" value="<?php echo htmlspecialchars($site_settings['rti_officer_email'] ?? ''); ?>"></div>
+                                </div>
+                                <div style="display:flex; justify-content:flex-end; margin-top:6px;">
+                                    <button type="submit" class="btn-action-primary" style="padding:8px 20px;"><span>💾</span> <span>Save RTI Settings</span></button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- 6. CONTACT, SOCIAL MEDIA & FOOTER SECTION COMPONENTS -->
+                    <div id="ws-panel-contact" class="ws-subpanel <?php echo $active_ws_tab === 'contact' ? 'active' : ''; ?>">
+                        <form method="POST" style="display:flex; flex-direction:column; gap:14px;">
+                            <input type="hidden" name="action" value="save_site_settings">
+                            <input type="hidden" name="ws_tab" value="contact">
+
+                            <!-- Social Media & WhatsApp -->
+                            <div class="publish-panel-box">
+                                <div class="publish-panel-head">
+                                    <span>🌐</span>
+                                    <span><?php echo $admin_lang === 'si' ? 'සමාජ මාධ්‍ය සහ WhatsApp (Social Media & Messaging)' : ($admin_lang === 'ta' ? 'சமூக ஊடகங்கள் & WhatsApp' : 'Social Media & WhatsApp Links'); ?></span>
+                                </div>
+                                <div class="form-row" style="margin: 0; gap: 14px;">
+                                    <div style="flex: 1;">
+                                        <label class="form-label">Facebook URL</label>
+                                        <div style="display:flex; gap:6px; align-items:center;">
+                                            <input type="text" id="social_facebook_inp" name="settings[social_facebook]" class="form-control" value="<?php echo htmlspecialchars($site_settings['social_facebook'] ?? ''); ?>" placeholder="https://facebook.com/yourpage">
+                                            <button type="button" onclick="clearSocialField('social_facebook_inp')" title="Remove Facebook" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; border-radius:8px; padding:7px 10px; cursor:pointer; font-weight:700; flex-shrink:0;">🗑️</button>
+                                        </div>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <label class="form-label">WhatsApp (Number or wa.me Link)</label>
+                                        <div style="display:flex; gap:6px; align-items:center;">
+                                            <input type="text" id="social_whatsapp_inp" name="settings[social_whatsapp]" class="form-control" value="<?php echo htmlspecialchars($site_settings['social_whatsapp'] ?? ''); ?>" placeholder="e.g. 0771234567 or https://wa.me/94771234567">
+                                            <button type="button" onclick="clearSocialField('social_whatsapp_inp')" title="Remove WhatsApp" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; border-radius:8px; padding:7px 10px; cursor:pointer; font-weight:700; flex-shrink:0;">🗑️</button>
+                                        </div>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <label class="form-label">X (Twitter) URL</label>
+                                        <div style="display:flex; gap:6px; align-items:center;">
+                                            <input type="text" id="social_twitter_inp" name="settings[social_twitter]" class="form-control" value="<?php echo htmlspecialchars($site_settings['social_twitter'] ?? ''); ?>" placeholder="https://twitter.com/yourhandle">
+                                            <button type="button" onclick="clearSocialField('social_twitter_inp')" title="Remove X (Twitter)" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; border-radius:8px; padding:7px 10px; cursor:pointer; font-weight:700; flex-shrink:0;">🗑️</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-row" style="margin: 0; gap: 14px;">
+                                    <div style="flex: 1;">
+                                        <label class="form-label">Instagram URL</label>
+                                        <div style="display:flex; gap:6px; align-items:center;">
+                                            <input type="text" id="social_instagram_inp" name="settings[social_instagram]" class="form-control" value="<?php echo htmlspecialchars($site_settings['social_instagram'] ?? ''); ?>" placeholder="https://instagram.com/yourhandle">
+                                            <button type="button" onclick="clearSocialField('social_instagram_inp')" title="Remove Instagram" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; border-radius:8px; padding:7px 10px; cursor:pointer; font-weight:700; flex-shrink:0;">🗑️</button>
+                                        </div>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <label class="form-label">LinkedIn URL</label>
+                                        <div style="display:flex; gap:6px; align-items:center;">
+                                            <input type="text" id="social_linkedin_inp" name="settings[social_linkedin]" class="form-control" value="<?php echo htmlspecialchars($site_settings['social_linkedin'] ?? ''); ?>" placeholder="https://linkedin.com/company/...">
+                                            <button type="button" onclick="clearSocialField('social_linkedin_inp')" title="Remove LinkedIn" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; border-radius:8px; padding:7px 10px; cursor:pointer; font-weight:700; flex-shrink:0;">🗑️</button>
+                                        </div>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <label class="form-label">YouTube URL (Optional)</label>
+                                        <div style="display:flex; gap:6px; align-items:center;">
+                                            <input type="text" id="social_youtube_inp" name="settings[social_youtube]" class="form-control" value="<?php echo htmlspecialchars($site_settings['social_youtube'] ?? ''); ?>" placeholder="https://youtube.com/@channel">
+                                            <button type="button" onclick="clearSocialField('social_youtube_inp')" title="Remove YouTube" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; border-radius:8px; padding:7px 10px; cursor:pointer; font-weight:700; flex-shrink:0;">🗑️</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Custom Social Media Platforms (Dynamic + Auto-Icon) -->
+                                <div style="margin-top: 10px; padding: 12px 14px; background: #FFF5F6; border: 1px solid #FECDD3; border-radius: 10px;">
+                                    <div style="font-size: 0.82rem; font-weight: 800; color: #4E0D17; margin-bottom: 8px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                                        <span>➕ <?php echo $admin_lang === 'si' ? 'අලුත් සමාජ මාධ්‍ය Platform එකක් එක් කරන්න (Auto-Icon)' : ($admin_lang === 'ta' ? 'புதிய சமூக ஊடகத்தைச் சேர்க்கவும் (Auto-Icon)' : 'Add Custom Social Media Platform (Auto-Icon)'); ?></span>
+                                        <span style="font-size:0.72rem; font-weight:600; color:#64748B;">TikTok, Telegram, Threads, Viber, Pinterest, GitHub, etc.</span>
+                                    </div>
+                                    <input type="hidden" name="settings[custom_social_links]" id="customSocialLinksInput" value="<?php echo htmlspecialchars($site_settings['custom_social_links'] ?? '[]'); ?>">
+                                    <div id="customSocialLinksList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
+                                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                        <span id="newSocialIconPreview" style="width:36px; height:36px; border-radius:9px; background:#FFFFFF; border:1px solid #FECDD3; display:inline-flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0;" title="Auto-detected Icon">🌐</span>
+                                        <input type="text" id="newSocialName" class="form-control" placeholder="<?php echo $admin_lang === 'si' ? 'Platform නම (උදා: TikTok, Telegram)' : 'Platform Name (e.g. TikTok, Telegram)'; ?>" oninput="updateNewSocialIconPreview()" style="flex:1; min-width:160px;">
+                                        <input type="url" id="newSocialUrl" class="form-control" placeholder="https://..." oninput="updateNewSocialIconPreview()" style="flex:1.6; min-width:220px;">
+                                        <button type="button" class="btn-action-primary" onclick="addCustomSocialPlatform()" style="padding:8px 16px; white-space:nowrap;">➕ Add</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Contact & Office Hours -->
+                            <div class="publish-panel-box">
+                                <div class="publish-panel-head"><span>📞</span> <span>Contact Details &amp; Address</span></div>
+                                <div class="form-row" style="margin: 0; gap: 14px;">
+                                    <div style="flex: 1.4;"><label class="form-label">Office Telephone(s)</label><input type="text" name="settings[contact_phone]" class="form-control" value="<?php echo htmlspecialchars($site_settings['contact_phone'] ?? ''); ?>"></div>
+                                    <div style="flex: 1;"><label class="form-label">Fax Number</label><input type="text" name="settings[contact_fax]" class="form-control" value="<?php echo htmlspecialchars($site_settings['contact_fax'] ?? ''); ?>"></div>
+                                    <div style="flex: 0.7;"><label class="form-label">Citizen Hotline</label><input type="text" name="settings[citizen_hotline]" class="form-control" value="<?php echo htmlspecialchars($site_settings['citizen_hotline'] ?? '1919'); ?>"></div>
+                                </div>
+                                <div style="margin-top: 8px; padding: 12px 14px; background: #FFF5F6; border: 1px solid #FECDD3; border-radius: 10px;">
+                                    <div style="font-size: 0.82rem; font-weight: 800; color: #4E0D17; margin-bottom: 10px;">📞 Division &amp; Sub-Division Direct Telephone Numbers</div>
+                                    <div class="form-row" style="margin: 0; gap: 12px;">
+                                        <div style="flex: 1;"><label class="form-label">Accounts Section (Treasury)</label><input type="text" name="settings[phone_div_acc_treasury]" class="form-control" value="<?php echo htmlspecialchars($site_settings['phone_div_acc_treasury'] ?? '+94 (037) 222 3000'); ?>" placeholder="+94 (037) 222 xxxx"></div>
+                                        <div style="flex: 1;"><label class="form-label">Motor Vehicle Revenue License Section</label><input type="text" name="settings[phone_div_acc_license]" class="form-control" value="<?php echo htmlspecialchars($site_settings['phone_div_acc_license'] ?? '+94 (037) 222 3000'); ?>" placeholder="+94 (037) 222 xxxx"></div>
+                                    </div>
+                                    <div class="form-row" style="margin: 8px 0 0 0; gap: 12px;">
+                                        <div style="flex: 1;"><label class="form-label">Revenue Section</label><input type="text" name="settings[phone_div_rev_section]" class="form-control" value="<?php echo htmlspecialchars($site_settings['phone_div_rev_section'] ?? '+94 (037) 222 3000'); ?>" placeholder="+94 (037) 222 xxxx"></div>
+                                        <div style="flex: 1;"><label class="form-label">Admin Section (Treasury)</label><input type="text" name="settings[phone_div_rev_admin]" class="form-control" value="<?php echo htmlspecialchars($site_settings['phone_div_rev_admin'] ?? '+94 (037) 222 3000'); ?>" placeholder="+94 (037) 222 xxxx"></div>
+                                        <div style="flex: 1;"><label class="form-label">Budget Department</label><input type="text" name="settings[phone_div_budget]" class="form-control" value="<?php echo htmlspecialchars($site_settings['phone_div_budget'] ?? '+94 (037) 222 3000'); ?>" placeholder="+94 (037) 222 xxxx"></div>
+                                    </div>
+                                    <?php
+                                    $admin_extra_phone_divs = [];
+                                    try {
+                                        $admin_extra_phone_divs = $db->query("SELECT id, title FROM treasury_divisions WHERE link NOT IN ('divisions.php#budget', 'divisions.php#revenue', 'divisions.php#accounts') ORDER BY division_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+                                    } catch (Throwable $e) {}
+                                    if (!empty($admin_extra_phone_divs)): ?>
+                                    <div class="form-row" style="margin: 8px 0 0 0; gap: 12px; flex-wrap: wrap;">
+                                        <?php foreach ($admin_extra_phone_divs as $aepd):
+                                            $pkey = 'phone_div_extra_' . (int)$aepd['id'];
+                                        ?>
+                                        <div style="flex: 1 1 220px;"><label class="form-label"><?php echo htmlspecialchars($aepd['title']); ?></label><input type="text" name="settings[<?php echo $pkey; ?>]" class="form-control" value="<?php echo htmlspecialchars($site_settings[$pkey] ?? '+94 (037) 222 3000'); ?>" placeholder="+94 (037) 222 xxxx"></div>
+                                        <?php endforeach; ?>
+                                    </div>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="form-row" style="margin: 0; gap: 14px;">
+                                    <div style="flex: 1;"><label class="form-label">Primary Official Email</label><input type="text" name="settings[contact_email]" class="form-control" value="<?php echo htmlspecialchars($site_settings['contact_email'] ?? ''); ?>"></div>
+                                    <div style="flex: 1;"><label class="form-label">Secondary Email</label><input type="text" name="settings[contact_email_secondary]" class="form-control" value="<?php echo htmlspecialchars($site_settings['contact_email_secondary'] ?? ''); ?>"></div>
+                                </div>
+                                <div class="form-row" style="margin: 0; gap: 12px;">
+                                    <div style="flex:1;"><label class="form-label">Office Address (EN)</label><input type="text" name="settings[i18n_en_addrVal]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'addrVal')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">Office Address (සිංහල)</label><input type="text" name="settings[i18n_si_addrVal]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'addrVal')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">Office Address (தமிழ்)</label><input type="text" name="settings[i18n_ta_addrVal]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'addrVal')); ?>"></div>
+                                </div>
+                                <div class="form-row" style="margin: 0; gap: 12px;">
+                                    <div style="flex:1;"><label class="form-label">Service Hours (EN)</label><input type="text" name="settings[i18n_en_hoursVal]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'hoursVal')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">Service Hours (සිංහල)</label><input type="text" name="settings[i18n_si_hoursVal]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'hoursVal')); ?>"></div>
+                                    <div style="flex:1;"><label class="form-label">Service Hours (தமிழ்)</label><input type="text" name="settings[i18n_ta_hoursVal]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'hoursVal')); ?>"></div>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: flex-end;">
+                                <button type="submit" class="btn-action-primary" style="padding: 10px 26px; font-size: 0.9rem;">
+                                    <span>💾</span>
+                                    <span><?php echo $admin_lang === 'si' ? 'සම්බන්ධතා සැකසුම් සුරකින්න' : ($admin_lang === 'ta' ? 'தொடர்பு அமைப்புகளை சேமிக்கவும்' : 'Save Contact Settings'); ?></span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- 7. FOOTER SECTION COMPONENTS -->
+                    <div id="ws-panel-footer" class="ws-subpanel <?php echo $active_ws_tab === 'footer' ? 'active' : ''; ?>">
+                        <form method="POST" style="display:flex; flex-direction:column; gap:14px;">
+                            <input type="hidden" name="action" value="save_site_settings">
+                            <input type="hidden" name="ws_tab" value="footer">
+
+                            <!-- Footer Brand, Slogan, Description & Copyright -->
+                            <div class="publish-panel-box">
+                                <div class="publish-panel-head"><span>🦶</span> <span>Footer Brand, Slogan, Description &amp; Copyright (EN / SI / TA)</span></div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div><label class="form-label">Footer Brand Title (EN)</label><input type="text" name="settings[i18n_en_footerBrandMain]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'footerBrandMain')); ?>"></div>
+                                    <div><label class="form-label">Footer Brand Title (සිංහල)</label><input type="text" name="settings[i18n_si_footerBrandMain]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'footerBrandMain')); ?>"></div>
+                                    <div><label class="form-label">Footer Brand Title (தமிழ்)</label><input type="text" name="settings[i18n_ta_footerBrandMain]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'footerBrandMain')); ?>"></div>
+                                </div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div><label class="form-label">Footer Brand Sub (EN)</label><input type="text" name="settings[i18n_en_footerBrandSub]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'footerBrandSub')); ?>"></div>
+                                    <div><label class="form-label">Footer Brand Sub (සිංහල)</label><input type="text" name="settings[i18n_si_footerBrandSub]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'footerBrandSub')); ?>"></div>
+                                    <div><label class="form-label">Footer Brand Sub (தமிழ்)</label><input type="text" name="settings[i18n_ta_footerBrandSub]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'footerBrandSub')); ?>"></div>
+                                </div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div><label class="form-label">Footer Slogan (EN)</label><input type="text" name="settings[i18n_en_footerSlogan]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'footerSlogan')); ?>"></div>
+                                    <div><label class="form-label">Footer Slogan (සිංහල)</label><input type="text" name="settings[i18n_si_footerSlogan]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'footerSlogan')); ?>"></div>
+                                    <div><label class="form-label">Footer Slogan (தமிழ்)</label><input type="text" name="settings[i18n_ta_footerSlogan]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'footerSlogan')); ?>"></div>
+                                </div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div><label class="form-label">Footer Description (EN)</label><textarea name="settings[i18n_en_footerDesc]" class="form-control" rows="2"><?php echo htmlspecialchars($ws_i18n_val('en', 'footerDesc')); ?></textarea></div>
+                                    <div><label class="form-label">Footer Description (සිංහල)</label><textarea name="settings[i18n_si_footerDesc]" class="form-control" rows="2"><?php echo htmlspecialchars($ws_i18n_val('si', 'footerDesc')); ?></textarea></div>
+                                    <div><label class="form-label">Footer Description (தமிழ்)</label><textarea name="settings[i18n_ta_footerDesc]" class="form-control" rows="2"><?php echo htmlspecialchars($ws_i18n_val('ta', 'footerDesc')); ?></textarea></div>
+                                </div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div><label class="form-label">Citizen Service Text (EN)</label><input type="text" name="settings[i18n_en_footerCitizenText]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'footerCitizenText')); ?>"></div>
+                                    <div><label class="form-label">Citizen Service Text (සිංහල)</label><input type="text" name="settings[i18n_si_footerCitizenText]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'footerCitizenText')); ?>"></div>
+                                    <div><label class="form-label">Citizen Service Text (தமிழ்)</label><input type="text" name="settings[i18n_ta_footerCitizenText]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'footerCitizenText')); ?>"></div>
+                                </div>
+                                <div class="form-row" style="margin:0; gap:12px;">
+                                    <div><label class="form-label">Copyright Text (EN)</label><input type="text" name="settings[i18n_en_footerCopy]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'footerCopy')); ?>"></div>
+                                    <div><label class="form-label">Copyright Text (සිංහල)</label><input type="text" name="settings[i18n_si_footerCopy]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'footerCopy')); ?>"></div>
+                                    <div><label class="form-label">Copyright Text (தமிழ்)</label><input type="text" name="settings[i18n_ta_footerCopy]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'footerCopy')); ?>"></div>
+                                </div>
+                            </div>
+
+                            <!-- Footer Address Lines -->
+                            <div class="publish-panel-box">
+                                <div class="publish-panel-head"><span>📍</span> <span>Footer Address Lines (EN / SI / TA)</span></div>
+                                <div class="form-row" style="margin: 0; gap: 12px;">
+                                    <div><label class="form-label">Footer Line 1 (EN)</label><input type="text" name="settings[i18n_en_footerAddr1]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'footerAddr1')); ?>"></div>
+                                    <div><label class="form-label">Footer Line 1 (සිංහල)</label><input type="text" name="settings[i18n_si_footerAddr1]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'footerAddr1')); ?>"></div>
+                                    <div><label class="form-label">Footer Line 1 (தமிழ்)</label><input type="text" name="settings[i18n_ta_footerAddr1]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'footerAddr1')); ?>"></div>
+                                </div>
+                                <div class="form-row" style="margin: 0; gap: 12px;">
+                                    <div><label class="form-label">Footer Line 2 (EN)</label><input type="text" name="settings[i18n_en_footerAddr2]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'footerAddr2')); ?>"></div>
+                                    <div><label class="form-label">Footer Line 2 (සිංහල)</label><input type="text" name="settings[i18n_si_footerAddr2]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'footerAddr2')); ?>"></div>
+                                    <div><label class="form-label">Footer Line 2 (தமிழ்)</label><input type="text" name="settings[i18n_ta_footerAddr2]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'footerAddr2')); ?>"></div>
+                                </div>
+                                <div class="form-row" style="margin: 0; gap: 12px;">
+                                    <div><label class="form-label">Footer Line 3 (EN)</label><input type="text" name="settings[i18n_en_footerAddr3]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('en', 'footerAddr3')); ?>"></div>
+                                    <div><label class="form-label">Footer Line 3 (සිංහල)</label><input type="text" name="settings[i18n_si_footerAddr3]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('si', 'footerAddr3')); ?>"></div>
+                                    <div><label class="form-label">Footer Line 3 (தமிழ்)</label><input type="text" name="settings[i18n_ta_footerAddr3]" class="form-control" value="<?php echo htmlspecialchars($ws_i18n_val('ta', 'footerAddr3')); ?>"></div>
+                                </div>
+                            </div>
+
+                            <!-- Footer Map & Quick Portal Links -->
+                            <div class="publish-panel-box">
+                                <div class="publish-panel-head"><span>🔗</span> <span>Footer Map &amp; Quick Portal Links</span></div>
+                                <div class="form-row" style="margin: 0; gap: 14px;">
+                                    <div><label class="form-label">Google Maps Open URL</label><input type="text" name="settings[map_open_url]" class="form-control" value="<?php echo htmlspecialchars($site_settings['map_open_url'] ?? ''); ?>"></div>
+                                    <div><label class="form-label">Google Maps Embed URL</label><input type="text" name="settings[map_embed_url]" class="form-control" value="<?php echo htmlspecialchars($site_settings['map_embed_url'] ?? ''); ?>"></div>
+                                </div>
+                                <?php
+                                $default_quick_links = [
+                                    [
+                                        'label_en' => 'PROVINCIAL PORTAL',
+                                        'label_si' => 'පළාත් ද්වාරය',
+                                        'label_ta' => 'மாகாண போர்டல்',
+                                        'url'      => $site_settings['link_prov_portal'] ?? 'http://www.nw.gov.lk',
+                                        'color'    => 'orange'
+                                    ],
+                                    [
+                                        'label_en' => 'GOVERNOR OFFICE',
+                                        'label_si' => 'ආණ්ඩුකාර කාර්‍යාලය',
+                                        'label_ta' => 'ஆளுநர் அலுவலகம்',
+                                        'url'      => $site_settings['link_gov_office'] ?? 'http://www.governor.nw.gov.lk',
+                                        'color'    => 'green'
+                                    ],
+                                    [
+                                        'label_en' => 'CHIEF MINISTER',
+                                        'label_si' => 'ප්‍රධාන අමාත්‍යාංශය',
+                                        'label_ta' => 'முதலமைச்சர்',
+                                        'url'      => $site_settings['link_chief_min'] ?? '#',
+                                        'color'    => 'yellow'
+                                    ],
+                                    [
+                                        'label_en' => 'COUNCIL SECRETARIAT',
+                                        'label_si' => 'පළාත් සභා ලේකම් කාර්‍යාලය',
+                                        'label_ta' => 'சபைச் செயலகம்',
+                                        'url'      => $site_settings['link_council_sec'] ?? '#',
+                                        'color'    => 'blue'
+                                    ],
+                                    [
+                                        'label_en' => 'PROVINCIAL CABINET',
+                                        'label_si' => 'පළාත් අමාත්‍ය මණ්ඩලය',
+                                        'label_ta' => 'மாகாண அமைச்சரவை',
+                                        'url'      => $site_settings['link_prov_cab'] ?? '#',
+                                        'color'    => 'teal'
+                                    ],
+                                    [
+                                        'label_en' => 'CHIEF SECRETARY',
+                                        'label_si' => 'ප්‍රධාන ලේකම් කාර්‍යාලය',
+                                        'label_ta' => 'தலைமைச் செயலாளர்',
+                                        'url'      => $site_settings['link_chief_sec'] ?? 'http://www.cs.nw.gov.lk',
+                                        'color'    => 'purple'
+                                    ]
+                                ];
+                                $saved_quick_links_raw = $site_settings['footer_quick_links'] ?? '';
+                                $decoded_quick_links = json_decode((string)$saved_quick_links_raw, true);
+                                $quick_links_json = (is_array($decoded_quick_links) && count($decoded_quick_links) > 0)
+                                    ? json_encode($decoded_quick_links, JSON_UNESCAPED_UNICODE)
+                                    : json_encode($default_quick_links, JSON_UNESCAPED_UNICODE);
+                                ?>
+                                <div style="margin-top: 14px; padding-top: 14px; border-top: 1px dashed rgba(110, 19, 32, 0.2);">
+                                    <label class="form-label" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                                        <span>🔗 Quick Portal Links (ප්‍රධාන සබැඳි - CRUD &amp; Color)</span>
+                                    </label>
+                                    <input type="hidden" name="settings[footer_quick_links]" id="footerQuickLinksInput" value="<?php echo htmlspecialchars($quick_links_json); ?>">
+                                    <div id="footerQuickLinksList" style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;"></div>
+
+                                    <!-- Add New Quick Link -->
+                                    <div style="background:#fff; border:1px dashed rgba(110,19,32,0.3); border-radius:10px; padding:12px;">
+                                        <div style="font-size:0.78rem; font-weight:700; color:#5A101B; margin-bottom:8px;">➕ Add New Quick Portal Link</div>
+                                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-bottom:8px;">
+                                            <input type="text" id="newQuickLabelEn" class="form-control" placeholder="Name (EN) e.g. TREASURY">
+                                            <input type="text" id="newQuickLabelSi" class="form-control" placeholder="නම (සිංහල)">
+                                            <input type="text" id="newQuickLabelTa" class="form-control" placeholder="பெயர் (தமிழ்)">
+                                            <input type="text" id="newQuickUrl" class="form-control" placeholder="https://... or #">
+                                        </div>
+                                        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                                            <span id="newQuickColorPreview" style="display:inline-flex; align-items:center; justify-content:center; padding:6px 14px; border-radius:6px; color:#fff; font-size:0.75rem; font-weight:700; background:linear-gradient(135deg, #EA580C, #C2410C);">Preview</span>
+                                            <select id="newQuickColorPreset" class="form-control" style="width:auto; min-width:150px;" onchange="onNewQuickColorPresetChange()">
+                                                <option value="orange">🟠 Orange</option>
+                                                <option value="green">🟢 Green</option>
+                                                <option value="yellow">🟡 Gold / Amber</option>
+                                                <option value="blue">🔵 Rose-Blue</option>
+                                                <option value="teal">🩵 Teal</option>
+                                                <option value="purple">🟣 Purple</option>
+                                                <option value="crimson">🔴 Maroon / Crimson</option>
+                                                <option value="indigo">🟣 Indigo</option>
+                                                <option value="custom">🎨 Custom Color...</option>
+                                            </select>
+                                            <input type="color" id="newQuickColorPicker" value="#9F1239" style="width:42px; height:36px; padding:2px; border:1px solid #E5C1CB; border-radius:6px; cursor:pointer; display:none;" oninput="updateNewQuickColorPreview()">
+                                            <button type="button" class="btn-action-primary" onclick="addFooterQuickLink()" style="padding:8px 18px; white-space:nowrap; margin-left:auto;">➕ Add Link</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: flex-end;">
+                                <button type="submit" class="btn-action-primary" style="padding: 10px 26px; font-size: 0.9rem;">
+                                    <span>💾</span>
+                                    <span><?php echo $admin_lang === 'si' ? 'Footer සැකසුම් සුරකින්න' : ($admin_lang === 'ta' ? 'Footer அமைப்புகளை சேமிக்கவும்' : 'Save Footer Settings'); ?></span>
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -3816,7 +5224,12 @@ foreach ($division_stats as $ds) {
 
                             <!-- Password Fields with Interactive Eye Toggles -->
                             <div class="officer-field">
-                                <label class="officer-label"><?php echo ta('lbl_curr_pass'); ?></label>
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                                    <label class="officer-label" style="margin-bottom:0;"><?php echo ta('lbl_curr_pass'); ?></label>
+                                    <a href="<?php echo base_url('admin/forgot_password.php?from=profile&lang=' . urlencode($admin_lang) . (!empty($current_admin['email']) ? '&email=' . urlencode($current_admin['email']) : '')); ?>" style="font-size:0.78rem; font-weight:700; color:#881337; text-decoration:none;">
+                                        <?php echo $admin_lang === 'si' ? '🔑 මුරපදය අමතකද? (Email OTP)' : ($admin_lang === 'ta' ? '🔑 கடவுச்சொல் மறந்துவிட்டதா?' : '🔑 Forgot Password? (Reset via Email)'); ?>
+                                    </a>
+                                </div>
                                 <div class="officer-pass-box">
                                     <input type="password" id="currPassInput" name="current_password" class="officer-input officer-input-pass" placeholder="Enter current password" required>
                                     <button type="button" class="btn-eye-toggle" onclick="togglePass('currPassInput', this)" title="Show/Hide Password">👁️</button>
@@ -3951,7 +5364,7 @@ foreach ($division_stats as $ds) {
                     <span style="font-size:1.35rem;">📁</span>
                     <div>
                         <h3 class="modal-title" style="margin:0; font-size:1.15rem;">Add & Manage Directive Categories</h3>
-                        <small style="color:#64748B; font-size:0.75rem;">නව ප්‍රවර්ග එක් කිරීම සහ කළමනාකරණය / புதிய பிரிவுகள் மேலாண்மை</small>
+                        <small style="color:#64748B; font-size:0.75rem;">නව ප්‍රවර්‍ග එක් කිරීම සහ කළමනාකරණය / புதிய பிரிவுகள் மேலாண்மை</small>
                     </div>
                 </div>
                 <button type="button" class="modal-close" onclick="closeModal('modal-add-category')">✕</button>
@@ -3964,14 +5377,15 @@ foreach ($division_stats as $ds) {
                 <div>
                     <form id="formAddCategory" method="POST" onsubmit="handleCategoryFormSubmit(event)">
                         <input type="hidden" name="action" value="add_category">
+                        <input type="hidden" id="editCatId" name="category_id" value="">
 
                         <!-- Auto-Translate Live Banner -->
-                        <div style="display:flex; align-items:center; justify-content:space-between; background:linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%); border:1px solid #BAE6FD; padding:6px 10px; border-radius:8px; margin-bottom:10px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; background:linear-gradient(135deg, #FFF5F6 0%, #FFE4E8 100%); border:1px solid #FECDD3; padding:6px 10px; border-radius:8px; margin-bottom:10px;">
                             <div style="display:flex; align-items:center; gap:6px;">
                                 <span style="font-size:0.95rem;">✨</span>
-                                <span id="catTransStatus" style="font-size:0.73rem; font-weight:600; color:#0369A1;">ඕනෑම භාෂාවකින් ටයිප් කරන්න - Auto-Translate වේ</span>
+                                <span id="catTransStatus" style="font-size:0.73rem; font-weight:600; color:#6E1320;">ඕනෑම භාෂාවකින් ටයිප් කරන්න - Auto-Translate වේ</span>
                             </div>
-                            <button type="button" onclick="triggerCategoryAutoTranslate()" style="background:#0284C7; color:#FFFFFF; border:none; padding:3px 8px; font-size:0.70rem; font-weight:700; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; transition:all 0.2s ease;" title="Translate across English, Sinhala and Tamil">
+                            <button type="button" onclick="triggerCategoryAutoTranslate()" style="background:#881337; color:#FFFFFF; border:none; padding:3px 8px; font-size:0.70rem; font-weight:700; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; transition:all 0.2s ease;" title="Translate across English, Sinhala and Tamil">
                                 <span>✨ Translate</span>
                             </button>
                         </div>
@@ -3988,14 +5402,14 @@ foreach ($division_stats as $ds) {
                             <div style="flex: 1;">
                                 <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:3px;">
                                     <label class="form-label" style="font-size:0.80rem; font-weight: 700; margin-bottom: 0;">Sinhala (සිංහල)</label>
-                                    <span style="font-size:0.68rem; color:#0284C7; font-weight:600; background:#E0F2FE; padding:1px 5px; border-radius:4px;">සිංහල</span>
+                                    <span style="font-size:0.68rem; color:#881337; font-weight:600; background:#FFE4E8; padding:1px 5px; border-radius:4px;">සිංහල</span>
                                 </div>
-                                <input type="text" id="newCatNameSi" name="category_name_si" class="form-control" placeholder="උදා: වාර්ෂික වාර්තා" oninput="onCategoryInput('si', this.value)" onblur="triggerCategoryAutoTranslate()" style="padding: 7px 10px; font-size: 0.85rem;">
+                                <input type="text" id="newCatNameSi" name="category_name_si" class="form-control" placeholder="උදා: වාර්‍ෂික වාර්‍තා" oninput="onCategoryInput('si', this.value)" onblur="triggerCategoryAutoTranslate()" style="padding: 7px 10px; font-size: 0.85rem;">
                             </div>
                             <div style="flex: 1;">
                                 <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:3px;">
                                     <label class="form-label" style="font-size:0.80rem; font-weight: 700; margin-bottom: 0;">Tamil (தமிழ்)</label>
-                                    <span style="font-size:0.68rem; color:#0284C7; font-weight:600; background:#E0F2FE; padding:1px 5px; border-radius:4px;">தமிழ்</span>
+                                    <span style="font-size:0.68rem; color:#881337; font-weight:600; background:#FFE4E8; padding:1px 5px; border-radius:4px;">தமிழ்</span>
                                 </div>
                                 <input type="text" id="newCatNameTa" name="category_name_ta" class="form-control" placeholder="உதா: அறிக்கைகள்" oninput="onCategoryInput('ta', this.value)" onblur="triggerCategoryAutoTranslate()" style="padding: 7px 10px; font-size: 0.85rem;">
                             </div>
@@ -4023,9 +5437,10 @@ foreach ($division_stats as $ds) {
 
                         <div id="catModalError" style="display:none; color:#DC2626; font-size:0.78rem; font-weight:600; margin-bottom:10px; background:#FEF2F2; padding:6px 10px; border-radius:6px; border:1px solid #FCA5A5;"></div>
 
-                        <div style="display:flex; justify-content:flex-end; gap:8px;">
-                            <button type="button" class="btn-action-primary" style="background:#E2E8F0; color:#475569; padding: 6px 14px; font-size: 0.82rem;" onclick="closeModal('modal-add-category')">Cancel</button>
-                            <button type="submit" id="btnSubmitCat" class="btn-action-primary" style="padding: 6px 16px; font-size: 0.82rem;"><span>💾</span> <span>Save Category</span></button>
+                        <div style="display:flex; align-items:center; justify-content:flex-end; gap:6px; flex-wrap:nowrap;">
+                            <button type="button" id="btnCancelEditCat" class="btn-action-primary" style="display:none; background:#FEF3C7; color:#92400E; padding: 6px 11px; font-size: 0.76rem; height: 32px; align-items:center; justify-content:center; white-space:nowrap; border-radius:999px;" onclick="resetCategoryForm()">Cancel Edit</button>
+                            <button type="button" class="btn-action-primary" style="background:#E2E8F0; color:#475569; padding: 6px 12px; font-size: 0.76rem; height: 32px; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; border-radius:999px;" onclick="closeModal('modal-add-category')">Close</button>
+                            <button type="submit" id="btnSubmitCat" class="btn-action-primary" style="padding: 6px 14px; font-size: 0.76rem; height: 32px; display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; border-radius:999px;"><span>💾</span> <span>Save Category</span></button>
                         </div>
                     </form>
                 </div>
@@ -4035,7 +5450,7 @@ foreach ($division_stats as $ds) {
                     <div>
                         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #E2E8F0;">
                             <span style="font-size: 0.82rem; font-weight: 700; color: #1E293B; display: flex; align-items: center; gap: 5px;">
-                                <span>📋</span> Existing Categories (පවතින ප්‍රවර්ග)
+                                <span>📋</span> Existing Categories (පවතින ප්‍රවර්‍ග)
                             </span>
                             <span style="font-size: 0.68rem; color: #64748B;">Delete custom items</span>
                         </div>
@@ -4109,16 +5524,106 @@ foreach ($division_stats as $ds) {
                 }
             }
 
+            if (viewId === 'view-public-downloads') {
+                const badge = document.getElementById('pubDlNavBadge');
+                if (badge) badge.remove();
+                fetch('?mark_pub_dl_seen=1', { cache: 'no-store' }).catch(() => {});
+            }
+
             if (history.replaceState) {
                 history.replaceState(null, null, '#' + viewId);
             }
         }
 
+        // Website Settings Sub-Navigation Switcher
+        function switchWsTab(tabKey, btnEl) {
+            document.querySelectorAll('.ws-subnav-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) {
+                btnEl.classList.add('active');
+            } else {
+                const matchBtn = document.querySelector(`.ws-subnav-btn[data-ws-tab="${tabKey}"]`);
+                if (matchBtn) matchBtn.classList.add('active');
+            }
+            document.querySelectorAll('.ws-subpanel').forEach(p => p.classList.remove('active'));
+            const panel = document.getElementById('ws-panel-' + tabKey);
+            if (panel) panel.classList.add('active');
+        }
+
         // Language Dropdown
         function toggleLangMenu() {
+            const fontMenu = document.getElementById('admin-font-menu');
+            if (fontMenu) fontMenu.classList.remove('show');
             const menu = document.getElementById('lang-menu');
-            menu.classList.toggle('show');
+            if (menu) menu.classList.toggle('show');
         }
+
+        // Admin Font Size Selector (Small / Medium / Large)
+        const ADMIN_DEFAULT_FONT_PX = 16;
+        const ADMIN_FONT_PRESETS = [14, 16, 18];
+
+        function applyAdminFontSize(px, persist) {
+            let size = parseInt(px, 10);
+            if (!ADMIN_FONT_PRESETS.includes(size)) size = ADMIN_DEFAULT_FONT_PX;
+            // Tamil glyphs appear visually wider/larger than EN/SI, so scale Tamil presets slightly down
+            const isTamil = (document.documentElement.lang || '').toLowerCase() === 'ta';
+            const effectiveSize = isTamil
+                ? (size === 16 ? 14.5 : (size === 14 ? 13 : 16.5))
+                : size;
+            document.documentElement.style.fontSize = effectiveSize + 'px';
+
+            const badge = document.getElementById('admin-font-badge');
+            if (badge) {
+                badge.textContent = Math.round((size / ADMIN_DEFAULT_FONT_PX) * 100) + '%';
+            }
+            document.querySelectorAll('.admin-font-opt').forEach(btn => {
+                const bSize = parseInt(btn.getAttribute('data-size'), 10);
+                btn.classList.toggle('active', bSize === size);
+            });
+            if (persist) {
+                try { localStorage.setItem('nwp_admin_font_size', String(size)); } catch (e) {}
+            }
+        }
+
+        function toggleAdminFontMenu(event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const langMenu = document.getElementById('lang-menu');
+            if (langMenu) langMenu.classList.remove('show');
+            const fontMenu = document.getElementById('admin-font-menu');
+            if (fontMenu) fontMenu.classList.toggle('show');
+        }
+
+        function setAdminFontSize(px, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            applyAdminFontSize(px, true);
+        }
+
+        (function initAdminFontSize() {
+            let saved = ADMIN_DEFAULT_FONT_PX;
+            try {
+                const v = parseInt(localStorage.getItem('nwp_admin_font_size'), 10);
+                if (ADMIN_FONT_PRESETS.includes(v)) saved = v;
+            } catch (e) {}
+            applyAdminFontSize(saved, false);
+        })();
+
+        document.addEventListener('click', function(e) {
+            const fontWrap = document.getElementById('admin-font-wrap');
+            const fontMenu = document.getElementById('admin-font-menu');
+            if (fontMenu && fontWrap && !fontWrap.contains(e.target)) {
+                fontMenu.classList.remove('show');
+            }
+            const langWrap = document.querySelector('.lang-pill-wrap:not(#admin-font-wrap)');
+            const langMenu = document.getElementById('lang-menu');
+            if (langMenu && langWrap && !langWrap.contains(e.target)) {
+                langMenu.classList.remove('show');
+            }
+        });
 
         function setLang(lang) {
             localStorage.setItem('admin_lang', lang);
@@ -4133,6 +5638,590 @@ foreach ($division_stats as $ds) {
             url.hash = '#' + tabId;
             window.location.href = url.toString();
         }
+
+        // Real-Time Website Analytics Polling (every 5 seconds)
+        (function initLiveAnalyticsPolling() {
+            const setNum = (id, val) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = Number(val || 0).toLocaleString();
+            };
+            const pollLiveAnalytics = () => {
+                if (document.hidden) return;
+                fetch('api_analytics.php', { cache: 'no-store' })
+                    .then(r => r.ok ? r.json() : null)
+                    .then(res => {
+                        if (!res || !res.success || !res.data) return;
+                        const d = res.data;
+                        setNum('rt-views-total', d.views?.total);
+                        setNum('rt-views-today', d.views?.today);
+                        setNum('rt-usage-active', d.usage?.active_now);
+                        setNum('rt-usage-unique', d.usage?.unique_today);
+                        setNum('rt-dl-total', d.downloads?.total);
+                        setNum('rt-dl-today', d.downloads?.today);
+                        setNum('rt-top-page-views', d.engagement?.top_page_views);
+                        setNum('rt-today-events', d.engagement?.today_events);
+                        const pageEl = document.getElementById('rt-top-page-name');
+                        if (pageEl && d.engagement?.top_page) {
+                            pageEl.textContent = String(d.engagement.top_page).toUpperCase();
+                        }
+                        const tsEl = document.getElementById('rt-updated-at');
+                        if (tsEl && d.updated_at) {
+                            tsEl.textContent = d.updated_at;
+                        }
+                    })
+                    .catch(() => {});
+            };
+            setInterval(pollLiveAnalytics, 5000);
+        })();
+
+        function filterPublicDownloadsTable() {
+            const term = (document.getElementById('pubDlSearch')?.value || '').trim().toLowerCase();
+            const dateVal = (document.getElementById('pubDlDateFilter')?.value || '').trim();
+            document.querySelectorAll('#publicDownloadsTable tbody tr.pub-dl-row').forEach(tr => {
+                const rowDate = (tr.getAttribute('data-date') || '').trim();
+                const matchesTerm = (term === '' || tr.textContent.toLowerCase().includes(term));
+                const matchesDate = (dateVal === '' || rowDate === dateVal);
+                tr.style.display = (matchesTerm && matchesDate) ? '' : 'none';
+            });
+        }
+
+        function resetPublicDownloadsFilter() {
+            const s = document.getElementById('pubDlSearch');
+            const d = document.getElementById('pubDlDateFilter');
+            if (s) s.value = '';
+            if (d) d.value = '';
+            filterPublicDownloadsTable();
+        }
+
+        // Custom Social Media Platforms Builder (Auto-Icon Detection)
+        function detectSocialIconBadge(name, url) {
+            const s = ((name || '') + ' ' + (url || '')).toLowerCase();
+            if (s.includes('tiktok')) return '🎵';
+            if (s.includes('telegram') || s.includes('t.me')) return '✈️';
+            if (s.includes('threads')) return '🧵';
+            if (s.includes('viber')) return '🟣';
+            if (s.includes('pinterest')) return '📌';
+            if (s.includes('github')) return '💻';
+            if (s.includes('discord')) return '💬';
+            if (s.includes('reddit')) return '👽';
+            if (s.includes('snapchat')) return '👻';
+            if (s.includes('whatsapp') || s.includes('wa.me')) return '💬';
+            if (s.includes('facebook') || s.includes('fb.com')) return '📘';
+            if (s.includes('instagram')) return '📷';
+            if (s.includes('youtube') || s.includes('youtu.be')) return '▶️';
+            if (s.includes('linkedin')) return '💼';
+            if (s.includes('twitter') || s.includes('x.com')) return '𝕏';
+            return '🌐';
+        }
+
+        function getCustomSocialLinks() {
+            const inp = document.getElementById('customSocialLinksInput');
+            if (!inp) return [];
+            try {
+                const arr = JSON.parse(inp.value || '[]');
+                return Array.isArray(arr) ? arr : [];
+            } catch (e) { return []; }
+        }
+
+        function saveCustomSocialLinksToInput(arr) {
+            const inp = document.getElementById('customSocialLinksInput');
+            if (inp) inp.value = JSON.stringify(arr);
+        }
+
+        function updateNewSocialIconPreview() {
+            const name = document.getElementById('newSocialName')?.value || '';
+            const url = document.getElementById('newSocialUrl')?.value || '';
+            const prev = document.getElementById('newSocialIconPreview');
+            if (prev) prev.textContent = detectSocialIconBadge(name, url);
+        }
+
+        function renderCustomSocialList() {
+            const listEl = document.getElementById('customSocialLinksList');
+            if (!listEl) return;
+            const items = getCustomSocialLinks();
+            if (!items.length) {
+                listEl.innerHTML = '';
+                return;
+            }
+            listEl.innerHTML = items.map((it, idx) => {
+                const icon = detectSocialIconBadge(it.name, it.url);
+                const safeName = String(it.name || '').replace(/"/g, '&quot;');
+                const safeUrl = String(it.url || '').replace(/"/g, '&quot;');
+                return `
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:#FFFFFF; padding:7px 10px; border-radius:9px; border:1px solid #FECDD3;">
+                        <span style="width:30px; height:30px; border-radius:7px; background:#FFF1F2; display:inline-flex; align-items:center; justify-content:center; font-size:0.95rem; flex-shrink:0;">${icon}</span>
+                        <input type="text" class="form-control" value="${safeName}" onchange="updateCustomSocialPlatform(${idx}, 'name', this.value)" style="flex:1; min-width:130px; padding:6px 10px; font-size:0.82rem;">
+                        <input type="url" class="form-control" value="${safeUrl}" onchange="updateCustomSocialPlatform(${idx}, 'url', this.value)" style="flex:1.7; min-width:200px; padding:6px 10px; font-size:0.82rem;">
+                        <button type="button" onclick="removeCustomSocialPlatform(${idx})" class="btn-tbl-action btn-tbl-delete" style="padding:5px 10px;">🗑️</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addCustomSocialPlatform() {
+            const nameEl = document.getElementById('newSocialName');
+            const urlEl = document.getElementById('newSocialUrl');
+            const name = (nameEl?.value || '').trim();
+            const url = (urlEl?.value || '').trim();
+            if (!name || !url) {
+                alert('Please enter both Platform Name and URL.');
+                return;
+            }
+            const items = getCustomSocialLinks();
+            items.push({ name, url });
+            saveCustomSocialLinksToInput(items);
+            renderCustomSocialList();
+            if (nameEl) nameEl.value = '';
+            if (urlEl) urlEl.value = '';
+            updateNewSocialIconPreview();
+        }
+
+        function updateCustomSocialPlatform(idx, field, val) {
+            const items = getCustomSocialLinks();
+            if (!items[idx]) return;
+            items[idx][field] = (val || '').trim();
+            saveCustomSocialLinksToInput(items);
+            renderCustomSocialList();
+        }
+
+        function removeCustomSocialPlatform(idx) {
+            const items = getCustomSocialLinks();
+            items.splice(idx, 1);
+            saveCustomSocialLinksToInput(items);
+            renderCustomSocialList();
+        }
+
+        function clearSocialField(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.value = '';
+            el.style.borderColor = '#ef4444';
+            setTimeout(() => { el.style.borderColor = ''; }, 900);
+        }
+
+        document.addEventListener('DOMContentLoaded', renderCustomSocialList);
+
+        // Footer Quick Portal Links CRUD Builder
+        const QUICK_LINK_PRESETS = {
+            orange:  'linear-gradient(135deg, #EA580C, #C2410C)',
+            green:   'linear-gradient(135deg, #16A34A, #15803D)',
+            yellow:  'linear-gradient(135deg, #CA8A04, #A16207)',
+            blue:    'linear-gradient(135deg, #9F1239, #1D4ED8)',
+            teal:    'linear-gradient(135deg, #0D9488, #0F766E)',
+            purple:  'linear-gradient(135deg, #9333EA, #7E22CE)',
+            crimson: 'linear-gradient(135deg, #9F1239, #6B0F1A)',
+            indigo:  'linear-gradient(135deg, #4F46E5, #3730A3)'
+        };
+
+        function escapeHtmlAttr(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function getQuickLinkBg(color) {
+            if (!color) return QUICK_LINK_PRESETS.orange;
+            if (QUICK_LINK_PRESETS[color]) return QUICK_LINK_PRESETS[color];
+            if (/^#[0-9A-Fa-f]{3,8}$/.test(color)) return `linear-gradient(135deg, ${color}, ${color}dd)`;
+            return QUICK_LINK_PRESETS.orange;
+        }
+
+        function getFooterQuickLinks() {
+            const inp = document.getElementById('footerQuickLinksInput');
+            if (!inp || !inp.value) return [];
+            try {
+                const arr = JSON.parse(inp.value);
+                return Array.isArray(arr) ? arr : [];
+            } catch (e) { return []; }
+        }
+
+        function saveFooterQuickLinksToInput(items) {
+            const inp = document.getElementById('footerQuickLinksInput');
+            if (inp) inp.value = JSON.stringify(items);
+        }
+
+        function onNewQuickColorPresetChange() {
+            const preset = document.getElementById('newQuickColorPreset')?.value || 'orange';
+            const picker = document.getElementById('newQuickColorPicker');
+            if (picker) picker.style.display = (preset === 'custom') ? 'inline-block' : 'none';
+            updateNewQuickColorPreview();
+        }
+
+        function updateNewQuickColorPreview() {
+            const preset = document.getElementById('newQuickColorPreset')?.value || 'orange';
+            const picker = document.getElementById('newQuickColorPicker')?.value || '#9F1239';
+            const colorVal = (preset === 'custom') ? picker : preset;
+            const prev = document.getElementById('newQuickColorPreview');
+            if (prev) prev.style.background = getQuickLinkBg(colorVal);
+        }
+
+        function renderFooterQuickLinks() {
+            const list = document.getElementById('footerQuickLinksList');
+            if (!list) return;
+            const items = getFooterQuickLinks();
+            if (items.length === 0) {
+                list.innerHTML = '<div style="font-size:0.8rem; color:#64748b; padding:6px 0;">No quick portal links added yet.</div>';
+                return;
+            }
+            const presetOptions = [
+                ['orange', '🟠 Orange'],
+                ['green', '🟢 Green'],
+                ['yellow', '🟡 Gold / Amber'],
+                ['blue', '🔵 Rose-Blue'],
+                ['teal', '🩵 Teal'],
+                ['purple', '🟣 Purple'],
+                ['crimson', '🔴 Maroon / Crimson'],
+                ['indigo', '🟣 Indigo']
+            ];
+            list.innerHTML = items.map((item, idx) => {
+                const col = item.color || 'orange';
+                const isCustom = !QUICK_LINK_PRESETS[col];
+                const hexVal = isCustom && /^#[0-9A-Fa-f]{6}$/.test(col) ? col : '#9F1239';
+                const optsHtml = presetOptions.map(([k, lbl]) => `<option value="${k}" ${col === k ? 'selected' : ''}>${lbl}</option>`).join('')
+                    + `<option value="custom" ${isCustom ? 'selected' : ''}>🎨 Custom</option>`;
+                return `
+                <div style="background:#FFF8F9; border:1px solid #F3D5DE; border-radius:10px; padding:10px;">
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:8px; margin-bottom:8px;">
+                        <input type="text" class="form-control" value="${escapeHtmlAttr(item.label_en || '')}" placeholder="Name (EN)" onchange="updateFooterQuickLink(${idx}, 'label_en', this.value)">
+                        <input type="text" class="form-control" value="${escapeHtmlAttr(item.label_si || '')}" placeholder="නම (සිංහල)" onchange="updateFooterQuickLink(${idx}, 'label_si', this.value)">
+                        <input type="text" class="form-control" value="${escapeHtmlAttr(item.label_ta || '')}" placeholder="பெயர் (தமிழ்)" onchange="updateFooterQuickLink(${idx}, 'label_ta', this.value)">
+                        <input type="text" class="form-control" value="${escapeHtmlAttr(item.url || '')}" placeholder="https://..." onchange="updateFooterQuickLink(${idx}, 'url', this.value)">
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; padding:5px 12px; border-radius:6px; color:#fff; font-size:0.75rem; font-weight:700; background:${getQuickLinkBg(col)};">
+                            ${escapeHtmlAttr(item.label_si || item.label_en || 'Link')}
+                        </span>
+                        <select class="form-control" style="width:auto; min-width:145px;" onchange="onEditQuickColorPreset(${idx}, this.value)">
+                            ${optsHtml}
+                        </select>
+                        <input type="color" value="${hexVal}" style="width:40px; height:34px; padding:2px; border:1px solid #E5C1CB; border-radius:6px; cursor:pointer; display:${isCustom ? 'inline-block' : 'none'};" onchange="updateFooterQuickLink(${idx}, 'color', this.value)">
+                        <button type="button" onclick="removeFooterQuickLink(${idx})" style="margin-left:auto; background:#fee2e2; color:#991b1b; border:1px solid #fecaca; border-radius:8px; padding:6px 12px; cursor:pointer; font-weight:700; font-size:0.78rem;">🗑️ Delete</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function onEditQuickColorPreset(idx, val) {
+            if (val === 'custom') {
+                updateFooterQuickLink(idx, 'color', '#9F1239');
+            } else {
+                updateFooterQuickLink(idx, 'color', val);
+            }
+        }
+
+        function addFooterQuickLink() {
+            const enEl = document.getElementById('newQuickLabelEn');
+            const siEl = document.getElementById('newQuickLabelSi');
+            const taEl = document.getElementById('newQuickLabelTa');
+            const urlEl = document.getElementById('newQuickUrl');
+            const preset = document.getElementById('newQuickColorPreset')?.value || 'orange';
+            const picker = document.getElementById('newQuickColorPicker')?.value || '#9F1239';
+            const label_en = (enEl?.value || '').trim();
+            const label_si = (siEl?.value || '').trim();
+            const label_ta = (taEl?.value || '').trim();
+            const url = (urlEl?.value || '').trim() || '#';
+            if (!label_en && !label_si && !label_ta) {
+                alert('Please enter at least one link name (EN, SI, or TA).');
+                return;
+            }
+            const color = (preset === 'custom') ? picker : preset;
+            const items = getFooterQuickLinks();
+            items.push({
+                label_en: label_en || label_si || label_ta,
+                label_si: label_si || label_en || label_ta,
+                label_ta: label_ta || label_en || label_si,
+                url,
+                color
+            });
+            saveFooterQuickLinksToInput(items);
+            renderFooterQuickLinks();
+            if (enEl) enEl.value = '';
+            if (siEl) siEl.value = '';
+            if (taEl) taEl.value = '';
+            if (urlEl) urlEl.value = '';
+        }
+
+        function updateFooterQuickLink(idx, field, val) {
+            const items = getFooterQuickLinks();
+            if (!items[idx]) return;
+            items[idx][field] = (val || '').trim();
+            saveFooterQuickLinksToInput(items);
+            renderFooterQuickLinks();
+        }
+
+        function removeFooterQuickLink(idx) {
+            const items = getFooterQuickLinks();
+            items.splice(idx, 1);
+            saveFooterQuickLinksToInput(items);
+            renderFooterQuickLinks();
+        }
+
+        document.addEventListener('DOMContentLoaded', renderFooterQuickLinks);
+
+        // Divisions Page Details & Sub-Divisions CRUD Editor
+        let openDivEditorIdx = 0;
+
+        function getDivisionsDetailData() {
+            const inp = document.getElementById('divisionsDetailContentInput');
+            if (!inp || !inp.value) return [];
+            try {
+                const arr = JSON.parse(inp.value);
+                return Array.isArray(arr) ? arr : [];
+            } catch (e) { return []; }
+        }
+
+        function saveDivisionsDetailData(arr) {
+            const inp = document.getElementById('divisionsDetailContentInput');
+            if (inp) inp.value = JSON.stringify(arr);
+        }
+
+        function renderDivisionsDetailEditor() {
+            const wrap = document.getElementById('divisionsDetailEditorList');
+            if (!wrap) return;
+            const data = getDivisionsDetailData();
+            if (data.length === 0) {
+                wrap.innerHTML = '<div style="font-size:0.82rem; color:#64748b;">No department details configured. Click "+ Add Department" to create one.</div>';
+                return;
+            }
+            wrap.innerHTML = data.map((dept, dIdx) => {
+                const isOpen = (openDivEditorIdx === dIdx);
+                const titleEn = dept.title?.en || '';
+                const titleSi = dept.title?.si || '';
+                const titleTa = dept.title?.ta || '';
+                const subEn = dept.sub?.en || '';
+                const subSi = dept.sub?.si || '';
+                const subTa = dept.sub?.ta || '';
+                const introEn = dept.intro?.en || '';
+                const introSi = dept.intro?.si || '';
+                const introTa = dept.intro?.ta || '';
+                const items = Array.isArray(dept.items) ? dept.items : [];
+                const subs = Array.isArray(dept.sub_divisions) ? dept.sub_divisions : [];
+
+                const itemsHtml = items.map((it, iIdx) => `
+                    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap:6px; align-items:center; background:#fff; padding:6px 8px; border-radius:8px; border:1px solid #F3D5DE;">
+                        <input type="text" class="form-control" placeholder="Bullet (EN)" value="${escapeHtmlAttr(it.en || '')}" onchange="updateDivDirectItem(${dIdx}, ${iIdx}, 'en', this.value)">
+                        <input type="text" class="form-control" placeholder="කරුණ (සිංහල)" value="${escapeHtmlAttr(it.si || '')}" onchange="updateDivDirectItem(${dIdx}, ${iIdx}, 'si', this.value)">
+                        <input type="text" class="form-control" placeholder="விவரம் (தமிழ்)" value="${escapeHtmlAttr(it.ta || '')}" onchange="updateDivDirectItem(${dIdx}, ${iIdx}, 'ta', this.value)">
+                        <button type="button" onclick="removeDivDirectItem(${dIdx}, ${iIdx})" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; border-radius:6px; padding:6px 9px; cursor:pointer; font-weight:700;">🗑️</button>
+                    </div>
+                `).join('');
+
+                const subsHtml = subs.map((sd, sIdx) => {
+                    const sdItems = Array.isArray(sd.items) ? sd.items : [];
+                    const sdItemsHtml = sdItems.map((sit, siIdx) => `
+                        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap:6px; align-items:center; background:#fff; padding:6px 8px; border-radius:8px; border:1px solid #E2E8F0;">
+                            <input type="text" class="form-control" placeholder="Bullet (EN)" value="${escapeHtmlAttr(sit.en || '')}" onchange="updateSubDivItem(${dIdx}, ${sIdx}, ${siIdx}, 'en', this.value)">
+                            <input type="text" class="form-control" placeholder="කරුණ (සිංහල)" value="${escapeHtmlAttr(sit.si || '')}" onchange="updateSubDivItem(${dIdx}, ${sIdx}, ${siIdx}, 'si', this.value)">
+                            <input type="text" class="form-control" placeholder="விவரம் (தமிழ்)" value="${escapeHtmlAttr(sit.ta || '')}" onchange="updateSubDivItem(${dIdx}, ${sIdx}, ${siIdx}, 'ta', this.value)">
+                            <button type="button" onclick="removeSubDivItem(${dIdx}, ${sIdx}, ${siIdx})" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; border-radius:6px; padding:6px 9px; cursor:pointer; font-weight:700;">🗑️</button>
+                        </div>
+                    `).join('');
+
+                    return `
+                    <div style="background:#FFF8F9; border:1px solid #E5C1CB; border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px;">
+                        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                            <input type="text" class="form-control" style="width:65px; text-align:center;" value="${escapeHtmlAttr(sd.icon || '📌')}" placeholder="Icon" onchange="updateSubDivField(${dIdx}, ${sIdx}, 'icon', this.value)">
+                            <input type="text" class="form-control" style="flex:1; min-width:150px;" value="${escapeHtmlAttr(sd.title?.en || '')}" placeholder="Sub-Division Title (EN)" onchange="updateSubDivTitle(${dIdx}, ${sIdx}, 'en', this.value)">
+                            <input type="text" class="form-control" style="flex:1; min-width:150px;" value="${escapeHtmlAttr(sd.title?.si || '')}" placeholder="උප-අංශ නම (සිංහල)" onchange="updateSubDivTitle(${dIdx}, ${sIdx}, 'si', this.value)">
+                            <input type="text" class="form-control" style="flex:1; min-width:150px;" value="${escapeHtmlAttr(sd.title?.ta || '')}" placeholder="துணைப் பிரிவு (தமிழ்)" onchange="updateSubDivTitle(${dIdx}, ${sIdx}, 'ta', this.value)">
+                            <button type="button" onclick="removeSubDivision(${dIdx}, ${sIdx})" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; border-radius:8px; padding:6px 10px; cursor:pointer; font-weight:700; font-size:0.76rem;">🗑️ Remove Sub-Division</button>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:6px; padding-left:10px; border-left:3px solid #881337;">
+                            ${sdItemsHtml || '<div style="font-size:0.76rem; color:#64748b;">No bullet items yet.</div>'}
+                            <div>
+                                <button type="button" onclick="addSubDivItem(${dIdx}, ${sIdx})" style="background:#F3D5DE; color:#4E0D17; border:none; border-radius:6px; padding:5px 12px; cursor:pointer; font-weight:700; font-size:0.76rem;">➕ Add Bullet Point</button>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+
+                return `
+                <div style="border:1.5px solid #E5C1CB; border-radius:12px; background:#fff; overflow:hidden;">
+                    <div onclick="toggleDivEditor(${dIdx})" style="display:flex; align-items:center; justify-content:space-between; padding:11px 14px; background:#FFF5F6; cursor:pointer; gap:10px;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span style="background:#5A101B; color:#fff; font-weight:800; font-size:0.78rem; padding:4px 9px; border-radius:6px;">${escapeHtmlAttr(dept.badge || String(dIdx + 1).padStart(2, '0'))}</span>
+                            <span style="font-size:1rem;">${escapeHtmlAttr(dept.tab_icon || '🏛️')}</span>
+                            <div>
+                                <div style="font-weight:800; color:#4E0D17; font-size:0.9rem;">${escapeHtmlAttr(titleSi || titleEn || 'Department')}</div>
+                                <div style="font-size:0.74rem; color:#64748B;">${escapeHtmlAttr(titleEn)} • ${subs.length} Sub-Divisions • ${items.length} Direct Items</div>
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;" onclick="event.stopPropagation();">
+                            <button type="button" onclick="toggleDivEditor(${dIdx})" style="background:#fff; color:#4E0D17; border:1px solid #E5C1CB; border-radius:7px; padding:5px 11px; cursor:pointer; font-weight:700; font-size:0.76rem;">${isOpen ? '▲ Collapse' : '✏️ Edit'}</button>
+                            <button type="button" onclick="removeDivisionDetailBlock(${dIdx})" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; border-radius:7px; padding:5px 10px; cursor:pointer; font-weight:700; font-size:0.76rem;">🗑️</button>
+                        </div>
+                    </div>
+                    <div style="display:${isOpen ? 'flex' : 'none'}; flex-direction:column; gap:12px; padding:14px;">
+                        <div style="display:grid; grid-template-columns: 80px 80px 140px 1fr 1fr 1fr; gap:8px;">
+                            <div><label class="form-label">Badge</label><input type="text" class="form-control" value="${escapeHtmlAttr(dept.badge || '')}" onchange="updateDivField(${dIdx}, 'badge', this.value)"></div>
+                            <div><label class="form-label">Icon</label><input type="text" class="form-control" value="${escapeHtmlAttr(dept.tab_icon || '🏛️')}" onchange="updateDivField(${dIdx}, 'tab_icon', this.value)"></div>
+                            <div><label class="form-label">ID Slug</label><input type="text" class="form-control" value="${escapeHtmlAttr(dept.id || '')}" onchange="updateDivField(${dIdx}, 'id', this.value)"></div>
+                            <div><label class="form-label">Tab Name (EN)</label><input type="text" class="form-control" value="${escapeHtmlAttr(dept.tab_label?.en || '')}" onchange="updateDivNested(${dIdx}, 'tab_label', 'en', this.value)"></div>
+                            <div><label class="form-label">Tab Name (SI)</label><input type="text" class="form-control" value="${escapeHtmlAttr(dept.tab_label?.si || '')}" onchange="updateDivNested(${dIdx}, 'tab_label', 'si', this.value)"></div>
+                            <div><label class="form-label">Tab Name (TA)</label><input type="text" class="form-control" value="${escapeHtmlAttr(dept.tab_label?.ta || '')}" onchange="updateDivNested(${dIdx}, 'tab_label', 'ta', this.value)"></div>
+                        </div>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px;">
+                            <div><label class="form-label">Department Heading (EN)</label><input type="text" class="form-control" value="${escapeHtmlAttr(titleEn)}" onchange="updateDivNested(${dIdx}, 'title', 'en', this.value)"></div>
+                            <div><label class="form-label">Department Heading (සිංහල)</label><input type="text" class="form-control" value="${escapeHtmlAttr(titleSi)}" onchange="updateDivNested(${dIdx}, 'title', 'si', this.value)"></div>
+                            <div><label class="form-label">Department Heading (தமிழ்)</label><input type="text" class="form-control" value="${escapeHtmlAttr(titleTa)}" onchange="updateDivNested(${dIdx}, 'title', 'ta', this.value)"></div>
+                        </div>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px;">
+                            <div><label class="form-label">Subtitle (EN)</label><input type="text" class="form-control" value="${escapeHtmlAttr(subEn)}" onchange="updateDivNested(${dIdx}, 'sub', 'en', this.value)"></div>
+                            <div><label class="form-label">Subtitle (සිංහල)</label><input type="text" class="form-control" value="${escapeHtmlAttr(subSi)}" onchange="updateDivNested(${dIdx}, 'sub', 'si', this.value)"></div>
+                            <div><label class="form-label">Subtitle (தமிழ்)</label><input type="text" class="form-control" value="${escapeHtmlAttr(subTa)}" onchange="updateDivNested(${dIdx}, 'sub', 'ta', this.value)"></div>
+                        </div>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px;">
+                            <div><label class="form-label">Intro Description (EN)</label><input type="text" class="form-control" value="${escapeHtmlAttr(introEn)}" onchange="updateDivNested(${dIdx}, 'intro', 'en', this.value)"></div>
+                            <div><label class="form-label">Intro Description (සිංහල)</label><input type="text" class="form-control" value="${escapeHtmlAttr(introSi)}" onchange="updateDivNested(${dIdx}, 'intro', 'si', this.value)"></div>
+                            <div><label class="form-label">Intro Description (தமிழ்)</label><input type="text" class="form-control" value="${escapeHtmlAttr(introTa)}" onchange="updateDivNested(${dIdx}, 'intro', 'ta', this.value)"></div>
+                        </div>
+
+                        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:6px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span style="font-size:0.78rem; font-weight:800; color:#4E0D17;">📋 Direct Bullet Points (${items.length})</span>
+                                <button type="button" onclick="addDivDirectItem(${dIdx})" style="background:#F3D5DE; color:#4E0D17; border:none; border-radius:6px; padding:4px 10px; cursor:pointer; font-weight:700; font-size:0.75rem;">➕ Add Bullet</button>
+                            </div>
+                            ${itemsHtml || '<div style="font-size:0.75rem; color:#64748b;">No direct bullet points (uses Sub-Divisions below or add one).</div>'}
+                        </div>
+
+                        <div style="display:flex; flex-direction:column; gap:8px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span style="font-size:0.8rem; font-weight:800; color:#4E0D17;">🏢 Sub-Divisions (${subs.length})</span>
+                                <button type="button" onclick="addSubDivision(${dIdx})" style="background:#5A101B; color:#fff; border:none; border-radius:6px; padding:5px 12px; cursor:pointer; font-weight:700; font-size:0.76rem;">➕ Add Sub-Division</button>
+                            </div>
+                            ${subsHtml || '<div style="font-size:0.75rem; color:#64748b;">No sub-divisions added for this department.</div>'}
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleDivEditor(dIdx) {
+            openDivEditorIdx = (openDivEditorIdx === dIdx) ? -1 : dIdx;
+            renderDivisionsDetailEditor();
+        }
+        function updateDivField(dIdx, field, val) {
+            const data = getDivisionsDetailData();
+            if (!data[dIdx]) return;
+            data[dIdx][field] = (val || '').trim();
+            saveDivisionsDetailData(data);
+        }
+        function updateDivNested(dIdx, key, lang, val) {
+            const data = getDivisionsDetailData();
+            if (!data[dIdx]) return;
+            if (!data[dIdx][key] || typeof data[dIdx][key] !== 'object') data[dIdx][key] = {};
+            data[dIdx][key][lang] = (val || '').trim();
+            saveDivisionsDetailData(data);
+        }
+        function addDivDirectItem(dIdx) {
+            const data = getDivisionsDetailData();
+            if (!data[dIdx]) return;
+            if (!Array.isArray(data[dIdx].items)) data[dIdx].items = [];
+            data[dIdx].items.push({ en: '', si: '', ta: '' });
+            saveDivisionsDetailData(data);
+            renderDivisionsDetailEditor();
+        }
+        function updateDivDirectItem(dIdx, iIdx, lang, val) {
+            const data = getDivisionsDetailData();
+            if (!data[dIdx]?.items?.[iIdx]) return;
+            data[dIdx].items[iIdx][lang] = (val || '').trim();
+            saveDivisionsDetailData(data);
+        }
+        function removeDivDirectItem(dIdx, iIdx) {
+            const data = getDivisionsDetailData();
+            if (!data[dIdx]?.items) return;
+            data[dIdx].items.splice(iIdx, 1);
+            saveDivisionsDetailData(data);
+            renderDivisionsDetailEditor();
+        }
+        function addSubDivision(dIdx) {
+            const data = getDivisionsDetailData();
+            if (!data[dIdx]) return;
+            if (!Array.isArray(data[dIdx].sub_divisions)) data[dIdx].sub_divisions = [];
+            data[dIdx].sub_divisions.push({
+                id: 'sub-' + Date.now(),
+                icon: '📌',
+                is_license: false,
+                title: { en: 'New Sub-Division', si: 'නව උප-අංශය', ta: 'புதிய துணைப் பிரிவு' },
+                items: [{ en: '', si: '', ta: '' }]
+            });
+            saveDivisionsDetailData(data);
+            renderDivisionsDetailEditor();
+        }
+        function removeSubDivision(dIdx, sIdx) {
+            if (!confirm('Remove this sub-division?')) return;
+            const data = getDivisionsDetailData();
+            if (!data[dIdx]?.sub_divisions) return;
+            data[dIdx].sub_divisions.splice(sIdx, 1);
+            saveDivisionsDetailData(data);
+            renderDivisionsDetailEditor();
+        }
+        function updateSubDivField(dIdx, sIdx, field, val) {
+            const data = getDivisionsDetailData();
+            if (!data[dIdx]?.sub_divisions?.[sIdx]) return;
+            data[dIdx].sub_divisions[sIdx][field] = (val || '').trim();
+            saveDivisionsDetailData(data);
+        }
+        function updateSubDivTitle(dIdx, sIdx, lang, val) {
+            const data = getDivisionsDetailData();
+            if (!data[dIdx]?.sub_divisions?.[sIdx]) return;
+            if (!data[dIdx].sub_divisions[sIdx].title) data[dIdx].sub_divisions[sIdx].title = {};
+            data[dIdx].sub_divisions[sIdx].title[lang] = (val || '').trim();
+            saveDivisionsDetailData(data);
+        }
+        function addSubDivItem(dIdx, sIdx) {
+            const data = getDivisionsDetailData();
+            if (!data[dIdx]?.sub_divisions?.[sIdx]) return;
+            if (!Array.isArray(data[dIdx].sub_divisions[sIdx].items)) data[dIdx].sub_divisions[sIdx].items = [];
+            data[dIdx].sub_divisions[sIdx].items.push({ en: '', si: '', ta: '' });
+            saveDivisionsDetailData(data);
+            renderDivisionsDetailEditor();
+        }
+        function updateSubDivItem(dIdx, sIdx, siIdx, lang, val) {
+            const data = getDivisionsDetailData();
+            if (!data[dIdx]?.sub_divisions?.[sIdx]?.items?.[siIdx]) return;
+            data[dIdx].sub_divisions[sIdx].items[siIdx][lang] = (val || '').trim();
+            saveDivisionsDetailData(data);
+        }
+        function removeSubDivItem(dIdx, sIdx, siIdx) {
+            const data = getDivisionsDetailData();
+            if (!data[dIdx]?.sub_divisions?.[sIdx]?.items) return;
+            data[dIdx].sub_divisions[sIdx].items.splice(siIdx, 1);
+            saveDivisionsDetailData(data);
+            renderDivisionsDetailEditor();
+        }
+        function addDivisionDetailBlock() {
+            const data = getDivisionsDetailData();
+            const nextNum = String(data.length + 1).padStart(2, '0');
+            data.push({
+                id: 'dept-' + Date.now(),
+                badge: nextNum,
+                badge_bg: '',
+                tab_icon: '🏛️',
+                tab_label: { en: 'New Department', si: 'නව දෙපාර්තමේන්තුව', ta: 'புதிய திணைக்களம்' },
+                title: { en: 'New Department', si: 'නව දෙපාර්තමේන්තුව', ta: 'புதிய திணைக்களம்' },
+                sub: { en: 'Department overview', si: 'දෙපාර්තමේන්තු විස්තර', ta: 'திணைக்கள விவரம்' },
+                intro: { en: 'Key responsibilities:', si: 'ප්‍රධාන කාර්යයන්:', ta: 'முக்கிய பொறுப்புகள்:' },
+                items: [{ en: '', si: '', ta: '' }],
+                sub_divisions: []
+            });
+            openDivEditorIdx = data.length - 1;
+            saveDivisionsDetailData(data);
+            renderDivisionsDetailEditor();
+        }
+        function removeDivisionDetailBlock(dIdx) {
+            if (!confirm('Delete this department section from Divisions page?')) return;
+            const data = getDivisionsDetailData();
+            data.splice(dIdx, 1);
+            if (openDivEditorIdx >= data.length) openDivEditorIdx = data.length - 1;
+            saveDivisionsDetailData(data);
+            renderDivisionsDetailEditor();
+        }
+
+        document.addEventListener('DOMContentLoaded', renderDivisionsDetailEditor);
 
         // Live In-Table Inquiry Translation
         async function translateInquiry(btn, sl, tl) {
@@ -4375,9 +6464,10 @@ foreach ($division_stats as $ds) {
             return false;
         }
 
-        // Directive Real-Time Category & Search Filtering
+        // Directive Real-Time Category, Month & Search Filtering
         let currentDirectiveCat = 'all';
         let currentDirectiveSearch = '';
+        let currentDirectiveMonth = '';
 
         function filterDirectiveCategory(cat, btn) {
             currentDirectiveCat = cat.toLowerCase();
@@ -4401,10 +6491,26 @@ foreach ($division_stats as $ds) {
             filterDirectiveSearch('');
         }
 
+        function filterDirectiveMonth(val) {
+            currentDirectiveMonth = (val || '').trim();
+            const clearBtn = document.getElementById('directive-month-clear');
+            if (clearBtn) {
+                clearBtn.style.display = currentDirectiveMonth ? 'inline-block' : 'none';
+            }
+            applyDirectiveFilters();
+        }
+
+        function clearDirectiveMonth() {
+            const inp = document.getElementById('directive-month-input');
+            if (inp) inp.value = '';
+            filterDirectiveMonth('');
+        }
+
         function resetDirectiveFilters() {
             const allBtn = document.querySelector('.cat-pill-btn[onclick*="\'all\'"]');
             filterDirectiveCategory('all', allBtn);
             clearDirectiveSearch();
+            clearDirectiveMonth();
         }
 
         function applyDirectiveFilters() {
@@ -4414,6 +6520,7 @@ foreach ($division_stats as $ds) {
             rows.forEach(row => {
                 const rowCat = (row.getAttribute('data-category') || '').toLowerCase();
                 const rowSearch = (row.getAttribute('data-search') || '').toLowerCase();
+                const rowMonth = (row.getAttribute('data-month') || '').trim();
 
                 let matchCat = (currentDirectiveCat === 'all');
                 if (!matchCat) {
@@ -4433,8 +6540,9 @@ foreach ($division_stats as $ds) {
                 }
 
                 const matchSearch = !currentDirectiveSearch || rowSearch.includes(currentDirectiveSearch);
+                const matchMonth = !currentDirectiveMonth || rowMonth === currentDirectiveMonth;
 
-                if (matchCat && matchSearch) {
+                if (matchCat && matchSearch && matchMonth) {
                     row.style.display = '';
                     visibleCount++;
                 } else {
@@ -4551,9 +6659,9 @@ foreach ($division_stats as $ds) {
             if (!badge) return;
             if (isAuto) {
                 badge.innerHTML = '⚡ Auto-Generated';
-                badge.style.color = '#0284C7';
-                badge.style.background = '#E0F2FE';
-                badge.style.borderColor = '#BAE6FD';
+                badge.style.color = '#881337';
+                badge.style.background = '#FFE4E8';
+                badge.style.borderColor = '#FECDD3';
                 badge.title = 'Sequential reference number is active';
             } else {
                 badge.innerHTML = '✏️ Custom';
@@ -4592,6 +6700,73 @@ foreach ($division_stats as $ds) {
             }
         }
 
+        function syncIssueDateFromYearMonth() {
+            const yrEl = document.getElementById('directive_issue_year');
+            const moEl = document.getElementById('directive_issue_month');
+            const dtEl = document.getElementById('directive_issue_date');
+            if (!yrEl || !moEl || !dtEl) return;
+            const y = parseInt(yrEl.value, 10);
+            const m = parseInt(moEl.value, 10);
+            if (!y || !m) return;
+            const parts = (dtEl.value || '').split('-');
+            let day = parts.length === 3 ? parseInt(parts[2], 10) : 1;
+            const maxDay = new Date(y, m, 0).getDate();
+            if (!day || day < 1) day = 1;
+            if (day > maxDay) day = maxDay;
+            const mm = String(m).padStart(2, '0');
+            const dd = String(day).padStart(2, '0');
+            dtEl.value = `${y}-${mm}-${dd}`;
+            onDirectiveMetaChange();
+        }
+
+        function toggleTreasuryPrintYearMonth() {
+            const catEl = document.getElementById('directive_category');
+            const rowEl = document.getElementById('directive_year_month_row');
+            const instRowEl = document.getElementById('directive_institution_row');
+            const instSelEl = document.getElementById('directive_institution');
+            const appEl = document.getElementById('directive_applicable_input');
+            if (!catEl || !rowEl) return;
+            const isTP = (catEl.value === 'treasury_print');
+            rowEl.style.display = isTP ? 'flex' : 'none';
+            if (instRowEl) instRowEl.style.display = isTP ? 'block' : 'none';
+            if (instSelEl) instSelEl.required = isTP;
+            if (!isTP && appEl && instSelEl && instSelEl.value) {
+                instSelEl.value = '';
+                appEl.value = 'All Provincial Departments';
+            }
+            if (isTP) {
+                syncYearMonthFromIssueDate();
+            }
+        }
+
+        function syncApplicableWithInstitution(selectEl) {
+            const appEl = document.getElementById('directive_applicable_input');
+            if (!appEl || !selectEl) return;
+            const opt = selectEl.options[selectEl.selectedIndex];
+            const instName = opt ? opt.getAttribute('data-inst-name') : '';
+            if (instName) {
+                appEl.value = instName;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', toggleTreasuryPrintYearMonth);
+
+        function syncYearMonthFromIssueDate() {
+            const yrEl = document.getElementById('directive_issue_year');
+            const moEl = document.getElementById('directive_issue_month');
+            const dtEl = document.getElementById('directive_issue_date');
+            if (!yrEl || !moEl || !dtEl || !dtEl.value) return;
+            const parts = dtEl.value.split('-');
+            if (parts.length === 3) {
+                if (Array.from(yrEl.options).some(o => o.value === parts[0])) {
+                    yrEl.value = parts[0];
+                }
+                if (Array.from(moEl.options).some(o => o.value === parts[1])) {
+                    moEl.value = parts[1];
+                }
+            }
+        }
+
         // ==========================================
         // DYNAMIC DIRECTIVE CATEGORY MANAGEMENT & AUTO-TRANSLATE
         // ==========================================
@@ -4600,13 +6775,13 @@ foreach ($division_stats as $ds) {
 
         // Built-in glossary for instant offline/instant accuracy
         const CAT_DICTIONARY = {
-            'annual report': { si: 'වාර්ෂික වාර්තාව', ta: 'வருடாந்திர அறிக்கை' },
-            'annual reports': { si: 'වාර්ෂික වාර්තා', ta: 'வருடாந்திர அறிக்கைகள்' },
-            'guidelines': { si: 'මාර්ගෝපදේශ', ta: 'வழிகாட்டல்கள்' },
-            'guideline': { si: 'මාර්ගෝපදේශය', ta: 'வழிகாட்டல்' },
+            'annual report': { si: 'වාර්‍ෂික වාර්‍තාව', ta: 'வருடாந்திர அறிக்கை' },
+            'annual reports': { si: 'වාර්‍ෂික වාර්‍තා', ta: 'வருடாந்திர அறிக்கைகள்' },
+            'guidelines': { si: 'මාර්‍ගෝපදේශ', ta: 'வழிகாட்டல்கள்' },
+            'guideline': { si: 'මාර්‍ගෝපදේශය', ta: 'வழிகாட்டல்' },
             'circulars': { si: 'චක්‍රලේඛ', ta: 'சுற்றறிக்கைகள்' },
             'circular': { si: 'චක්‍රලේඛ', ta: 'சுற்றறிக்கை' },
-            'audit reports': { si: 'විගණන වාර්තා', ta: 'கணக்காய்வு அறிக்கைகள்' },
+            'audit reports': { si: 'විගණන වාර්‍තා', ta: 'கணக்காய்வு அறிக்கைகள்' },
             'audit': { si: 'විගණනය', ta: 'கணக்காய்வு' },
             'budget': { si: 'අයවැය', ta: 'வரவு செலவு திட்டம்' },
             'budget estimates': { si: 'අයවැය ඇස්තමේන්තු', ta: 'வரவு செலவு திட்ட மதிப்பீடுகள்' },
@@ -4645,7 +6820,7 @@ foreach ($division_stats as $ds) {
                 return;
             }
 
-            if (status) status.innerHTML = '<span style="color:#0284C7;">⏳ Translating in background...</span>';
+            if (status) status.innerHTML = '<span style="color:#881337;">⏳ Translating in background...</span>';
 
             clearTimeout(catTransTimer);
             catTransTimer = setTimeout(() => {
@@ -4683,7 +6858,7 @@ foreach ($division_stats as $ds) {
                 srcLang = actualLang;
             }
 
-            if (status) status.innerHTML = '<span style="color:#0284C7;">⏳ Auto-translating across languages...</span>';
+            if (status) status.innerHTML = '<span style="color:#881337;">⏳ Auto-translating across languages...</span>';
 
             const lowerKey = srcText.toLowerCase();
 
@@ -4747,7 +6922,74 @@ foreach ($division_stats as $ds) {
             }
         }
 
-        const CORE_CATEGORIES = ['circular', 'rate_book', 'form', 'gazette', 'payment', 'rti'];
+        const CORE_CATEGORIES = [];
+        let cachedCategoriesMap = {};
+
+        function formatCategoryOptionLabel(cat) {
+            const icon = (cat.icon || '📁') + ' ';
+            const lang = '<?php echo $admin_lang; ?>';
+            if (lang === 'si' && cat.name_si) return icon + cat.name_si + ' (' + cat.name + ')';
+            if (lang === 'ta' && cat.name_ta) return icon + cat.name_ta + ' (' + cat.name + ')';
+            return icon + cat.name;
+        }
+
+        function resetCategoryForm() {
+            const form = document.getElementById('formAddCategory');
+            if (form) form.reset();
+            const idEl = document.getElementById('editCatId');
+            if (idEl) idEl.value = '';
+            const keyEl = document.getElementById('newCatKey');
+            if (keyEl) {
+                keyEl.value = '';
+                keyEl.readOnly = false;
+                keyEl.style.background = '#F8FAFC';
+            }
+            const iconEl = document.getElementById('newCatIcon');
+            if (iconEl) iconEl.value = '📁';
+            const submitBtn = document.getElementById('btnSubmitCat');
+            if (submitBtn) submitBtn.innerHTML = '<span>💾</span> <span>Save Category</span>';
+            const cancelEditBtn = document.getElementById('btnCancelEditCat');
+            if (cancelEditBtn) cancelEditBtn.style.display = 'none';
+            const errBox = document.getElementById('catModalError');
+            if (errBox) errBox.style.display = 'none';
+        }
+
+        function editCategoryItem(cat) {
+            if (!cat) return;
+            const idEl = document.getElementById('editCatId');
+            const nameEl = document.getElementById('newCatName');
+            const siEl = document.getElementById('newCatNameSi');
+            const taEl = document.getElementById('newCatNameTa');
+            const iconEl = document.getElementById('newCatIcon');
+            const keyEl = document.getElementById('newCatKey');
+            const submitBtn = document.getElementById('btnSubmitCat');
+            const cancelEditBtn = document.getElementById('btnCancelEditCat');
+            const errBox = document.getElementById('catModalError');
+
+            if (errBox) errBox.style.display = 'none';
+            if (idEl) idEl.value = cat.id || '';
+            if (nameEl) nameEl.value = cat.name || '';
+            if (siEl) siEl.value = cat.name_si || '';
+            if (taEl) taEl.value = cat.name_ta || '';
+            if (iconEl) iconEl.value = cat.icon || '📁';
+            if (keyEl) {
+                keyEl.value = cat.category_key || '';
+                keyEl.readOnly = true;
+                keyEl.style.background = '#E2E8F0';
+            }
+            if (submitBtn) submitBtn.innerHTML = '<span>💾</span> <span>Update Category</span>';
+            if (cancelEditBtn) cancelEditBtn.style.display = 'inline-flex';
+            if (nameEl) nameEl.focus();
+        }
+
+        async function editSelectedCategory() {
+            const sel = document.getElementById('directive_category');
+            const catKey = sel ? sel.value : '';
+            await openAddCategoryModal();
+            if (catKey && cachedCategoriesMap[catKey]) {
+                editCategoryItem(cachedCategoriesMap[catKey]);
+            }
+        }
 
         function updateDeleteBtnVisibility() {
             const sel = document.getElementById('directive_category');
@@ -4762,16 +7004,15 @@ foreach ($division_stats as $ds) {
             }
         }
 
-        function openAddCategoryModal() {
-            const errBox = document.getElementById('catModalError');
-            if (errBox) errBox.style.display = 'none';
+        async function openAddCategoryModal() {
+            resetCategoryForm();
             const status = document.getElementById('catTransStatus');
             if (status) status.innerHTML = 'ඕනෑම භාෂාවකින් ටයිප් කරන්න - අනිත් භාෂාවලට Auto-Translate වේ';
             openModal('modal-add-category');
-            renderExistingCategoriesList();
+            await renderExistingCategoriesList();
             setTimeout(() => {
                 const inp = document.getElementById('newCatName');
-                if (inp) inp.focus();
+                if (inp && !document.getElementById('editCatId').value) inp.focus();
             }, 100);
         }
 
@@ -4787,6 +7028,9 @@ foreach ($division_stats as $ds) {
                 }
             }
             updateDeleteBtnVisibility();
+            if (typeof toggleTreasuryPrintYearMonth === 'function') {
+                toggleTreasuryPrintYearMonth();
+            }
         }
 
         async function deleteSelectedCategory() {
@@ -4857,34 +7101,49 @@ foreach ($division_stats as $ds) {
                 const data = await res.json();
                 if (data.success && data.categories) {
                     listContainer.innerHTML = '';
+                    cachedCategoriesMap = {};
                     data.categories.forEach(cat => {
+                        cachedCategoriesMap[cat.category_key] = cat;
                         const isCore = CORE_CATEGORIES.includes(cat.category_key);
                         const row = document.createElement('div');
-                        row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; padding:6px 10px; background:#fff; border:1px solid #E2E8F0; border-radius:6px; font-size:0.80rem;';
+                        row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 10px; background:#fff; border:1px solid #E2E8F0; border-radius:6px; font-size:0.80rem;';
                         
                         const label = document.createElement('span');
-                        label.style.cssText = 'display:flex; align-items:center; gap:6px; font-weight:600; color:#334155;';
+                        label.style.cssText = 'display:flex; align-items:center; gap:6px; font-weight:600; color:#334155; min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
                         label.innerHTML = `<span>${cat.icon || '📁'}</span> <span>${cat.name}</span> <span style="font-size:0.70rem; color:#94A3B8; font-weight:400;">(${cat.category_key})</span>`;
                         
                         row.appendChild(label);
 
+                        const actionsWrap = document.createElement('div');
+                        actionsWrap.style.cssText = 'display:inline-flex; align-items:center; gap:5px; flex-shrink:0;';
+
+                        const editBtn = document.createElement('button');
+                        editBtn.type = 'button';
+                        editBtn.style.cssText = 'background:#FEF3C7; color:#B45309; border:1px solid #FCD34D; border-radius:4px; padding:3px 8px; font-size:0.72rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:3px; transition:all 0.2s;';
+                        editBtn.innerHTML = '✏️ Edit';
+                        editBtn.onclick = function() {
+                            editCategoryItem(cat);
+                        };
+                        actionsWrap.appendChild(editBtn);
+
                         if (isCore) {
                             const badge = document.createElement('span');
-                            badge.style.cssText = 'font-size:0.68rem; font-weight:700; color:#64748B; background:#F1F5F9; padding:2px 6px; border-radius:4px;';
-                            badge.textContent = '🔒 System Default';
-                            row.appendChild(badge);
+                            badge.style.cssText = 'font-size:0.68rem; font-weight:700; color:#64748B; background:#F1F5F9; padding:3px 6px; border-radius:4px;';
+                            badge.textContent = '🔒 Core';
+                            actionsWrap.appendChild(badge);
                         } else {
                             const delBtn = document.createElement('button');
                             delBtn.type = 'button';
-                            delBtn.style.cssText = 'background:#FEE2E2; color:#DC2626; border:1px solid #FCA5A5; border-radius:4px; padding:3px 8px; font-size:0.72rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; transition:all 0.2s;';
+                            delBtn.style.cssText = 'background:#FEE2E2; color:#DC2626; border:1px solid #FCA5A5; border-radius:4px; padding:3px 8px; font-size:0.72rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:3px; transition:all 0.2s;';
                             delBtn.innerHTML = '🗑️ Delete';
                             delBtn.onclick = function() {
                                 if (confirm(`"${cat.name}" category එක Delete කරන්නද?\n\nDelete category "${cat.name}"?`)) {
                                     executeCategoryDelete(cat.category_key);
                                 }
                             };
-                            row.appendChild(delBtn);
+                            actionsWrap.appendChild(delBtn);
                         }
+                        row.appendChild(actionsWrap);
                         listContainer.appendChild(row);
                     });
                 }
@@ -4935,8 +7194,7 @@ foreach ($division_stats as $ds) {
                                 selectEl.appendChild(opt);
                             }
                         }
-                        const labelText = `${cat.icon || '📁'} ${cat.name}`;
-                        opt.textContent = labelText;
+                        opt.textContent = formatCategoryOptionLabel(cat);
                         selectEl.value = cat.category_key;
                         selectEl.setAttribute('data-prev-val', cat.category_key);
                         if (typeof onDirectiveMetaChange === 'function') {
@@ -4945,22 +7203,31 @@ foreach ($division_stats as $ds) {
                         updateDeleteBtnVisibility();
                     }
 
-                    // Dynamically add button to admin category filter bar if present
+                    // Dynamically add or update button in admin category filter bar if present
                     const filterWrap = document.querySelector('.category-pills-wrap');
-                    if (filterWrap && !filterWrap.querySelector(`button[onclick*="'${cat.category_key}'"]`)) {
-                        const newBtn = document.createElement('button');
-                        newBtn.type = 'button';
-                        newBtn.className = 'cat-pill-btn';
-                        newBtn.setAttribute('onclick', `filterDirectiveCategory('${cat.category_key}', this)`);
-                        newBtn.innerHTML = `<span>${cat.icon || '📁'} ${cat.name}</span> <span class="cat-pill-badge">0</span>`;
-                        filterWrap.appendChild(newBtn);
+                    if (filterWrap) {
+                        const existingBtn = filterWrap.querySelector(`button[onclick*="'${cat.category_key}'"]`);
+                        if (existingBtn) {
+                            const labelSpan = existingBtn.querySelector('span:first-child');
+                            if (labelSpan) {
+                                const lang = '<?php echo $admin_lang; ?>';
+                                const pillTitle = (lang === 'si' && cat.name_si) ? cat.name_si : ((lang === 'ta' && cat.name_ta) ? cat.name_ta : cat.name);
+                                labelSpan.textContent = `${cat.icon || '📁'} ${pillTitle}`;
+                            }
+                        } else {
+                            const newBtn = document.createElement('button');
+                            newBtn.type = 'button';
+                            newBtn.className = 'cat-pill-btn';
+                            newBtn.setAttribute('onclick', `filterDirectiveCategory('${cat.category_key}', this)`);
+                            newBtn.innerHTML = `<span>${cat.icon || '📁'} ${cat.name}</span> <span class="cat-pill-badge">0</span>`;
+                            filterWrap.appendChild(newBtn);
+                        }
                     }
 
-                    renderExistingCategoriesList();
+                    await renderExistingCategoriesList();
+                    resetCategoryForm();
                     closeModal('modal-add-category');
-                    form.reset();
-                    document.getElementById('newCatIcon').value = '📁';
-                    showToastNotify(`Category "${cat.name}" added successfully!`);
+                    showToastNotify(data.updated ? `Category "${cat.name}" updated successfully!` : `Category "${cat.name}" added successfully!`);
                 } else {
                     if (errBox) {
                         errBox.textContent = data.message || 'Error saving category.';

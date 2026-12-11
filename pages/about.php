@@ -45,7 +45,7 @@
                 </div>
             </div>
             <div class="nwp-vm-body">
-                <div class="nwp-vm-quote"><?php echo $lang === 'en' ? '"An Optimum Financial Management, a Developed Province."' : ($lang === 'ta' ? '"உகந்த நிதி முகாமைத்துவம், அபிவிருத்தியடைந்த மாகாணம்."' : '"ප්‍රශස්ත මූල්‍ය කළමනාකරණයක්, සංවර්ධිත පළාතක්."'); ?></div>
+                <div class="nwp-vm-quote"><?php echo $lang === 'en' ? '"An Optimum Financial Management, a Developed Province."' : ($lang === 'ta' ? '"உகந்த நிதி முகாமைத்துவம், அபிவிருத்தியடைந்த மாகாணம்."' : '"ප්‍රශස්ත මූල්‍ය කළමනාකරණයක්, සංවර්‍ධිත පළාතක්."'); ?></div>
                 <p class="nwp-vm-desc"><?php echo $lang === 'en' ? 'Ensuring high quality, reliable, and equitable public financial services for all citizens in the North Western Province.' : ($lang === 'ta' ? 'வடமேல் மாகாணத்தின் அனைத்துக் குடிமக்களுக்கும் தரமான மற்றும் சமத்துவமான பொது நிதிச் சேவையை உறுதி செய்தல்.' : 'වයඹ පළාතේ සියලුම පුරවැසියන් උදෙසා ගුණාත්මක සහ සාධාරණ රාජ්‍ය මූල්‍ය සේවාවක් තහවුරු කිරීම.'); ?></p>
             </div>
         </div>

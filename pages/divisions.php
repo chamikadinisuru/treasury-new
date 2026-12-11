@@ -3,6 +3,27 @@
  * Divisions Page Template - Trilingual Supported
  */
 $lang = get_current_lang();
+$div_details = function_exists('get_divisions_detail_data') ? get_divisions_detail_data() : [];
+$div_live_hash = md5(json_encode($div_details) . '|' . $lang);
+$extra_divisions = [];
+try {
+    $db_div = isset($db) && $db instanceof PDO ? $db : get_db_connection();
+    $extra_divisions = $db_div->query("SELECT * FROM treasury_divisions WHERE link NOT IN ('divisions.php#budget', 'divisions.php#revenue', 'divisions.php#accounts') ORDER BY division_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($extra_divisions as &$ed_item) {
+        $slug = 'div-' . (int)$ed_item['id'];
+        if (!empty($ed_item['link']) && strpos($ed_item['link'], '#') !== false) {
+            $h = trim(substr($ed_item['link'], strpos($ed_item['link'], '#') + 1));
+            if ($h !== '') $slug = preg_replace('/[^a-zA-Z0-9_-]/', '', $h);
+        }
+        $ed_item['_slug'] = $slug;
+    }
+    unset($ed_item);
+} catch (Throwable $e) {}
+$total_div_count = count($div_details) + count($extra_divisions);
+$div_loc = function($arr, $lang) {
+    if (!is_array($arr)) return (string)$arr;
+    return (string)($arr[$lang] ?? ($arr['en'] ?? ($arr['si'] ?? ($arr['ta'] ?? ''))));
+};
 ?>
 
 <!-- MODERN GLASS BANNER -->
@@ -14,25 +35,27 @@ $lang = get_current_lang();
     </div>
 </div>
 
-<div class="nwp-inner-container">
+<div class="nwp-inner-container" id="nwp-divisions-live-container" data-live-hash="<?php echo htmlspecialchars($div_live_hash); ?>">
 
     <!-- Division Filter: Desktop Tabs -->
     <div class="division-tabs-bar">
         <button type="button" class="div-tab-pill active" id="tab-all" onclick="filterDivisionView('all', this)">
             <span>🏛️</span> <span><?php echo $lang === 'en' ? 'All Divisions' : ($lang === 'ta' ? 'அனைத்து பிரிவுகள்' : 'සියලු අංශ'); ?></span>
         </button>
-        <button type="button" class="div-tab-pill" id="tab-budget" onclick="filterDivisionView('budget', this)">
-            <span>📊</span> <span><?php echo $lang === 'en' ? 'Budget Department' : ($lang === 'ta' ? 'வரவுசெலவுத் திட்டம்' : 'අයවැය දෙපාර්තමේන්තුව'); ?></span>
+        <?php foreach ($div_details as $dd):
+            $dd_id = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($dd['id'] ?? 'div'));
+            $dd_tab_icon = (string)($dd['tab_icon'] ?? '🏛️');
+            $dd_tab_lbl = $div_loc($dd['tab_label'] ?? ($dd['title'] ?? ''), $lang);
+        ?>
+        <button type="button" class="div-tab-pill" id="tab-<?php echo htmlspecialchars($dd_id); ?>" onclick="filterDivisionView('<?php echo htmlspecialchars($dd_id); ?>', this)">
+            <span><?php echo htmlspecialchars($dd_tab_icon); ?></span> <span><?php echo htmlspecialchars($dd_tab_lbl); ?></span>
         </button>
-        <button type="button" class="div-tab-pill" id="tab-revenue" onclick="filterDivisionView('revenue', this)">
-            <span>💰</span> <span><?php echo $lang === 'en' ? 'Finance & Revenue' : ($lang === 'ta' ? 'நிதி மற்றும் வருமானம்' : 'මුදල් හා ආදායම්'); ?></span>
+        <?php endforeach; ?>
+        <?php foreach ($extra_divisions as $ed): ?>
+        <button type="button" class="div-tab-pill" id="tab-<?php echo htmlspecialchars($ed['_slug']); ?>" onclick="filterDivisionView('<?php echo htmlspecialchars($ed['_slug']); ?>', this)">
+            <span><?php echo htmlspecialchars($ed['icon'] ?: '🏛️'); ?></span> <span><?php echo htmlspecialchars($ed['title']); ?></span>
         </button>
-        <button type="button" class="div-tab-pill" id="tab-accounts" onclick="filterDivisionView('accounts', this)">
-            <span>📑</span> <span><?php echo $lang === 'en' ? 'Accounts & Payments' : ($lang === 'ta' ? 'கணக்குகள் & கொடுப்பனவுகள்' : 'ගිණුම් හා ගෙවීම්'); ?></span>
-        </button>
-        <button type="button" class="div-tab-pill" id="tab-audit" onclick="filterDivisionView('audit', this)">
-            <span>🛡️</span> <span><?php echo $lang === 'en' ? 'Internal Audit' : ($lang === 'ta' ? 'உள் தணிக்கை' : 'අභ්‍යන්තර විගණන'); ?></span>
-        </button>
+        <?php endforeach; ?>
     </div>
 
     <!-- Mobile Division Filter: Ultra-clean Custom Floating Glass Dropdown -->
@@ -56,7 +79,7 @@ $lang = get_current_lang();
             <div class="nwp-custom-dd-menu" id="divDropdownMenu" role="listbox">
                 <div class="nwp-custom-dd-header">
                     <span class="nwp-custom-dd-title"><?php echo $lang === 'en' ? 'Select Division' : ($lang === 'ta' ? 'பிரிவை தெரிவுசெய்க' : 'අංශය තෝරන්න'); ?></span>
-                    <span class="nwp-custom-dd-count">5 <?php echo $lang === 'en' ? 'Divisions' : ($lang === 'ta' ? 'பிரிவுகள்' : 'අංශ'); ?></span>
+                    <span class="nwp-custom-dd-count"><?php echo $total_div_count; ?> <?php echo $lang === 'en' ? 'Divisions' : ($lang === 'ta' ? 'பிரிவுகள்' : 'අංශ'); ?></span>
                 </div>
                 <div class="nwp-custom-dd-items">
                     <div class="nwp-custom-dd-item active" data-dept="all" role="option" aria-selected="true" onclick="filterDivisionView('all')">
@@ -69,201 +92,121 @@ $lang = get_current_lang();
                         <span class="nwp-dd-item-check">✓</span>
                     </div>
 
-                    <div class="nwp-custom-dd-item" data-dept="budget" role="option" aria-selected="false" onclick="filterDivisionView('budget')">
+                    <?php foreach ($div_details as $dd):
+                        $dd_id = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($dd['id'] ?? 'div'));
+                        $dd_tab_icon = (string)($dd['tab_icon'] ?? '🏛️');
+                        $dd_tab_lbl = $div_loc($dd['tab_label'] ?? ($dd['title'] ?? ''), $lang);
+                    ?>
+                    <div class="nwp-custom-dd-item" data-dept="<?php echo htmlspecialchars($dd_id); ?>" role="option" aria-selected="false" onclick="filterDivisionView('<?php echo htmlspecialchars($dd_id); ?>')">
                         <div class="nwp-dd-item-left">
-                            <span class="nwp-dd-item-icon">📊</span>
+                            <span class="nwp-dd-item-icon"><?php echo htmlspecialchars($dd_tab_icon); ?></span>
                             <div class="nwp-dd-item-meta">
-                                <span class="nwp-dd-item-title"><?php echo $lang === 'en' ? 'Budget Department' : ($lang === 'ta' ? 'வரவுசெலவுத் திட்டம்' : 'අයවැය දෙපාර්තමේන්තුව'); ?></span>
+                                <span class="nwp-dd-item-title"><?php echo htmlspecialchars($dd_tab_lbl); ?></span>
                             </div>
                         </div>
                         <span class="nwp-dd-item-check">✓</span>
                     </div>
-
-                    <div class="nwp-custom-dd-item" data-dept="revenue" role="option" aria-selected="false" onclick="filterDivisionView('revenue')">
+                    <?php endforeach; ?>
+                    <?php foreach ($extra_divisions as $ed): ?>
+                    <div class="nwp-custom-dd-item" data-dept="<?php echo htmlspecialchars($ed['_slug']); ?>" role="option" aria-selected="false" onclick="filterDivisionView('<?php echo htmlspecialchars($ed['_slug']); ?>')">
                         <div class="nwp-dd-item-left">
-                            <span class="nwp-dd-item-icon">💰</span>
+                            <span class="nwp-dd-item-icon"><?php echo htmlspecialchars($ed['icon'] ?: '🏛️'); ?></span>
                             <div class="nwp-dd-item-meta">
-                                <span class="nwp-dd-item-title"><?php echo $lang === 'en' ? 'Finance & Revenue' : ($lang === 'ta' ? 'நிதி மற்றும் வருமானம்' : 'මුදල් හා ආදායම්'); ?></span>
+                                <span class="nwp-dd-item-title"><?php echo htmlspecialchars($ed['title']); ?></span>
                             </div>
                         </div>
                         <span class="nwp-dd-item-check">✓</span>
                     </div>
-
-                    <div class="nwp-custom-dd-item" data-dept="accounts" role="option" aria-selected="false" onclick="filterDivisionView('accounts')">
-                        <div class="nwp-dd-item-left">
-                            <span class="nwp-dd-item-icon">📑</span>
-                            <div class="nwp-dd-item-meta">
-                                <span class="nwp-dd-item-title"><?php echo $lang === 'en' ? 'Accounts & Payments' : ($lang === 'ta' ? 'கணக்குகள் & கொடுப்பனவுகள்' : 'ගිණුම් හා ගෙවීම්'); ?></span>
-                            </div>
-                        </div>
-                        <span class="nwp-dd-item-check">✓</span>
-                    </div>
-
-                    <div class="nwp-custom-dd-item" data-dept="audit" role="option" aria-selected="false" onclick="filterDivisionView('audit')">
-                        <div class="nwp-dd-item-left">
-                            <span class="nwp-dd-item-icon">🛡️</span>
-                            <div class="nwp-dd-item-meta">
-                                <span class="nwp-dd-item-title"><?php echo $lang === 'en' ? 'Internal Audit' : ($lang === 'ta' ? 'உள் தணிக்கை' : 'අභ්‍යන්තර විගණන'); ?></span>
-                            </div>
-                        </div>
-                        <span class="nwp-dd-item-check">✓</span>
-                    </div>
+                    <?php endforeach; ?>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Division 1: Budget Department -->
-    <div id="budget" class="nwp-division-block">
+    <?php foreach ($div_details as $d_idx => $dd):
+        $dd_id = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($dd['id'] ?? ('div-' . $d_idx)));
+        $dd_badge = trim((string)($dd['badge'] ?? '')) ?: str_pad((string)($d_idx + 1), 2, '0', STR_PAD_LEFT);
+        $dd_badge_bg = trim((string)($dd['badge_bg'] ?? ''));
+        $dd_title = $div_loc($dd['title'] ?? '', $lang);
+        $dd_sub = $div_loc($dd['sub'] ?? '', $lang);
+        $dd_intro = $div_loc($dd['intro'] ?? '', $lang);
+        $dd_items = is_array($dd['items'] ?? null) ? $dd['items'] : [];
+        $dd_subs = is_array($dd['sub_divisions'] ?? null) ? $dd['sub_divisions'] : [];
+    ?>
+    <div id="<?php echo htmlspecialchars($dd_id); ?>" class="nwp-division-block">
         <div class="nwp-div-header">
-            <div class="nwp-div-badge">01</div>
+            <div class="nwp-div-badge"<?php echo $dd_badge_bg !== '' ? ' style="background: ' . htmlspecialchars($dd_badge_bg) . ';"' : ''; ?>><?php echo htmlspecialchars($dd_badge); ?></div>
             <div>
-                <h2 class="nwp-div-heading"><?php echo $lang === 'en' ? 'Budget Department' : ($lang === 'ta' ? 'வரவுசெலவுத் திட்டத் திணைக்களம்' : 'අයවැය දෙපාර්තමේන්තුව'); ?></h2>
-                <div class="nwp-div-sub"><?php echo $lang === 'en' ? 'Annual estimates, appropriation statutes & resource allocation' : ($lang === 'ta' ? 'வருடாந்த மதிப்பீடுகள் மற்றும் நிதி ஒதுக்கீடுகள்' : 'වාර්ෂික ඇස්තමේන්තු, විසර්ජන ප්‍රඥප්ති හා ප්‍රතිපාදන කළමනාකරණය'); ?></div>
+                <h2 class="nwp-div-heading"><?php echo htmlspecialchars($dd_title); ?></h2>
+                <?php if ($dd_sub !== ''): ?>
+                <div class="nwp-div-sub"><?php echo htmlspecialchars($dd_sub); ?></div>
+                <?php endif; ?>
             </div>
         </div>
         <div class="nwp-div-content">
-            <p style="margin-bottom: 14px; font-weight: 500;">
-                <?php echo $lang === 'en' 
-                    ? 'The Budget Division prepares and implements the annual financial plan of the North Western Provincial Council. Key responsibilities include:' 
-                    : ($lang === 'ta' ? 'வரவுசெலவுத் திட்டப் பிரிவு வடமேல் மாகாண சபையின் வருடாந்த நிதித் திட்டத்தை தயாரித்து செயல்படுத்துகிறது:' : 'අයවැය අංශය මගින් වයඹ පළාත් සභාවේ වාර්ෂික මූල්‍ය සැලැස්ම සකස් කිරීම හා ක්‍රියාත්මක කිරීම සිදු කෙරේ. මෙහි ප්‍රධාන කාර්යයන්:'); ?>
+            <?php if ($dd_intro !== ''): ?>
+            <p style="margin-bottom: <?php echo count($dd_subs) > 0 ? '18px' : '14px'; ?>; font-weight: 500;">
+                <?php echo htmlspecialchars($dd_intro); ?>
             </p>
-            <ul class="nwp-styled-list">
-                <?php if ($lang === 'en'): ?>
-                    <li>Calling, analyzing, and synthesizing annual budget estimates of provincial ministries and departments.</li>
-                    <li>Drafting the Annual Appropriation Statute and facilitating its submission to the Provincial Council.</li>
-                    <li>Investigating and granting approvals for supplementary estimates and resource reallocations (Virement Procedure).</li>
-                    <li>Determining recurrent and capital expenditures and managing fund allocations.</li>
-                    <li>Budget monitoring, fiscal data compilation, analysis, and inter-departmental budget discussions.</li>
-                    <li>Aligning budgetary plans with national policy priorities and macroeconomic guidelines.</li>
-                <?php elseif ($lang === 'ta'): ?>
-                    <li>மாகாண அமைச்சுக்கள் மற்றும் திணைக்களங்களின் வருடாந்த வரவுசெலவுத் திட்ட மதிப்பீடுகளைப் பெறுதல் மற்றும் தொகுத்தல்.</li>
-                    <li>வருடாந்த ஒதுக்கீட்டுச் சட்டத்தை வரைந்து மாகாண சபைக்கு சமர்ப்பித்தல்.</li>
-                    <li>மேலதிக மதிப்பீடுகள் மற்றும் நிதிப் பரிமாற்றங்களை ஆய்வு செய்து ஒப்புதல் அளித்தல்.</li>
-                    <li>மீளும் மற்றும் மூலதனச் செலவினங்களைத் தீர்மானித்தல் மற்றும் நிதியை நிர்வகித்தல்.</li>
-                    <li>வரவுசெலவுத் திட்ட தரவு சேகரிப்பு, பகுப்பாய்வு மற்றும் வரவுசெலவுத் திட்டக் குழுக்கள்.</li>
-                <?php else: ?>
-                    <li>පළාත් අමාත්‍යාංශ හා දෙපාර්තමේන්තුවල වාර්ෂික අයවැය ඇස්තමේන්තු කැඳවීම, විශ්ලේෂණය හා සම්පාදනය.</li>
-                    <li>වාර්ෂික විසර්ජන ප්‍රඥප්තිය කෙටුම්පත් කිරීම හා ගරු පළාත් සභාව වෙත ඉදිරිපත් කිරීමට කටයුතු සම්පාදනය.</li>
-                    <li>පරිපූරක ඇස්තමේන්තු හා ප්‍රතිපාදන මාරු කිරීම් (Virement Procedure) විමර්ශනය හා අනුමැතිය ලබාදීම.</li>
-                    <li>පුනරාවර්තන හා ප්‍රාග්ධන වියදම් තීරණය කිරීම හා මුදල් වෙන්කිරීම් කළමනාකරණය.</li>
-                    <li>අයවැය කළමනාකරණය හා පාලනය, අයවැය දත්ත රැස් කිරීම හා විශ්ලේෂණය.</li>
-                    <li>ජාතික ප්‍රතිපත්ති ප්‍රමුඛතා හා සැළසුම් තොරතුරු තබා ගැනීම.</li>
-                <?php endif; ?>
-            </ul>
-        </div>
-    </div>
+            <?php endif; ?>
 
-    <!-- Division 2: Finance & Revenue Department -->
-    <div id="revenue" class="nwp-division-block">
-        <div class="nwp-div-header">
-            <div class="nwp-div-badge" style="background: var(--secondary-blue);">02</div>
-            <div>
-                <h2 class="nwp-div-heading"><?php echo $lang === 'en' ? 'Finance & Revenue Department' : ($lang === 'ta' ? 'நிதி மற்றும் வருமான திணைக்களம்' : 'මුදල් හා ආදායම් දෙපාර්තමේන්තුව'); ?></h2>
-                <div class="nwp-div-sub"><?php echo $lang === 'en' ? 'Provincial revenue collection, treasury banking & cash flow management' : ($lang === 'ta' ? 'மாகாண வருவாய் சேகரிப்பு மற்றும் பண முகாமைத்துவம்' : 'පළාත් ආදායම් එකතුකිරීම්, බැංකු ගිණුම් හා මුදල් ලැබීම් පාලනය'); ?></div>
-            </div>
-        </div>
-        <div class="nwp-div-content">
-            <p style="margin-bottom: 14px; font-weight: 500;">
-                <?php echo $lang === 'en' 
-                    ? 'Maximizing provincial revenues and managing daily treasury disbursements and bank operations:' 
-                    : ($lang === 'ta' ? 'மாகாண சபைக்கு வர வேண்டிய வருவாயை அதிகரிப்பதும் பணப்புழக்கத்தை நிர்வகிப்பதும் இதன் முக்கிய பொறுப்பாகும்:' : 'පළාත් සභාවට අයවිය යුතු ආදායම් උපරිම කරගැනීම සහ දෛනික මුදල් ලැබීම් කළමනාකරණය කිරීම මෙම අංශයේ මූලික වගකීමයි:'); ?>
-            </p>
+            <?php if (count($dd_items) > 0): ?>
             <ul class="nwp-styled-list">
-                <?php if ($lang === 'en'): ?>
-                    <li>Supervision and monitoring of deed fees, court fines, stamp duty, and provincial tax revenues.</li>
-                    <li>Treasury principal bank account operations and daily cash-flow management.</li>
-                    <li>Revenue forecasting and formulation of revenue policy reforms.</li>
-                    <li>Monthly performance review of provincial revenue collecting officers.</li>
-                    <li>Formulation and revision of financial rules and delegated authorities.</li>
-                <?php elseif ($lang === 'ta'): ?>
-                    <li>பத்திரக் கட்டணங்கள், நீதிமன்ற அபராதங்கள் மற்றும் முத்திரை வரிகள் போன்ற வருவாயை மேற்பார்வையிடல்.</li>
-                    <li>திறைசேரி பிரதான வங்கிக் கணக்கு நடவடிக்கைகள் மற்றும் பணப்புழக்க முகாமைத்துவம்.</li>
-                    <li>வருவாய் மதிப்பீடுகள் மற்றும் வருவாய் அறிக்கைகளைத் தயாரித்தல்.</li>
-                    <li>வருவாய் சேகரிக்கும் அதிகாரிகளின் மாதாந்த முன்னேற்றத்தை மதிப்பாய்வு செய்தல்.</li>
-                <?php else: ?>
-                    <li>ඔප්පු ගාස්තු, උසාවි දඩ හා වෙනත් පළාත් බදු ආදායම් එකතු කිරීම අධීක්ෂණය.</li>
-                    <li>භාණ්ඩාගාර ප්‍රධාන බැංකු ගිණුම් මෙහෙයුම් හා දෛනික මුදල් ප්‍රවාහ කළමනාකරණය.</li>
-                    <li>පළාත් ආදායම් පුරෝකථනය හා ආදායම් ප්‍රතිපත්ති සංශෝධන යෝජනා සකස් කිරීම.</li>
-                    <li>ආදායම් එකතුකරන නිලධාරීන්ගේ මාසික ප්‍රගතිය සමාලෝචනය කිරීම.</li>
-                    <li>මූල්‍ය රීති පැනවීම හා සංශෝධනය.</li>
-                <?php endif; ?>
+                <?php foreach ($dd_items as $item):
+                    $it_text = $div_loc($item, $lang);
+                    if ($it_text === '') continue;
+                ?>
+                    <li><?php echo htmlspecialchars($it_text); ?></li>
+                <?php endforeach; ?>
             </ul>
-        </div>
-    </div>
+            <?php endif; ?>
 
-    <!-- Division 3: Accounts & Payments Department -->
-    <div id="accounts" class="nwp-division-block">
-        <div class="nwp-div-header">
-            <div class="nwp-div-badge" style="background: var(--gov-maroon);">03</div>
-            <div>
-                <h2 class="nwp-div-heading"><?php echo $lang === 'en' ? 'Accounts & Payments Department' : ($lang === 'ta' ? 'கணக்குகள் மற்றும் கொடுப்பனவுகள் திணைக்களம்' : 'ගිණුම් හා ගෙවීම් දෙපාර්තමේන්තුව'); ?></h2>
-                <div class="nwp-div-sub"><?php echo $lang === 'en' ? 'Annual financial statements, monthly summaries & provincial payments' : ($lang === 'ta' ? 'வருடாந்த நிதி அறிக்கைகள் மற்றும் கொடுப்பனவுகள்' : 'වාර්ෂික මූල්‍ය ප්‍රකාශන, මාසික ගිණුම් සාරාංශ හා ගෙවීම්'); ?></div>
+            <?php if (count($dd_subs) > 0): ?>
+            <div class="nwp-sub-divisions-grid">
+                <?php foreach ($dd_subs as $s_idx => $sub):
+                    $sub_id = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($sub['id'] ?? ($dd_id . '-sub-' . $s_idx)));
+                    $sub_icon = (string)($sub['icon'] ?? '📌');
+                    $sub_title = $div_loc($sub['title'] ?? '', $lang);
+                    $sub_items = is_array($sub['items'] ?? null) ? $sub['items'] : [];
+                    $is_lic = !empty($sub['is_license']);
+                ?>
+                <div id="<?php echo htmlspecialchars($sub_id); ?>" class="nwp-sub-division-card<?php echo $is_lic ? ' is-license' : ''; ?>">
+                    <div class="nwp-sub-division-header">
+                        <span class="nwp-sub-division-icon"><?php echo htmlspecialchars($sub_icon); ?></span>
+                        <h3 class="nwp-sub-division-title"><?php echo htmlspecialchars($sub_title); ?></h3>
+                    </div>
+                    <ul class="nwp-styled-list">
+                        <?php foreach ($sub_items as $sitem):
+                            $sit_text = $div_loc($sitem, $lang);
+                            if ($sit_text === '') continue;
+                        ?>
+                            <li><?php echo htmlspecialchars($sit_text); ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+                <?php endforeach; ?>
             </div>
-        </div>
-        <div class="nwp-div-content">
-            <p style="margin-bottom: 14px; font-weight: 500;">
-                <?php echo $lang === 'en' 
-                    ? 'Maintaining comprehensive provincial accounts in strict adherence to public sector accounting standards:' 
-                    : ($lang === 'ta' ? 'பொதுத்துறை கணக்கியல் தரநிலைகளுக்கு ஏற்ப மாகாணத்தின் அனைத்துக் கணக்குகளையும் பேணுதல்:' : 'රාජ්‍ය ගිණුම්කරණ ප්‍රමිතීන්ට අනුකූලව පළාතේ සමස්ත ගිණුම් නිසි පරිදි පවත්වා ගැනීම මෙම අංශය මගින් සිදු කරයි:'); ?>
-            </p>
-            <ul class="nwp-styled-list">
-                <?php if ($lang === 'en'): ?>
-                    <li>Preparation and submission of Annual Financial Statements of the NWPC to the Auditor General.</li>
-                    <li>Preparation of monthly accounting summaries and forwarding to the General Treasury of Sri Lanka.</li>
-                    <li>Advance accounts administration, staff loans, and public deposit accounts reconciliation.</li>
-                    <li>Parliamentary and Provincial Public Accounts Committee (COPA) reporting.</li>
-                    <li><strong>Provincial Motor Traffic Division:</strong> Issuance of Motor Vehicle Revenue Licenses and online e-Revenue licensing services.</li>
-                <?php elseif ($lang === 'ta'): ?>
-                    <li>வருடாந்த இறுதி நிதி அறிக்கைகளைத் தயாரித்து கணக்காய்வாளர் நாயகத்திற்கு சமர்ப்பித்தல்.</li>
-                    <li>அனைத்து மாகாண செலவினங்கள் மீதான மாதாந்த கணக்கு சுருக்கங்களை தயாரித்து இலங்கை திறைசேரிக்கு அனுப்புதல்.</li>
-                    <li>முன்பணக் கணக்குகள் மற்றும் பொது வைப்புக் கணக்குகளை நிர்வகித்தல்.</li>
-                    <li><strong>மாகாண மோட்டார் வாகனப் பிரிவு:</strong> வாகன வருவாய் உரிமங்களை வழங்குதல் மற்றும் இணையவழி இ-வருவாய் உரிமச் சேவை.</li>
-                <?php else: ?>
-                    <li>වයඹ පළාත් සභාවේ වාර්ෂික අවසන් මූල්‍ය ප්‍රකාශන පිළියෙළ කිරීම හා විගණකාධිපති වෙත ඉදිරිපත් කිරීම.</li>
-                    <li>සියලුම පළාත් වියදම් පිළිබඳ මාසික ගිණුම් සාරාංශ සකස් කිරීම හා ශ්‍රී ලංකා මහා භාණ්ඩාගාරය වෙත යොමු කිරීම.</li>
-                    <li>අත්තිකාරම් ගිණුම් පාලනය, නිලධාරී ණය ගිණුම් හා තැන්පතු ගිණුම් නිරවුල් කිරීම්.</li>
-                    <li>පාර්ලිමේන්තු හා පළාත් රාජ්‍ය ගිණුම් කාරක සභා (COPA) වාර්තාකරණ කටයුතු.</li>
-                    <li><strong>පළාත් මෝටර් රථ අංශය:</strong> වාහන ආදායම් බලපත්‍ර නිකුත් කිරීම හා විද්‍යුත් ආදායම් බලපත්‍ර (e-Revenue License) සේවාව.</li>
-                <?php endif; ?>
-            </ul>
+            <?php endif; ?>
         </div>
     </div>
+    <?php endforeach; ?>
 
-    <!-- Division 4: Internal Audit & Finance Division -->
-    <div id="audit" class="nwp-division-block">
+    <?php foreach ($extra_divisions as $idx => $ed):
+        $badge_num = str_pad((string)(4 + $idx), 2, '0', STR_PAD_LEFT);
+    ?>
+    <div id="<?php echo htmlspecialchars($ed['_slug']); ?>" class="nwp-division-block">
         <div class="nwp-div-header">
-            <div class="nwp-div-badge" style="background: #16A34A;">04</div>
+            <div class="nwp-div-badge"><?php echo $badge_num; ?></div>
             <div>
-                <h2 class="nwp-div-heading"><?php echo $lang === 'en' ? 'Internal Audit & Finance Division' : ($lang === 'ta' ? 'உள் தணிக்கை மற்றும் நிதிப் பிரிவு' : 'මුදල් හා අභ්‍යන්තර විගණන අංශය'); ?></h2>
-                <div class="nwp-div-sub"><?php echo $lang === 'en' ? 'Fiscal discipline, internal control reviews & operational efficiency' : ($lang === 'ta' ? 'நிதி ஒழுக்கம் மற்றும் உள் கட்டுப்பாட்டு பரிசோதனை' : 'මූල්‍ය විනය, අභ්‍යන්තර පාලන පරීක්ෂාව හා කාර්යක්ෂමතාව'); ?></div>
+                <h2 class="nwp-div-heading"><?php echo htmlspecialchars($ed['icon'] ?: '🏛️'); ?> <?php echo htmlspecialchars($ed['title']); ?></h2>
+                <div class="nwp-div-sub"><?php echo $lang === 'en' ? 'North Western Provincial Treasury Division' : ($lang === 'ta' ? 'வடமேல் மாகாண திறைசேரிப் பிரிவு' : 'වයඹ පළාත් භාණ්ඩාගාර අංශය'); ?></div>
             </div>
         </div>
         <div class="nwp-div-content">
-            <p style="margin-bottom: 14px; font-weight: 500;">
-                <?php echo $lang === 'en' 
-                    ? 'Ensuring effective utilization of state assets and adherence to financial protocols:' 
-                    : ($lang === 'ta' ? 'அரசு வளங்கள் முறையாகப் பயன்படுத்தப்படுவதையும் நிதி விதிமுறைகளைப் பின்பற்றுவதையும் உறுதிசெய்தல்:' : 'රාජ්‍ය සම්පත් නිසි පරිදි භාවිතා වන්නේද යන්න සහ මූල්‍ය ක්‍රියාපටිපාටිය තහවුරු කිරීම මෙම අංශයේ කාර්යභාරයයි:'); ?>
-            </p>
-            <ul class="nwp-styled-list">
-                <?php if ($lang === 'en'): ?>
-                    <li>Continuous audit reviews of financial and inventory control systems across provincial institutions.</li>
-                    <li>Follow-up and resolution of queries and reports issued by the Auditor General.</li>
-                    <li>Advisory on preventative mechanisms against waste, corruption, and financial irregularities.</li>
-                    <li>Conducting regular Audit & Management Committees (AMC).</li>
-                <?php elseif ($lang === 'ta'): ?>
-                    <li>மாகாண நிறுவனங்களின் நிதி மற்றும் சரக்கு கட்டுப்பாட்டு அமைப்புகளை தொடர்ச்சியாக பரிசோதித்தல்.</li>
-                    <li>கணக்காய்வாளர் நாயகத்தின் வினவல்கள் மற்றும் கணக்காய்வு அறிக்கைகள் குறித்து பின்தொடர்தல்.</li>
-                    <li>கணக்காய்வு மற்றும் முகாமைத்துவக் குழுக்களை (AMC) நடத்துதல்.</li>
-                <?php else: ?>
-                    <li>පළාත් සභා ආයතනවල මූල්‍ය හා තොග පාලන පද්ධතිවල ක්‍රියාකාරීත්වය නිරන්තර පරීක්ෂාවට ලක් කිරීම.</li>
-                    <li>විගණකාධිපති දෙපාර්තමේන්තුවේ විමසුම් හා විගණන වාර්තා පිළිබඳ පසු විපරම් කිරීම.</li>
-                    <li>ආයතනික දූෂණ හා නාස්තිය වැළැක්වීමේ ක්‍රමවේද හඳුන්වා දීම හා උපදෙස් ලබාදීම.</li>
-                    <li>විගණන හා කළමනාකරණ කමිටු (Audit & Management Committees) නිතිපතා පැවැත්වීම.</li>
-                <?php endif; ?>
-            </ul>
+            <p style="margin-bottom: 10px; font-weight: 500; line-height: 1.7;"><?php echo nl2br(htmlspecialchars($ed['description'])); ?></p>
         </div>
     </div>
+    <?php endforeach; ?>
 
 </div>
 
@@ -352,8 +295,25 @@ function checkAndApplyHash() {
     let hash = window.location.hash.replace('#', '');
     const activeTarget = deptParam || hash;
 
-    if (activeTarget && ['budget', 'revenue', 'accounts', 'audit'].includes(activeTarget)) {
+    const targetEl = activeTarget ? document.getElementById(activeTarget) : null;
+    if (targetEl && targetEl.classList.contains('nwp-division-block')) {
         filterDivisionView(activeTarget);
+    } else if (activeTarget === 'accounts-section' || activeTarget === 'revenue-license') {
+        filterDivisionView('accounts');
+        const subTarget = document.getElementById(activeTarget);
+        if (subTarget) {
+            setTimeout(() => {
+                subTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 90);
+        }
+    } else if (activeTarget === 'revenue-section' || activeTarget === 'admin-treasury-section') {
+        filterDivisionView('revenue');
+        const subTarget = document.getElementById(activeTarget);
+        if (subTarget) {
+            setTimeout(() => {
+                subTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 90);
+        }
     } else if (activeTarget === 'all') {
         filterDivisionView('all');
     }
@@ -362,4 +322,36 @@ function checkAndApplyHash() {
 // Check URL hash or query param on load & on hashchange
 document.addEventListener('DOMContentLoaded', checkAndApplyHash);
 window.addEventListener('hashchange', checkAndApplyHash);
+
+// Real-time background sync with Admin Dashboard changes (every 5 seconds)
+(function() {
+    const container = document.getElementById('nwp-divisions-live-container');
+    if (!container) return;
+    let currentHash = container.getAttribute('data-live-hash') || '';
+    const checkLiveDivisions = async () => {
+        try {
+            const url = '<?php echo base_url('divisions.php?live_div_hash=1&lang=' . urlencode($lang)); ?>&_=' + Date.now();
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data && data.hash && data.hash !== currentHash) {
+                const pageRes = await fetch(window.location.pathname + window.location.search + (window.location.search ? '&' : '?') + '_=' + Date.now(), { cache: 'no-store' });
+                if (!pageRes.ok) return;
+                const html = await pageRes.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const fresh = doc.getElementById('nwp-divisions-live-container');
+                if (fresh) {
+                    const activeTab = document.querySelector('.div-tab-pill.active')?.id?.replace('tab-', '') || 'all';
+                    container.innerHTML = fresh.innerHTML;
+                    currentHash = data.hash;
+                    container.setAttribute('data-live-hash', currentHash);
+                    if (activeTab && activeTab !== 'all') {
+                        filterDivisionView(activeTab);
+                    }
+                }
+            }
+        } catch (e) {}
+    };
+    setInterval(checkLiveDivisions, 5000);
+})();
 </script>

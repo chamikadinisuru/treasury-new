@@ -5,6 +5,7 @@
  */
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/mailer.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     @session_start();
@@ -18,9 +19,120 @@ $lang_labels = [
 ];
 $current_lang_label = $lang_labels[$current_lang] ?? 'සිංහල';
 
-// If already logged in, redirect to dashboard
-if (isset($_SESSION['admin_user'])) {
+// If already logged in, redirect to dashboard (unless opened from Officer Profile "Forgot Password")
+if (isset($_SESSION['admin_user']) && is_array($_SESSION['admin_user']) && ($_GET['from'] ?? '') !== 'profile') {
     header('Location: ' . base_url('admin/index.php'));
+    exit;
+}
+
+function nwp_ensure_password_resets_table(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS treasury_password_resets (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        admin_id INT NOT NULL,
+        email VARCHAR(190) NOT NULL,
+        otp_hash VARCHAR(255) NOT NULL,
+        attempts INT NOT NULL DEFAULT 0,
+        expires_at DATETIME NOT NULL,
+        used_at DATETIME NULL DEFAULT NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_reset_admin (admin_id, used_at),
+        INDEX idx_reset_email (email, used_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+
+// AJAX Endpoint: Send / Resend 6-Digit 2-Step Verification Code via Gmail SMTP
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_GET['action'] ?? '') === 'send_code') {
+    header('Content-Type: application/json; charset=UTF-8');
+    $raw = file_get_contents('php://input');
+    $payload = json_decode($raw, true);
+    if (!is_array($payload)) {
+        $payload = $_POST;
+    }
+
+    $targetEmail = trim((string)($payload['email'] ?? ''));
+    if (!filter_var($targetEmail, FILTER_VALIDATE_EMAIL)) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => t('adminErrEmail')]);
+        exit;
+    }
+
+    // 45-second cooldown to match UI timer and prevent spam
+    $lastSent = (int)($_SESSION['nwp_otp_last_sent'] ?? 0);
+    $elapsed = time() - $lastSent;
+    if ($lastSent > 0 && $elapsed < 45) {
+        $wait = 45 - $elapsed;
+        http_response_code(429);
+        $msg = ($current_lang === 'si')
+            ? "කරුණාකර නැවත කේතයක් ඉල්ලීමට තත්පර {$wait}ක් රැඳී සිටින්න."
+            : (($current_lang === 'ta') ? "மீண்டும் குறியீட்டைப் பெற {$wait} விநாடிகள் காத்திருக்கவும்." : "Please wait {$wait}s before requesting another code.");
+        echo json_encode(['success' => false, 'message' => $msg]);
+        exit;
+    }
+
+    try {
+        $db = get_db_connection();
+        nwp_ensure_password_resets_table($db);
+
+        $stmt = $db->prepare("SELECT id, full_name, username, email FROM treasury_admins WHERE LOWER(email) = LOWER(?) LIMIT 1");
+        $stmt->execute([$targetEmail]);
+        $admin = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$admin) {
+            http_response_code(404);
+            $msg = ($current_lang === 'si')
+                ? 'මෙම විද්‍යුත් තැපැල් ලිපිනයට අදාළ පරිපාලක ගිණුමක් හමු නොවීය.'
+                : (($current_lang === 'ta') ? 'இந்த மின்னஞ்சலுக்கு உரிய நிர்வாகக் கணக்கு இல்லை.' : 'No admin account found for that email address.');
+            echo json_encode(['success' => false, 'message' => $msg]);
+            exit;
+        }
+
+        // Invalidate previous unused OTPs for this admin
+        $db->prepare("UPDATE treasury_password_resets SET used_at = NOW() WHERE admin_id = ? AND used_at IS NULL")->execute([$admin['id']]);
+
+        $otp = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $otpHash = password_hash($otp, PASSWORD_DEFAULT);
+
+        $ins = $db->prepare("INSERT INTO treasury_password_resets (admin_id, email, otp_hash, expires_at) VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE))");
+        $ins->execute([$admin['id'], $admin['email'], $otpHash]);
+        $resetId = (int)$db->lastInsertId();
+
+        $adminName = htmlspecialchars($admin['full_name'] ?: $admin['username']);
+        $subject = 'Provincial Treasury NWP - Password Reset Verification Code';
+        $htmlBody = '<div style="font-family:Segoe UI,Arial,sans-serif;max-width:520px;margin:0 auto;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;">'
+                  . '<div style="background:#0B2545;color:#FFFFFF;padding:18px 24px;">'
+                  . '<h2 style="margin:0;font-size:18px;">Provincial Treasury NWP</h2>'
+                  . '<p style="margin:4px 0 0;font-size:12px;color:#BAE6FD;">2-Step Verification Code</p>'
+                  . '</div>'
+                  . '<div style="padding:24px;background:#FFFFFF;color:#1E293B;">'
+                  . '<p style="margin-top:0;">Hello <strong>' . $adminName . '</strong>,</p>'
+                  . '<p>Use the 6-digit verification code below to reset your Treasury Admin Portal password. This code expires in <strong>10 minutes</strong>.</p>'
+                  . '<div style="margin:20px 0;padding:16px;background:#F0F9FF;border:1px dashed #0284C7;border-radius:10px;text-align:center;">'
+                  . '<span style="font-size:30px;font-weight:800;letter-spacing:8px;color:#0369A1;">' . $otp . '</span>'
+                  . '</div>'
+                  . '<p style="font-size:12px;color:#64748B;margin-bottom:0;">If you did not request a password reset, please ignore this email.</p>'
+                  . '</div></div>';
+        $textBody = "Provincial Treasury NWP - 2-Step Verification Code\n\n"
+                  . "Hello {$admin['full_name']},\n"
+                  . "Your 6-digit verification code is: {$otp}\n"
+                  . "This code expires in 10 minutes.\n";
+
+        $mailErr = null;
+        if (!nwp_send_smtp_mail($admin['email'], $subject, $htmlBody, $textBody, $mailErr)) {
+            $db->prepare("DELETE FROM treasury_password_resets WHERE id = ?")->execute([$resetId]);
+            http_response_code(500);
+            $msg = ($current_lang === 'si')
+                ? 'විද්‍යුත් තැපෑල යැවීමට නොහැකි විය: ' . $mailErr
+                : (($current_lang === 'ta') ? 'மின்னஞ்சல் அனுப்ப முடியவில்லை: ' . $mailErr : 'Failed to send verification email: ' . $mailErr);
+            echo json_encode(['success' => false, 'message' => $msg]);
+            exit;
+        }
+
+        $_SESSION['nwp_otp_last_sent'] = time();
+        echo json_encode(['success' => true]);
+    } catch (Exception $e) {
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Server error: ' . $e->getMessage()]);
+    }
     exit;
 }
 
@@ -32,12 +144,12 @@ $submitted_email = trim($_POST['user_or_email'] ?? ($_GET['email'] ?? ''));
 $initial_step = ($is_post && !empty($submitted_email)) ? 2 : 1;
 
 if ($is_post) {
-    $verification_code = trim($_POST['verification_code'] ?? '');
+    $verification_code = preg_replace('/\D/', '', trim($_POST['verification_code'] ?? ''));
     $new_password      = $_POST['new_password'] ?? '';
     $confirm_password  = $_POST['confirm_password'] ?? '';
     $user_or_email     = $submitted_email;
 
-    if (empty($verification_code)) {
+    if (strlen($verification_code) !== 6) {
         $error = ($current_lang === 'ta')
             ? 'மின்னஞ்சலுக்கு அனுப்பப்பட்ட 6 இலக்க சரிபார்ப்புக் குறியீட்டை உள்ளிடவும்.'
             : (($current_lang === 'en') ? 'Please enter the 6-digit verification code sent to your email.' : 'විද්‍යුත් තැපෑලට එවන ලද ඉලක්කම් 6 කේතය ඇතුළත් කරන්න.');
@@ -50,23 +162,40 @@ if ($is_post) {
             ? 'கடவுச்சொற்கள் பொருந்தவில்லை.'
             : (($current_lang === 'en') ? 'New password and confirm password do not match.' : 'මුරපද දෙක එකිනෙකට නොගැලපේ.');
     } else {
-        // Backend verification hook
         try {
             $db = get_db_connection();
-            $stmt = $db->prepare("SELECT id, username, email FROM treasury_admins WHERE username = ? OR email = ? LIMIT 1");
+            nwp_ensure_password_resets_table($db);
+
+            $stmt = $db->prepare("SELECT id, username, email FROM treasury_admins WHERE LOWER(username) = LOWER(?) OR LOWER(email) = LOWER(?) LIMIT 1");
             $stmt->execute([$user_or_email, $user_or_email]);
-            $admin = $stmt->fetch();
+            $admin = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            if ($admin) {
-                $hash = password_hash($new_password, PASSWORD_DEFAULT);
-                $upd = $db->prepare("UPDATE treasury_admins SET password_hash = ? WHERE id = ?");
-                $upd->execute([$hash, $admin['id']]);
-
-                header('Location: ' . base_url('admin/login.php?reset=1&lang=' . $current_lang));
-                exit;
+            if (!$admin) {
+                $error = ($current_lang === 'ta')
+                    ? 'தவறான சரிபார்ப்புக் குறியீடு அல்லது காலாவதியானது.'
+                    : (($current_lang === 'en') ? 'Invalid or expired verification code.' : 'සත්‍යාපන කේතය වැරදි හෝ කල් ඉකුත් වී ඇත.');
             } else {
-                header('Location: ' . base_url('admin/login.php?reset=1&lang=' . $current_lang));
-                exit;
+                $rStmt = $db->prepare("SELECT id, otp_hash, attempts FROM treasury_password_resets WHERE admin_id = ? AND used_at IS NULL AND expires_at >= NOW() ORDER BY id DESC LIMIT 1");
+                $rStmt->execute([$admin['id']]);
+                $resetRow = $rStmt->fetch(PDO::FETCH_ASSOC);
+
+                if (!$resetRow || (int)$resetRow['attempts'] >= 5) {
+                    $error = ($current_lang === 'ta')
+                        ? 'சரிபார்ப்புக் குறியீடு காலாவதியாகிவிட்டது. புதிய குறியீட்டைப் பெறவும்.'
+                        : (($current_lang === 'en') ? 'Verification code has expired or exceeded attempts. Please request a new code.' : 'සත්‍යාපන කේතය කල් ඉකුත් වී ඇත. කරුණාකර නව කේතයක් ඉල්ලන්න.');
+                } elseif (!password_verify($verification_code, $resetRow['otp_hash'])) {
+                    $db->prepare("UPDATE treasury_password_resets SET attempts = attempts + 1 WHERE id = ?")->execute([$resetRow['id']]);
+                    $error = ($current_lang === 'ta')
+                        ? 'தவறான 6 இலக்க சரிபார்ப்புக் குறியீடு.'
+                        : (($current_lang === 'en') ? 'Incorrect 6-digit verification code.' : 'ඇතුළත් කළ ඉලක්කම් 6 සත්‍යාපන කේතය වැරදියි.');
+                } else {
+                    $db->prepare("UPDATE treasury_password_resets SET used_at = NOW() WHERE id = ?")->execute([$resetRow['id']]);
+                    $hash = password_hash($new_password, PASSWORD_DEFAULT);
+                    $db->prepare("UPDATE treasury_admins SET password_hash = ? WHERE id = ?")->execute([$hash, $admin['id']]);
+
+                    header('Location: ' . base_url('admin/login.php?reset=1&lang=' . $current_lang));
+                    exit;
+                }
             }
         } catch (Exception $e) {
             $error = 'දෝෂයක් සිදුවිය: ' . $e->getMessage();
@@ -97,6 +226,15 @@ $page_title = $page_titles[$current_lang] ?? 'Password Reset';
             overflow: hidden;
         }
 
+        @font-face {
+            font-family: 'Iskoola Pota';
+            src: local('Iskoola Pota'), local('IskoolaPota'), url('<?php echo base_url('assets/fonts/iskpota.ttf'); ?>') format('truetype');
+            font-weight: 100 900;
+            font-style: normal;
+            unicode-range: U+0D80-0DFF, U+200C-200D;
+            font-display: swap;
+        }
+
         .auth-page {
             position: relative;
             height: 100vh;
@@ -108,7 +246,7 @@ $page_title = $page_titles[$current_lang] ?? 'Password Reset';
             overflow: hidden;
             padding: 10px 16px;
             box-sizing: border-box;
-            font-family: 'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif;
+            font-family: 'Iskoola Pota', 'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif;
         }
 
         /* Subtle Blueprint Tech Grid */
@@ -583,7 +721,7 @@ $page_title = $page_titles[$current_lang] ?? 'Password Reset';
 
             <div class="auth-field">
                 <label class="auth-label" for="user_email_input"><?php echo t('adminEmailLabel'); ?></label>
-                <input type="email" id="user_email_input" class="auth-input" placeholder="officer@nw.gov.lk" required autofocus value="<?php echo htmlspecialchars($submitted_email); ?>" onkeydown="if(event.key==='Enter'){event.preventDefault();handleSendCode();}">
+                <input type="email" id="user_email_input" class="auth-input" placeholder="officer@nw.gov.lk" required autofocus value="<?php echo htmlspecialchars($submitted_email !== '' ? $submitted_email : ($_GET['email'] ?? ($_SESSION['admin_user']['email'] ?? ''))); ?>" onkeydown="if(event.key==='Enter'){event.preventDefault();handleSendCode();}">
             </div>
 
             <button type="button" class="auth-submit-btn" id="sendCodeBtn" onclick="handleSendCode()" style="margin-top: 14px;">
@@ -656,7 +794,11 @@ $page_title = $page_titles[$current_lang] ?? 'Password Reset';
         </div>
 
         <div class="auth-footer-links">
-            <a href="<?php echo base_url('admin/login.php?lang=' . $current_lang); ?>"><?php echo $current_lang === 'en' ? '← Back to Sign In' : ($current_lang === 'ta' ? '← உள்நுழைவுக்குத் திரும்பு' : '← නැවත Sign In පිටුවට'); ?></a>
+            <?php if (isset($_SESSION['admin_user']) && is_array($_SESSION['admin_user']) && ($_GET['from'] ?? '') === 'profile'): ?>
+                <a href="<?php echo base_url('admin/index.php?lang=' . $current_lang . '#view-profile'); ?>"><?php echo $current_lang === 'en' ? '← Back to Officer Profile' : ($current_lang === 'ta' ? '← அதிகாரி சுயவிவரத்திற்குத் திரும்பு' : '← නැවත Officer Profile පිටුවට'); ?></a>
+            <?php else: ?>
+                <a href="<?php echo base_url('admin/login.php?lang=' . $current_lang); ?>"><?php echo $current_lang === 'en' ? '← Back to Sign In' : ($current_lang === 'ta' ? '← உள்நுழைவுக்குத் திரும்பு' : '← නැවත Sign In පිටුවට'); ?></a>
+            <?php endif; ?>
             <div style="margin-top: 6px;">
                 <a href="<?php echo base_url('?lang=' . $current_lang); ?>" style="color: #64748B; font-weight: 500;"><?php echo t('adminBackHome'); ?></a>
             </div>
@@ -696,7 +838,7 @@ $page_title = $page_titles[$current_lang] ?? 'Password Reset';
         });
 
         // Step 1: Send Verification Code & Reveal Step 2
-        function handleSendCode() {
+        async function handleSendCode() {
             const emailInput = document.getElementById('user_email_input');
             const alertBox = document.getElementById('clientAlert');
             const email = emailInput ? emailInput.value.trim() : '';
@@ -719,25 +861,48 @@ $page_title = $page_titles[$current_lang] ?? 'Password Reset';
                 btn.disabled = true;
             }
 
-            setTimeout(() => {
-                // Set email values
+            try {
+                const res = await fetch('?action=send_code&lang=<?php echo urlencode($current_lang); ?>', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    if (alertBox) {
+                        alertBox.textContent = '⚠️ ' + (data.message || 'Failed to send verification code.');
+                        alertBox.style.display = 'flex';
+                    }
+                    if (btn) {
+                        btn.innerHTML = '<span><?php echo t("forgotSendCodeBtn"); ?></span>';
+                        btn.disabled = false;
+                    }
+                    return;
+                }
+
                 document.getElementById('displayTargetEmail').textContent = email;
                 document.getElementById('hidden_user_email').value = email;
 
-                // Update UI headers
                 document.getElementById('step1_badge').style.display = 'none';
                 document.getElementById('step2_badge').style.display = 'inline-flex';
                 document.getElementById('card_title').textContent = '<?php echo $current_lang === "en" ? "Enter Verification Code" : ($current_lang === "ta" ? "சரிபார்ப்புக் குறியீட்டை உள்ளிடவும்" : "සත්‍යාපන කේතය ඇතුළත් කරන්න"); ?>';
 
-                // Switch panels
                 document.getElementById('step1_panel').style.display = 'none';
                 document.getElementById('step2_panel').style.display = 'block';
 
-                // Start timer & focus first OTP digit
                 startCountdownTimer();
                 const otpFirst = document.querySelector('.otp-digit-input');
                 if (otpFirst) otpFirst.focus();
-            }, 400);
+            } catch (err) {
+                if (alertBox) {
+                    alertBox.textContent = '⚠️ Connection error. Please try again.';
+                    alertBox.style.display = 'flex';
+                }
+                if (btn) {
+                    btn.innerHTML = '<span><?php echo t("forgotSendCodeBtn"); ?></span>';
+                    btn.disabled = false;
+                }
+            }
         }
 
         // Change Email back to Step 1
@@ -831,11 +996,27 @@ $page_title = $page_titles[$current_lang] ?? 'Password Reset';
         });
         <?php endif; ?>
 
-        function handleResendCode() {
+        async function handleResendCode() {
             const email = document.getElementById('hidden_user_email').value;
-            alert('A new 6-digit verification code has been re-sent to ' + email + '!');
-            startCountdownTimer();
-            otpInputs[0].focus();
+            if (!email) return;
+            try {
+                const res = await fetch('?action=send_code&lang=<?php echo urlencode($current_lang); ?>', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert(data.message || 'Could not resend verification code.');
+                    return;
+                }
+                alert('A new 6-digit verification code has been sent to ' + email + '.');
+                startCountdownTimer();
+                otpInputs.forEach(inp => inp.value = '');
+                if (otpInputs[0]) otpInputs[0].focus();
+            } catch (err) {
+                alert('Connection error while resending code.');
+            }
         }
     </script>
 </body>

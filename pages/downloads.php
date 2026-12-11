@@ -110,7 +110,7 @@ $all_downloads = get_all_downloads();
 
         <!-- Category Filter Pills (Desktop & Tablet) -->
         <div id="nwpCategoryFilters" class="nwp-filter-pills">
-            <button class="nwp-pill active" type="button" data-filter="all" data-i18n="dlFilterAll"><?php echo t('dlFilterAll'); ?></button>
+            <button class="nwp-pill active" type="button" data-filter="all" data-i18n="dlFilterAll" onclick="return nwpSelectDownloadCategory(this, event);"><?php echo t('dlFilterAll'); ?></button>
             <?php 
             $rendered_keys = [];
             foreach ($db_categories as $cat): 
@@ -126,10 +126,110 @@ $all_downloads = get_all_downloads();
                 }
                 $cat_icon = !empty($cat['icon']) ? $cat['icon'] . ' ' : '📁 ';
             ?>
-                <button class="nwp-pill" type="button" data-filter="<?php echo htmlspecialchars($k); ?>">
+                <button class="nwp-pill" type="button" data-filter="<?php echo htmlspecialchars($k); ?>" onclick="return nwpSelectDownloadCategory(this, event);">
                     <span><?php echo $cat_icon; ?></span><span><?php echo htmlspecialchars($cat_title); ?></span>
                 </button>
             <?php endforeach; ?>
+        </div>
+
+        <?php
+        $curY = (int)date('Y');
+        $tp_years = [];
+        for ($y = $curY + 1; $y >= $curY - 10; $y--) {
+            $tp_years[] = (string)$y;
+        }
+        foreach ($all_downloads as $dl_item) {
+            if (strtolower(trim($dl_item['category'] ?? '')) === 'treasury_print' && !empty($dl_item['issue_date'])) {
+                $y = date('Y', strtotime($dl_item['issue_date']));
+                if ($y && !in_array($y, $tp_years, true)) {
+                    $tp_years[] = $y;
+                }
+            }
+        }
+        rsort($tp_years);
+
+        $tp_months = [
+            '01' => ($lang === 'si' ? 'ජනවාරි' : ($lang === 'ta' ? 'ஜனவரி' : 'January')),
+            '02' => ($lang === 'si' ? 'පෙබරවාරි' : ($lang === 'ta' ? 'பிப்ரவரி' : 'February')),
+            '03' => ($lang === 'si' ? 'මාර්‍තු' : ($lang === 'ta' ? 'மார்ச்' : 'March')),
+            '04' => ($lang === 'si' ? 'අප්‍රේල්' : ($lang === 'ta' ? 'ஏப்ரல்' : 'April')),
+            '05' => ($lang === 'si' ? 'මැයි' : ($lang === 'ta' ? 'மே' : 'May')),
+            '06' => ($lang === 'si' ? 'ජූනි' : ($lang === 'ta' ? 'ஜூன்' : 'June')),
+            '07' => ($lang === 'si' ? 'ජූලි' : ($lang === 'ta' ? 'ஜூலை' : 'July')),
+            '08' => ($lang === 'si' ? 'අගෝස්තු' : ($lang === 'ta' ? 'ஆகஸ்ட்' : 'August')),
+            '09' => ($lang === 'si' ? 'සැප්තැම්බර්' : ($lang === 'ta' ? 'செப்டம்பர்' : 'September')),
+            '10' => ($lang === 'si' ? 'ඔක්තෝබර්' : ($lang === 'ta' ? 'அக்டோபர்' : 'October')),
+            '11' => ($lang === 'si' ? 'නොවැම්බර්' : ($lang === 'ta' ? 'நவம்பர்' : 'November')),
+            '12' => ($lang === 'si' ? 'දෙසැම්බර්' : ($lang === 'ta' ? 'டிசம்பர்' : 'December')),
+        ];
+        $tp_institutions = get_all_treasury_institutions();
+        ?>
+        <!-- Treasury Print Institution, Month & Year Filter Bar (Shown when Treasury Print is active) -->
+        <div id="nwpTreasuryDateFilter" class="nwp-date-filter-bar" style="display: none;">
+            <div class="nwp-date-filter-label">
+                <span>🗓️</span>
+                <span><?php echo $lang === 'si' ? 'ආයතනය, වර්‍ෂය සහ මාසය අනුව පෙරහන් කරන්න:' : ($lang === 'ta' ? 'நிறுவனம், ஆண்டு மற்றும் மாதத்தின் அடிப்படையில் வடிகட்டவும்:' : 'Filter by Institution, Year & Month:'); ?></span>
+            </div>
+            <div class="nwp-date-select-group">
+                <select id="nwpFilterInstitution" class="nwp-date-select nwp-inst-select" aria-label="Filter by Institution">
+                    <option value="all"><?php echo $lang === 'si' ? '🏛️ සියලු ආයතන' : ($lang === 'ta' ? '🏛️ அனைத்து நிறுவனங்களும்' : '🏛️ All Institutions'); ?></option>
+                    <?php foreach ($tp_institutions as $inst): ?>
+                        <option value="<?php echo htmlspecialchars($inst['inst_code']); ?>"><?php echo htmlspecialchars($inst['inst_code'] . ' - ' . get_localized_institution_name($inst, $lang)); ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <!-- Mobile Custom Institution Dropdown (Wraps long names inside mobile screen) -->
+                <div class="nwp-inst-mobile-wrap">
+                    <?php $inst_all_label = $lang === 'si' ? 'සියලු ආයතන' : ($lang === 'ta' ? 'அனைத்து நிறுவனங்களும்' : 'All Institutions'); ?>
+                    <div class="nwp-custom-dd" id="nwpInstDropdown" data-default-label="<?php echo htmlspecialchars($inst_all_label); ?>">
+                        <button type="button" class="nwp-custom-dd-btn" id="nwpInstTrigger" aria-expanded="false" aria-haspopup="listbox">
+                            <span class="nwp-custom-dd-left">
+                                <span class="nwp-custom-dd-badge">🏛️</span>
+                                <span class="nwp-custom-dd-value" id="nwpInstSelected">
+                                    <span class="nwp-dd-text"><?php echo htmlspecialchars($inst_all_label); ?></span>
+                                </span>
+                            </span>
+                            <span class="nwp-custom-dd-chevron">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            </span>
+                        </button>
+                        <div class="nwp-custom-dd-menu" role="listbox">
+                            <div class="nwp-custom-dd-item active" data-value="all" role="option" aria-selected="true">
+                                <div class="nwp-dd-item-left">
+                                    <span class="nwp-dd-item-icon">🏛️</span>
+                                    <div class="nwp-dd-item-meta">
+                                        <span class="nwp-dd-item-title"><?php echo htmlspecialchars($inst_all_label); ?></span>
+                                    </div>
+                                </div>
+                                <span class="nwp-dd-item-check">✓</span>
+                            </div>
+                            <?php foreach ($tp_institutions as $inst): ?>
+                                <div class="nwp-custom-dd-item" data-value="<?php echo htmlspecialchars($inst['inst_code']); ?>" role="option" aria-selected="false">
+                                    <div class="nwp-dd-item-left">
+                                        <span class="nwp-dd-item-icon" style="font-size:0.72rem; font-weight:800; color:#0284C7;"><?php echo htmlspecialchars($inst['inst_code']); ?></span>
+                                        <div class="nwp-dd-item-meta">
+                                            <span class="nwp-dd-item-title"><?php echo htmlspecialchars(get_localized_institution_name($inst, $lang)); ?></span>
+                                        </div>
+                                    </div>
+                                    <span class="nwp-dd-item-check">✓</span>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </div>
+                <select id="nwpFilterYear" class="nwp-date-select" aria-label="Filter by Year">
+                    <option value="all"><?php echo $lang === 'si' ? 'සියලු වර්‍ෂ' : ($lang === 'ta' ? 'அனைத்து ஆண்டுகளும்' : 'All Years'); ?></option>
+                    <?php foreach ($tp_years as $yr): ?>
+                        <option value="<?php echo htmlspecialchars($yr); ?>"><?php echo htmlspecialchars($yr); ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <select id="nwpFilterMonth" class="nwp-date-select" aria-label="Filter by Month">
+                    <option value="all"><?php echo $lang === 'si' ? 'සියලු මාස' : ($lang === 'ta' ? 'அனைத்து மாதங்களும்' : 'All Months'); ?></option>
+                    <?php foreach ($tp_months as $mKey => $mName): ?>
+                        <option value="<?php echo $mKey; ?>"><?php echo htmlspecialchars($mName); ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <button type="button" id="nwpDateFilterReset" class="nwp-date-reset-btn" title="Reset Date Filter">↺</button>
+            </div>
         </div>
     </div>
 
@@ -139,11 +239,11 @@ $all_downloads = get_all_downloads();
             <table id="nwpMasterTable" class="nwp-master-table">
                 <thead>
                     <tr>
-                        <th class="nwp-th-ref" style="width: 140px;" data-i18n="dlColRef"><?php echo t('dlColRef'); ?></th>
+                        <th class="nwp-th-ref" style="width: 150px;" data-i18n="dlColRef"><?php echo t('dlColRef'); ?></th>
                         <th class="nwp-th-title" data-i18n="dlColTitle"><?php echo t('dlColTitle'); ?></th>
-                        <th class="nwp-th-app" style="width: 180px;" data-i18n="dlColApp"><?php echo t('dlColApp'); ?></th>
+                        <th class="nwp-th-app" style="width: 220px;" data-i18n="dlColApp"><?php echo t('dlColApp'); ?></th>
                         <th class="nwp-th-date" style="width: 120px;" data-i18n="dlColDate"><?php echo t('dlColDate'); ?></th>
-                        <th class="nwp-th-action" style="width: 160px; text-align: center;" data-i18n="dlColAction"><?php echo t('dlColAction'); ?></th>
+                        <th class="nwp-th-action" style="width: 185px; text-align: center;" data-i18n="dlColAction"><?php echo t('dlColAction'); ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -184,8 +284,11 @@ $all_downloads = get_all_downloads();
                             } elseif ($lang === 'en' && !empty($dl['applicable_en'])) {
                                 $division_name = $dl['applicable_en'];
                             }
+                            $issue_ts = !empty($dl['issue_date']) ? strtotime($dl['issue_date']) : false;
+                            $doc_year = $issue_ts ? date('Y', $issue_ts) : '';
+                            $doc_month = $issue_ts ? date('m', $issue_ts) : '';
                         ?>
-                            <tr data-category="<?php echo $cat_slug; ?>">
+                            <tr data-category="<?php echo $cat_slug; ?>" data-year="<?php echo htmlspecialchars($doc_year); ?>" data-month="<?php echo htmlspecialchars($doc_month); ?>" data-institution="<?php echo htmlspecialchars(trim($dl['institution_code'] ?? '')); ?>">
                                 <td class="nwp-td-ref">
                                     <span class="nwp-ref-badge <?php echo $badge_class; ?>">
                                         <?php echo htmlspecialchars($dl['ref_no']); ?>
@@ -212,9 +315,15 @@ $all_downloads = get_all_downloads();
                                         <span class="nwp-card-date">
                                             📅 <?php echo htmlspecialchars($dl['issue_date']); ?>
                                         </span>
-                                        <a class="nwp-table-dl-btn nwp-card-dl-btn" href="<?php echo base_url($dl['file_path']); ?>" target="_blank" rel="noopener">
-                                            📥 <span data-i18n="downloadBtn"><?php echo t('downloadBtn'); ?></span>
-                                        </a>
+                                        <?php if (is_protected_download_category($dl['category'] ?? '')): ?>
+                                            <a class="nwp-table-dl-btn nwp-card-dl-btn" href="#" data-protected-doc="1" data-doc-id="<?php echo (int)$dl['id']; ?>" data-doc-title="<?php echo htmlspecialchars($doc_title); ?>" onclick="return nwpOpenPinModal(this, event);">
+                                                🔒 <span data-i18n="downloadBtn"><?php echo t('downloadBtn'); ?></span>
+                                            </a>
+                                        <?php else: ?>
+                                            <a class="nwp-table-dl-btn nwp-card-dl-btn" href="<?php echo base_url($dl['file_path']); ?>" target="_blank" rel="noopener">
+                                                📥 <span data-i18n="downloadBtn"><?php echo t('downloadBtn'); ?></span>
+                                            </a>
+                                        <?php endif; ?>
                                     </div>
                                 </td>
                                 <td class="nwp-td-app">
@@ -222,9 +331,15 @@ $all_downloads = get_all_downloads();
                                 </td>
                                 <td class="nwp-td-date"><?php echo htmlspecialchars($dl['issue_date']); ?></td>
                                 <td class="nwp-td-action" style="text-align: center;">
-                                    <a class="nwp-table-dl-btn" href="<?php echo base_url($dl['file_path']); ?>" target="_blank" rel="noopener">
-                                        📥 <span class="nwp-dl-btn-label" data-i18n="downloadBtn"><?php echo t('downloadBtn'); ?></span>
-                                    </a>
+                                    <?php if (is_protected_download_category($dl['category'] ?? '')): ?>
+                                        <a class="nwp-table-dl-btn" href="#" data-protected-doc="1" data-doc-id="<?php echo (int)$dl['id']; ?>" data-doc-title="<?php echo htmlspecialchars($doc_title); ?>" onclick="return nwpOpenPinModal(this, event);">
+                                            🔒 <span class="nwp-dl-btn-label" data-i18n="downloadBtn"><?php echo t('downloadBtn'); ?></span>
+                                        </a>
+                                    <?php else: ?>
+                                        <a class="nwp-table-dl-btn" href="<?php echo base_url($dl['file_path']); ?>" target="_blank" rel="noopener">
+                                            📥 <span class="nwp-dl-btn-label" data-i18n="downloadBtn"><?php echo t('downloadBtn'); ?></span>
+                                        </a>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -246,3 +361,96 @@ $all_downloads = get_all_downloads();
     </div>
 
 </div>
+
+<script>
+(function() {
+    window.nwpActiveDownloadCategory = 'all';
+
+    window.nwpRunDownloadsFilter = function() {
+        const tableRows = document.querySelectorAll('#nwpMasterTable tbody tr');
+        if (!tableRows.length) return;
+
+        const cat = (window.nwpActiveDownloadCategory || 'all').toLowerCase();
+        const isTreasuryPrint = (cat === 'treasury_print');
+        const dateFilterBar = document.getElementById('nwpTreasuryDateFilter');
+        const filterInstSelect = document.getElementById('nwpFilterInstitution');
+        const filterYearSelect = document.getElementById('nwpFilterYear');
+        const filterMonthSelect = document.getElementById('nwpFilterMonth');
+        const searchInput = document.getElementById('nwpTableSearch');
+        const noResults = document.getElementById('nwpNoResults');
+
+        if (dateFilterBar) {
+            dateFilterBar.style.display = isTreasuryPrint ? 'flex' : 'none';
+            if (!isTreasuryPrint) {
+                if (filterInstSelect) filterInstSelect.value = 'all';
+                if (filterYearSelect) filterYearSelect.value = 'all';
+                if (filterMonthSelect) filterMonthSelect.value = 'all';
+            }
+        }
+
+        const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        const selectedInst = (isTreasuryPrint && filterInstSelect) ? filterInstSelect.value : 'all';
+        const selectedYear = (isTreasuryPrint && filterYearSelect) ? filterYearSelect.value : 'all';
+        const selectedMonth = (isTreasuryPrint && filterMonthSelect) ? filterMonthSelect.value : 'all';
+        let visibleCount = 0;
+
+        tableRows.forEach(row => {
+            const rowCat = (row.getAttribute('data-category') || '').toLowerCase();
+            const rowCats = rowCat.split(/\s+/).filter(Boolean);
+            const rowInst = (row.getAttribute('data-institution') || '').trim();
+            const rowYear = row.getAttribute('data-year') || '';
+            const rowMonth = row.getAttribute('data-month') || '';
+            const rowText = (row.textContent || '').toLowerCase();
+
+            const matchesCategory = (cat === 'all' || rowCats.includes(cat));
+            const matchesQuery = !query || rowText.includes(query);
+            const matchesInst = (selectedInst === 'all' || rowInst === selectedInst);
+            const matchesYear = (selectedYear === 'all' || rowYear === selectedYear);
+            const matchesMonth = (selectedMonth === 'all' || rowMonth === selectedMonth);
+
+            if (matchesCategory && matchesQuery && matchesInst && matchesYear && matchesMonth) {
+                row.classList.remove('nwp-row-hidden');
+                row.style.removeProperty('display');
+                visibleCount++;
+            } else {
+                row.classList.add('nwp-row-hidden');
+                row.style.setProperty('display', 'none', 'important');
+            }
+        });
+
+        if (noResults) {
+            noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+    };
+
+    window.nwpSelectDownloadCategory = function(pill, event) {
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        if (!pill) return false;
+        document.querySelectorAll('#nwpCategoryFilters .nwp-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        const filterVal = (pill.getAttribute('data-filter') || 'all').trim();
+        window.nwpActiveDownloadCategory = filterVal;
+
+        const customDd = document.getElementById('nwpCustomDropdown');
+        const ddSelected = document.getElementById('nwpDropdownSelected');
+        if (customDd) {
+            customDd.querySelectorAll('.nwp-custom-dd-item').forEach(item => {
+                const match = item.getAttribute('data-value') === filterVal;
+                item.classList.toggle('active', match);
+                item.setAttribute('aria-selected', match ? 'true' : 'false');
+                if (match && ddSelected) {
+                    const icon = item.querySelector('.nwp-dd-item-icon')?.innerHTML || '📁';
+                    const title = item.querySelector('.nwp-dd-item-title')?.innerText || filterVal;
+                    ddSelected.innerHTML = `<span class="nwp-dd-icon">${icon}</span> <span class="nwp-dd-text">${title}</span>`;
+                }
+            });
+        }
+
+        window.nwpRunDownloadsFilter();
+        return false;
+    };
+})();
+</script>

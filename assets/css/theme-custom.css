@@ -4,11 +4,20 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
+@font-face {
+  font-family: 'Iskoola Pota';
+  src: local('Iskoola Pota'), local('IskoolaPota'), url('../fonts/iskpota.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  unicode-range: U+0D80-0DFF, U+200C-200D;
+  font-display: swap;
+}
+
 :root {
-  --gov-navy-dark: #071e3d;
-  --gov-navy: #0b2b4e;
-  --gov-blue: #164e87;
-  --gov-blue-light: #2563eb;
+  --gov-navy-dark: #3D0912;
+  --gov-navy: #4E0D17;
+  --gov-blue: #7C1624;
+  --gov-blue-light: #9F1239;
   --gov-gold: #c59b27;
   --gov-gold-light: #dfb235;
   --gov-gold-pale: #fcf8ec;
@@ -26,7 +35,7 @@
 }
 
 body {
-  font-family: 'Noto Sans Sinhala', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: 'Iskoola Pota', 'Plus Jakarta Sans', 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--gov-text-dark);
   background-color: #f8fafc;
   line-height: 1.6;
@@ -104,7 +113,7 @@ body {
 .nwp-hero-overlay {
   position: absolute;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: linear-gradient(135deg, rgba(7, 30, 61, 0.94) 0%, rgba(11, 43, 78, 0.88) 55%, rgba(110, 19, 32, 0.82) 100%);
+  background: linear-gradient(135deg, rgba(61, 9, 18, 0.94) 0%, rgba(11, 43, 78, 0.88) 55%, rgba(110, 19, 32, 0.82) 100%);
   z-index: 1;
 }
 
@@ -245,12 +254,12 @@ body {
 }
 
 .nwp-vm-card {
-  background-color: #0c4a6e;
+  background-color: #6E1320;
   background-image: 
-    radial-gradient(circle at 25% 15%, rgba(56, 189, 248, 0.45) 0%, transparent 65%),
-    radial-gradient(circle at 85% 85%, rgba(16, 52, 102, 0.3) 0%, transparent 55%),
+    radial-gradient(circle at 25% 15%, rgba(236, 172, 88, 0.45) 0%, transparent 65%),
+    radial-gradient(circle at 85% 85%, rgba(78, 13, 23, 0.3) 0%, transparent 55%),
     url('../images/leaf-pattern.svg'),
-    linear-gradient(145deg, #0284c7 0%, #0369a1 45%, #0e3a62 100%);
+    linear-gradient(145deg, #881337 0%, #6E1320 45%, #0e3a62 100%);
   background-repeat: no-repeat, no-repeat, repeat, no-repeat;
   background-size: cover, cover, 320px 320px, cover;
   background-position: center, center, center, center;
@@ -259,10 +268,10 @@ body {
   box-shadow: 
     0 18px 40px -8px rgba(13, 54, 102, 0.35),
     0 8px 18px -4px rgba(0, 0, 0, 0.2),
-    0 0 0 1px rgba(56, 189, 248, 0.25),
+    0 0 0 1px rgba(236, 172, 88, 0.25),
     inset 0 1px 1px rgba(255, 255, 255, 0.3),
     inset 0 -15px 30px -15px rgba(10, 50, 110, 0.2);
-  border: 1px solid rgba(186, 230, 253, 0.35);
+  border: 1px solid rgba(254, 205, 211, 0.35);
   position: relative;
   overflow: hidden;
   transition: transform 0.35s ease, box-shadow 0.35s ease;
@@ -274,7 +283,7 @@ body {
   box-shadow: 
     0 26px 52px -10px rgba(13, 54, 102, 0.45),
     0 12px 24px -6px rgba(0, 0, 0, 0.28),
-    0 0 0 1px rgba(56, 189, 248, 0.4),
+    0 0 0 1px rgba(236, 172, 88, 0.4),
     inset 0 1px 1px rgba(255, 255, 255, 0.35),
     inset 0 -15px 30px -15px rgba(10, 50, 110, 0.25);
 }
@@ -292,8 +301,8 @@ body {
 }
 
 .nwp-vm-card.mission::before {
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 50%, #7DD3FC 100%);
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 50%, #FDA4AF 100%);
+  box-shadow: 0 0 12px rgba(236, 172, 88, 0.6);
 }
 
 .nwp-vm-title {
@@ -306,11 +315,11 @@ body {
 
 /* Key Operational Divisions Cards - Modern Frosted Glass Look (Leaf Pattern Removed) */
 .division-card {
-  background-color: #0c4a6e !important;
+  background-color: #6E1320 !important;
   background-image: 
     radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.22) 0%, transparent 55%),
     radial-gradient(circle at 85% 85%, rgba(14, 58, 98, 0.4) 0%, transparent 60%),
-    linear-gradient(145deg, rgba(2, 132, 199, 0.88) 0%, rgba(3, 105, 161, 0.82) 48%, rgba(14, 58, 98, 0.94) 100%) !important;
+    linear-gradient(145deg, rgba(136, 19, 55, 0.88) 0%, rgba(110, 19, 32, 0.82) 48%, rgba(14, 58, 98, 0.94) 100%) !important;
   background-repeat: no-repeat !important;
   background-size: cover !important;
   backdrop-filter: blur(16px) saturate(180%) !important;
@@ -344,8 +353,8 @@ body {
 }
 
 .division-card:nth-child(1)::before {
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 100%) !important;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.6) !important;
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 100%) !important;
+  box-shadow: 0 0 12px rgba(236, 172, 88, 0.6) !important;
 }
 
 .division-card:nth-child(2)::before {
@@ -354,8 +363,8 @@ body {
 }
 
 .division-card:nth-child(3)::before {
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 50%, #7DD3FC 100%) !important;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.6) !important;
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 50%, #FDA4AF 100%) !important;
+  box-shadow: 0 0 12px rgba(236, 172, 88, 0.6) !important;
 }
 
 .division-card:nth-child(4)::before {
@@ -368,7 +377,7 @@ body {
   background-image: 
     radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.3) 0%, transparent 55%),
     radial-gradient(circle at 85% 85%, rgba(14, 58, 98, 0.35) 0%, transparent 60%),
-    linear-gradient(145deg, rgba(2, 132, 199, 0.94) 0%, rgba(3, 105, 161, 0.88) 48%, rgba(14, 58, 98, 0.98) 100%) !important;
+    linear-gradient(145deg, rgba(136, 19, 55, 0.94) 0%, rgba(110, 19, 32, 0.88) 48%, rgba(14, 58, 98, 0.98) 100%) !important;
   box-shadow: 
     0 26px 52px -10px rgba(12, 45, 85, 0.44),
     0 12px 24px -6px rgba(0, 0, 0, 0.22),
@@ -390,17 +399,17 @@ body {
 }
 
 .division-link {
-  color: #38BDF8 !important;
+  color: #ECAC58 !important;
 }
 
 .division-link:hover {
-  color: #7DD3FC !important;
+  color: #FDA4AF !important;
 }
 
 /* Active Division Card Glow on Home Page */
 .division-card.active-division {
-  border-color: #BAE6FD !important;
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.55), 0 24px 50px -10px rgba(12, 45, 85, 0.45) !important;
+  border-color: #FECDD3 !important;
+  box-shadow: 0 0 0 3px rgba(236, 172, 88, 0.55), 0 24px 50px -10px rgba(12, 45, 85, 0.45) !important;
   transform: translateY(-6px) !important;
 }
 
@@ -414,7 +423,7 @@ body {
   background: #FFFFFF;
   border-radius: 20px;
   border: 1px solid #E2E8F0;
-  box-shadow: 0 16px 45px -10px rgba(16, 52, 102, 0.14), 0 4px 12px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 16px 45px -10px rgba(78, 13, 23, 0.14), 0 4px 12px rgba(0, 0, 0, 0.04);
   overflow: hidden;
   position: relative;
 }
@@ -531,8 +540,8 @@ body {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #E0F2FE;
-  color: #0284C7;
+  background: #FFE4E8;
+  color: #881337;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -565,14 +574,14 @@ body {
 }
 
 .subpanel-action-btn.primary {
-  background: #0284C7;
+  background: #881337;
   color: #FFFFFF;
   border: 1px solid transparent;
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+  box-shadow: 0 4px 12px rgba(136, 19, 55, 0.3);
 }
 
 .subpanel-action-btn.primary:hover {
-  background: #0369A1;
+  background: #6E1320;
   color: #FFFFFF;
   transform: translateY(-1px);
 }
@@ -619,17 +628,17 @@ body {
 }
 
 .div-tab-pill:hover {
-  border-color: #0284C7;
-  color: #0284C7;
-  background: #F0F9FF;
+  border-color: #881337;
+  color: #881337;
+  background: #FFF5F6;
   transform: translateY(-1px);
 }
 
 .div-tab-pill.active {
-  background: #0284C7;
-  border-color: #0284C7;
+  background: #881337;
+  border-color: #881337;
   color: #FFFFFF;
-  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+  box-shadow: 0 4px 14px rgba(136, 19, 55, 0.35);
 }
 
 @media (max-width: 768px) {
@@ -660,7 +669,7 @@ body {
   display: flex !important;
   flex-direction: column !important;
   justify-content: space-between !important;
-  box-shadow: 0 4px 20px rgba(16, 52, 102, 0.06) !important;
+  box-shadow: 0 4px 20px rgba(78, 13, 23, 0.06) !important;
   position: relative !important;
   overflow: hidden !important;
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
@@ -674,7 +683,7 @@ body {
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 100%);
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 100%);
   transition: all 0.3s ease;
 }
 
@@ -683,17 +692,17 @@ body {
 }
 
 .featured-download-card:nth-child(2)::before {
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 100%);
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 100%);
 }
 
 .featured-download-card:nth-child(3)::before {
-  background: linear-gradient(90deg, #103466 0%, #0284C7 100%);
+  background: linear-gradient(90deg, #6E1320 0%, #881337 100%);
 }
 
 .featured-download-card:hover {
   transform: translateY(-6px) !important;
-  box-shadow: 0 16px 32px rgba(16, 52, 102, 0.12), 0 0 20px rgba(2, 132, 199, 0.08) !important;
-  border-color: #BAE6FD !important;
+  box-shadow: 0 16px 32px rgba(78, 13, 23, 0.12), 0 0 20px rgba(136, 19, 55, 0.08) !important;
+  border-color: #FECDD3 !important;
 }
 
 .featured-download-card:hover::before {
@@ -713,8 +722,8 @@ body {
 }
 
 .nwp-vm-card.mission::before {
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 50%, #7DD3FC 100%);
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 50%, #FDA4AF 100%);
+  box-shadow: 0 0 12px rgba(236, 172, 88, 0.6);
 }
 
 .nwp-vm-title {
@@ -888,7 +897,7 @@ body {
 .nwp-leader-badge {
   position: absolute;
   bottom: 0; left: 0; right: 0;
-  background: linear-gradient(90deg, rgba(7,30,61,0.95) 0%, rgba(110,19,32,0.95) 100%);
+  background: linear-gradient(90deg, rgba(61, 9, 18,0.95) 0%, rgba(110,19,32,0.95) 100%);
   color: var(--gov-gold-light);
   font-size: 11px;
   font-weight: 700;
@@ -1018,7 +1027,7 @@ body {
 .nwp-leader-badge {
   position: absolute;
   bottom: 0; left: 0; right: 0;
-  background: linear-gradient(90deg, rgba(7,30,61,0.95) 0%, rgba(110,19,32,0.95) 100%);
+  background: linear-gradient(90deg, rgba(61, 9, 18,0.95) 0%, rgba(110,19,32,0.95) 100%);
   color: var(--gov-gold-light);
   font-size: 11px;
   font-weight: 700;
@@ -1336,7 +1345,7 @@ body {
 
 /* --- Inner Pages Banners & Containers --- */
 .nwp-page-banner {
-  background: linear-gradient(135deg, rgba(7, 30, 61, 0.96) 0%, rgba(11, 43, 78, 0.90) 60%, rgba(110, 19, 32, 0.85) 100%),
+  background: linear-gradient(135deg, rgba(61, 9, 18, 0.96) 0%, rgba(11, 43, 78, 0.90) 60%, rgba(110, 19, 32, 0.85) 100%),
               url('http://localhost/treasury/treasurynwp/wp-content/uploads/2026/11/Building.png') center/cover no-repeat;
   padding: 55px 20px;
   color: #ffffff;
@@ -1622,7 +1631,7 @@ body {
 .nwp-pill {
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  color: var(--gov-navy-dark, #0b2545);
+  color: var(--gov-navy-dark, #4E0D17);
   font-size: 13.5px;
   font-weight: 600;
   padding: 8px 22px;
@@ -1636,14 +1645,14 @@ body {
 .nwp-pill:hover {
   background: #f1f5f9;
   border-color: #cbd5e1;
-  color: var(--gov-navy-dark, #07192f);
+  color: var(--gov-navy-dark, #3D0912);
 }
 
 .nwp-pill.active {
-  background: var(--gov-navy, #0b2545);
+  background: var(--gov-navy, #4E0D17);
   color: #ffffff;
-  border-color: var(--gov-navy, #0b2545);
-  box-shadow: 0 3px 10px rgba(11, 37, 69, 0.3);
+  border-color: var(--gov-navy, #4E0D17);
+  box-shadow: 0 3px 10px rgba(78, 13, 23, 0.3);
 }
 
 /* Master Table Card */
@@ -1657,19 +1666,20 @@ body {
 
 .nwp-table-responsive {
   width: 100%;
-  overflow-x: auto;
+  overflow-x: hidden;
 }
 
 .nwp-master-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   text-align: left;
 }
 
 .nwp-master-table th {
-  background: #0b2b4e;
+  background: #4E0D17;
   color: #ffffff;
-  padding: 16px 20px;
+  padding: 14px 14px;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.3px;
@@ -1677,10 +1687,12 @@ body {
 }
 
 .nwp-master-table td {
-  padding: 16px 20px;
+  padding: 14px 14px;
   border-bottom: 1px solid var(--gov-border);
   vertical-align: middle;
   font-size: 14.5px;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
 .nwp-master-table tbody tr:hover {
@@ -1703,7 +1715,7 @@ body {
 
 .nwp-ref-badge.circular {
   background: #edf4fc;
-  color: #164e87;
+  color: #7C1624;
   border: 1px solid #bfdbfe;
 }
 
@@ -1831,7 +1843,7 @@ body {
   display: block;
   font-size: 0.86rem;
   font-weight: 700;
-  color: var(--gov-navy, #0b2b4e);
+  color: var(--gov-navy, #4E0D17);
   margin-bottom: 7px;
   letter-spacing: 0.15px;
 }
@@ -1855,8 +1867,8 @@ body {
 
 .form-control:focus {
   background-color: #FFFFFF;
-  border-color: #0284C7;
-  box-shadow: 0 0 0 3.5px rgba(2, 132, 199, 0.16);
+  border-color: #881337;
+  box-shadow: 0 0 0 3.5px rgba(136, 19, 55, 0.16);
 }
 
 .form-control::placeholder {
@@ -1948,8 +1960,8 @@ textarea.form-control {
   padding: 32px !important;
   border: 1px solid rgba(226, 232, 240, 0.9) !important;
   box-shadow: 
-    0 10px 25px -5px rgba(16, 52, 102, 0.05),
-    0 8px 10px -6px rgba(16, 52, 102, 0.03),
+    0 10px 25px -5px rgba(78, 13, 23, 0.05),
+    0 8px 10px -6px rgba(78, 13, 23, 0.03),
     0 0 0 1px rgba(226, 232, 240, 0.7) !important;
   position: relative !important;
   overflow: hidden !important;
@@ -1958,10 +1970,10 @@ textarea.form-control {
 
 .nwp-card-white:hover {
   box-shadow: 
-    0 20px 35px -8px rgba(16, 52, 102, 0.1),
-    0 10px 15px -5px rgba(16, 52, 102, 0.04),
-    0 0 0 1px rgba(186, 230, 253, 0.8) !important;
-  border-color: #BAE6FD !important;
+    0 20px 35px -8px rgba(78, 13, 23, 0.1),
+    0 10px 15px -5px rgba(78, 13, 23, 0.04),
+    0 0 0 1px rgba(254, 205, 211, 0.8) !important;
+  border-color: #FECDD3 !important;
 }
 
 /* 2. Institutional Intro Card & Objectives Card - Glassmorphism System */
@@ -1970,7 +1982,7 @@ textarea.form-control {
   background-color: rgba(255, 255, 255, 0.78) !important;
   background-image: 
     url('../images/leaf-pattern-light.svg'),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 248, 255, 0.78) 55%, rgba(224, 242, 254, 0.62) 100%) !important;
+    linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 248, 255, 0.78) 55%, rgba(255, 228, 232, 0.62) 100%) !important;
   background-repeat: repeat, no-repeat !important;
   background-size: 260px 260px, cover !important;
   background-position: center, center !important;
@@ -1980,9 +1992,9 @@ textarea.form-control {
   border-radius: 20px !important;
   padding: 32px 30px !important;
   box-shadow: 
-    0 20px 45px -10px rgba(16, 52, 102, 0.08),
-    0 8px 18px -4px rgba(2, 132, 199, 0.05),
-    0 0 0 1px rgba(186, 230, 253, 0.55),
+    0 20px 45px -10px rgba(78, 13, 23, 0.08),
+    0 8px 18px -4px rgba(136, 19, 55, 0.05),
+    0 0 0 1px rgba(254, 205, 211, 0.55),
     inset 0 1.5px 2px 0 rgba(255, 255, 255, 1) !important;
   position: relative !important;
   overflow: hidden !important;
@@ -1992,11 +2004,11 @@ textarea.form-control {
 .nwp-about-intro-card:hover,
 .nwp-objectives-card:hover {
   transform: translateY(-5px) !important;
-  border-color: rgba(186, 230, 253, 0.95) !important;
+  border-color: rgba(254, 205, 211, 0.95) !important;
   box-shadow: 
-    0 28px 55px -12px rgba(16, 52, 102, 0.15),
-    0 12px 24px -6px rgba(2, 132, 199, 0.12),
-    0 0 0 1.5px rgba(56, 189, 248, 0.75),
+    0 28px 55px -12px rgba(78, 13, 23, 0.15),
+    0 12px 24px -6px rgba(136, 19, 55, 0.12),
+    0 0 0 1.5px rgba(236, 172, 88, 0.75),
     inset 0 1.5px 2px 0 rgba(255, 255, 255, 1) !important;
 }
 
@@ -2009,7 +2021,7 @@ textarea.form-control {
   position: absolute !important;
   top: 0 !important; left: 0 !important; right: 0 !important;
   height: 4.5px !important;
-  background: linear-gradient(90deg, #EAA023 0%, #0284C7 50%, #103466 100%) !important;
+  background: linear-gradient(90deg, #EAA023 0%, #881337 50%, #6E1320 100%) !important;
   box-shadow: 0 0 14px rgba(234, 160, 35, 0.55) !important;
 }
 
@@ -2022,8 +2034,8 @@ textarea.form-control {
   position: absolute !important;
   top: 0 !important; left: 0 !important; right: 0 !important;
   height: 4.5px !important;
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 50%, #00B896 100%) !important;
-  box-shadow: 0 0 14px rgba(2, 132, 199, 0.55) !important;
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 50%, #00B896 100%) !important;
+  box-shadow: 0 0 14px rgba(136, 19, 55, 0.55) !important;
 }
 
 /* Modernized Strategic Objectives List (Glass Mini-Cards) */
@@ -2041,24 +2053,24 @@ textarea.form-control {
   padding: 13px 18px 13px 44px !important;
   background: rgba(255, 255, 255, 0.65) !important;
   border: 1px solid rgba(226, 232, 240, 0.85) !important;
-  border-left: 3.5px solid #0284C7 !important;
+  border-left: 3.5px solid #881337 !important;
   border-radius: 12px !important;
   font-size: 0.94rem !important;
   line-height: 1.6 !important;
   color: #1E293B !important;
   backdrop-filter: blur(10px) !important;
   -webkit-backdrop-filter: blur(10px) !important;
-  box-shadow: 0 4px 12px -3px rgba(16, 52, 102, 0.04) !important;
+  box-shadow: 0 4px 12px -3px rgba(78, 13, 23, 0.04) !important;
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .nwp-styled-list li:hover {
   background: rgba(255, 255, 255, 0.95) !important;
-  border-color: #BAE6FD !important;
-  border-left-color: #0284C7 !important;
-  box-shadow: 0 10px 22px -4px rgba(2, 132, 199, 0.16), 0 3px 8px rgba(16, 52, 102, 0.05) !important;
+  border-color: #FECDD3 !important;
+  border-left-color: #881337 !important;
+  box-shadow: 0 10px 22px -4px rgba(136, 19, 55, 0.16), 0 3px 8px rgba(78, 13, 23, 0.05) !important;
   transform: translateX(6px) !important;
-  color: #07192F !important;
+  color: #3D0912 !important;
 }
 
 .nwp-styled-list li::before {
@@ -2069,7 +2081,7 @@ textarea.form-control {
   transform: translateY(-50%) !important;
   width: 22px !important;
   height: 22px !important;
-  background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
+  background: linear-gradient(135deg, #881337 0%, #6E1320 100%) !important;
   color: #FFFFFF !important;
   border-radius: 50% !important;
   display: flex !important;
@@ -2077,7 +2089,7 @@ textarea.form-control {
   justify-content: center !important;
   font-size: 0.72rem !important;
   font-weight: 800 !important;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35) !important;
+  box-shadow: 0 2px 8px rgba(136, 19, 55, 0.35) !important;
   transition: transform 0.25s ease !important;
 }
 
@@ -2106,7 +2118,7 @@ textarea.form-control {
   background-color: #FFFFFF !important;
   background-image: 
     url('../images/leaf-pattern-light.svg'),
-    linear-gradient(160deg, #FFFFFF 0%, #F8FAFD 55%, #EEF6FC 100%) !important;
+    linear-gradient(160deg, #FFFFFF 0%, #FFF9FA 55%, #EEF6FC 100%) !important;
   background-repeat: repeat, no-repeat !important;
   background-size: 260px 260px, cover !important;
   background-position: center, center !important;
@@ -2117,8 +2129,8 @@ textarea.form-control {
   flex-direction: column !important;
   justify-content: space-between !important;
   box-shadow: 
-    0 6px 18px -4px rgba(16, 52, 102, 0.05),
-    0 2px 6px -2px rgba(16, 52, 102, 0.02) !important;
+    0 6px 18px -4px rgba(78, 13, 23, 0.05),
+    0 2px 6px -2px rgba(78, 13, 23, 0.02) !important;
   position: relative !important;
   overflow: hidden !important;
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease !important;
@@ -2139,21 +2151,21 @@ textarea.form-control {
 }
 
 .featured-download-card:nth-child(2)::before {
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 100%) !important;
-  box-shadow: 0 0 10px rgba(2, 132, 199, 0.4);
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 100%) !important;
+  box-shadow: 0 0 10px rgba(136, 19, 55, 0.4);
 }
 
 .featured-download-card:nth-child(3)::before {
-  background: linear-gradient(90deg, #103466 0%, #0284C7 100%) !important;
-  box-shadow: 0 0 10px rgba(16, 52, 102, 0.4);
+  background: linear-gradient(90deg, #6E1320 0%, #881337 100%) !important;
+  box-shadow: 0 0 10px rgba(78, 13, 23, 0.4);
 }
 
 .featured-download-card:hover {
   transform: translateY(-4px) !important;
   box-shadow: 
-    0 14px 28px -6px rgba(16, 52, 102, 0.12),
-    0 4px 12px -2px rgba(2, 132, 199, 0.10) !important;
-  border-color: #BAE6FD !important;
+    0 14px 28px -6px rgba(78, 13, 23, 0.12),
+    0 4px 12px -2px rgba(136, 19, 55, 0.10) !important;
+  border-color: #FECDD3 !important;
 }
 
 .featured-download-card:hover::before {
@@ -2176,8 +2188,8 @@ textarea.form-control {
   align-items: center !important;
   justify-content: center !important;
   font-size: 1.35rem !important;
-  box-shadow: 0 4px 10px rgba(16, 52, 102, 0.07) !important;
-  border: 1px solid rgba(186, 230, 253, 0.7) !important;
+  box-shadow: 0 4px 10px rgba(78, 13, 23, 0.07) !important;
+  border: 1px solid rgba(254, 205, 211, 0.7) !important;
   flex-shrink: 0;
   transition: transform 0.25s ease !important;
 }
@@ -2189,7 +2201,7 @@ textarea.form-control {
 .featured-card-title {
   font-size: 0.88rem !important;
   font-weight: 700 !important;
-  color: #07192F !important;
+  color: #3D0912 !important;
   line-height: 1.35 !important;
   margin: 0 !important;
 }
@@ -2225,7 +2237,7 @@ textarea.form-control {
 }
 
 .featured-card-btn {
-  background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
+  background: linear-gradient(135deg, #881337 0%, #6E1320 100%) !important;
   color: #FFFFFF !important;
   font-size: 0.82rem !important;
   font-weight: 700 !important;
@@ -2240,21 +2252,21 @@ textarea.form-control {
   width: 100% !important;
   box-sizing: border-box !important;
   transition: all 0.22s ease !important;
-  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.22) !important;
+  box-shadow: 0 3px 10px rgba(136, 19, 55, 0.22) !important;
   margin-top: auto !important;
 }
 
 .featured-card-btn:hover {
-  background: linear-gradient(135deg, #0369A1 0%, #075985 100%) !important;
+  background: linear-gradient(135deg, #6E1320 0%, #5A101B 100%) !important;
   transform: translateY(-2px) !important;
-  box-shadow: 0 6px 14px rgba(2, 132, 199, 0.32) !important;
+  box-shadow: 0 6px 14px rgba(136, 19, 55, 0.32) !important;
 }
 
 /* 4. Key Operational Divisions Cards (.division-card) Modern Pill Link */
 .division-link {
   font-size: 0.86rem !important;
   font-weight: 700 !important;
-  color: #BAE6FD !important;
+  color: #FECDD3 !important;
   display: inline-flex !important;
   align-items: center !important;
   gap: 8px !important;
@@ -2289,7 +2301,7 @@ textarea.form-control {
   right: -20px;
   width: 440px;
   height: 440px;
-  background: radial-gradient(circle, rgba(2, 132, 199, 0.12) 0%, rgba(2, 132, 199, 0) 70%);
+  background: radial-gradient(circle, rgba(136, 19, 55, 0.12) 0%, rgba(136, 19, 55, 0) 70%);
   border-radius: 50%;
   pointer-events: none;
   z-index: 0;
@@ -2323,7 +2335,7 @@ textarea.form-control {
   background-color: rgba(255, 255, 255, 0.78) !important;
   background-image: 
     url('../images/leaf-pattern-light.svg'),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.94) 0%, rgba(240, 248, 255, 0.78) 55%, rgba(224, 242, 254, 0.62) 100%) !important;
+    linear-gradient(145deg, rgba(255, 255, 255, 0.94) 0%, rgba(240, 248, 255, 0.78) 55%, rgba(255, 228, 232, 0.62) 100%) !important;
   background-repeat: repeat, no-repeat !important;
   background-size: 240px 240px, cover !important;
   background-position: center, center !important;
@@ -2332,9 +2344,9 @@ textarea.form-control {
   border-radius: 20px !important;
   overflow: hidden !important;
   box-shadow: 
-    0 16px 36px -8px rgba(16, 52, 102, 0.08),
-    0 6px 16px -4px rgba(2, 132, 199, 0.05),
-    0 0 0 1px rgba(186, 230, 253, 0.55),
+    0 16px 36px -8px rgba(78, 13, 23, 0.08),
+    0 6px 16px -4px rgba(136, 19, 55, 0.05),
+    0 0 0 1px rgba(254, 205, 211, 0.55),
     inset 0 1.5px 2px 0 rgba(255, 255, 255, 1) !important;
   border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
   text-align: center;
@@ -2349,11 +2361,11 @@ textarea.form-control {
 
 .leader-card:hover {
   transform: translateY(-8px) !important;
-  border-color: rgba(186, 230, 253, 0.95) !important;
+  border-color: rgba(254, 205, 211, 0.95) !important;
   box-shadow: 
-    0 26px 50px -10px rgba(16, 52, 102, 0.16),
-    0 10px 22px -5px rgba(2, 132, 199, 0.14),
-    0 0 0 1.5px rgba(56, 189, 248, 0.75),
+    0 26px 50px -10px rgba(78, 13, 23, 0.16),
+    0 10px 22px -5px rgba(136, 19, 55, 0.14),
+    0 0 0 1.5px rgba(236, 172, 88, 0.75),
     inset 0 1.5px 2px 0 rgba(255, 255, 255, 1) !important;
 }
 
@@ -2363,15 +2375,15 @@ textarea.form-control {
   position: absolute !important;
   top: 0 !important; left: 0 !important; right: 0 !important;
   height: 4px !important;
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 50%, #103466 100%) !important;
-  box-shadow: 0 0 12px rgba(2, 132, 199, 0.50) !important;
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 50%, #6E1320 100%) !important;
+  box-shadow: 0 0 12px rgba(136, 19, 55, 0.50) !important;
   opacity: 0.85 !important;
   transition: height 0.25s ease, opacity 0.25s ease !important;
 }
 
 /* First Leader (Chief Secretary) gets distinctive Gold Accent Bar */
 .leader-card:first-child::before {
-  background: linear-gradient(90deg, #EAA023 0%, #F59E0B 50%, #103466 100%) !important;
+  background: linear-gradient(90deg, #EAA023 0%, #F59E0B 50%, #6E1320 100%) !important;
   box-shadow: 0 0 12px rgba(234, 160, 35, 0.55) !important;
 }
 
@@ -2388,30 +2400,30 @@ textarea.form-control {
   object-fit: cover !important;
   margin: 0 auto 16px auto !important;
   border: 3.5px solid #FFFFFF !important;
-  outline: 2.5px solid #0284C7 !important;
-  box-shadow: 0 8px 20px rgba(16, 52, 102, 0.16), 0 0 0 4px rgba(2, 132, 199, 0.15) !important;
+  outline: 2.5px solid #881337 !important;
+  box-shadow: 0 8px 20px rgba(78, 13, 23, 0.16), 0 0 0 4px rgba(136, 19, 55, 0.15) !important;
   flex-shrink: 0;
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), outline-color 0.3s ease, box-shadow 0.3s ease !important;
 }
 
 .leader-card:first-child .leader-photo {
   outline-color: #EAA023 !important;
-  box-shadow: 0 8px 20px rgba(16, 52, 102, 0.16), 0 0 0 4px rgba(234, 160, 35, 0.18) !important;
+  box-shadow: 0 8px 20px rgba(78, 13, 23, 0.16), 0 0 0 4px rgba(234, 160, 35, 0.18) !important;
 }
 
 .leader-card:hover .leader-photo {
   transform: scale(1.07) !important;
-  box-shadow: 0 12px 28px rgba(16, 52, 102, 0.22), 0 0 0 6px rgba(2, 132, 199, 0.25) !important;
+  box-shadow: 0 12px 28px rgba(78, 13, 23, 0.22), 0 0 0 6px rgba(136, 19, 55, 0.25) !important;
 }
 
 .leader-card:first-child:hover .leader-photo {
-  box-shadow: 0 12px 28px rgba(16, 52, 102, 0.22), 0 0 0 6px rgba(234, 160, 35, 0.28) !important;
+  box-shadow: 0 12px 28px rgba(78, 13, 23, 0.22), 0 0 0 6px rgba(234, 160, 35, 0.28) !important;
 }
 
 .leader-name {
   font-size: 1.05rem !important;
   font-weight: 800 !important;
-  color: #07192F !important;
+  color: #3D0912 !important;
   margin-bottom: 6px !important;
   line-height: 1.35 !important;
   letter-spacing: -0.2px !important;
@@ -2489,7 +2501,7 @@ textarea.form-control {
   right: -20px;
   width: 440px;
   height: 440px;
-  background: radial-gradient(circle, rgba(2, 132, 199, 0.12) 0%, rgba(2, 132, 199, 0) 70%);
+  background: radial-gradient(circle, rgba(136, 19, 55, 0.12) 0%, rgba(136, 19, 55, 0) 70%);
   border-radius: 50%;
   pointer-events: none;
   z-index: 0;
@@ -2517,7 +2529,7 @@ textarea.form-control {
   background-color: rgba(255, 255, 255, 0.78) !important;
   background-image: 
     url('../images/leaf-pattern-light.svg'),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 248, 255, 0.78) 55%, rgba(224, 242, 254, 0.62) 100%) !important;
+    linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 248, 255, 0.78) 55%, rgba(255, 228, 232, 0.62) 100%) !important;
   background-repeat: repeat, no-repeat !important;
   background-size: 260px 260px, cover !important;
   background-position: center, center !important;
@@ -2527,9 +2539,9 @@ textarea.form-control {
   border-radius: 20px !important;
   padding: 32px 30px !important;
   box-shadow: 
-    0 20px 45px -10px rgba(16, 52, 102, 0.08),
-    0 8px 18px -4px rgba(2, 132, 199, 0.05),
-    0 0 0 1px rgba(186, 230, 253, 0.55),
+    0 20px 45px -10px rgba(78, 13, 23, 0.08),
+    0 8px 18px -4px rgba(136, 19, 55, 0.05),
+    0 0 0 1px rgba(254, 205, 211, 0.55),
     inset 0 1.5px 2px 0 rgba(255, 255, 255, 1) !important;
   position: relative !important;
   overflow: hidden !important;
@@ -2542,11 +2554,11 @@ textarea.form-control {
 .rti-act-card:hover,
 .rti-officer-card:hover {
   transform: translateY(-5px) !important;
-  border-color: rgba(186, 230, 253, 0.95) !important;
+  border-color: rgba(254, 205, 211, 0.95) !important;
   box-shadow: 
-    0 28px 55px -12px rgba(16, 52, 102, 0.15),
-    0 12px 24px -6px rgba(2, 132, 199, 0.12),
-    0 0 0 1.5px rgba(56, 189, 248, 0.75),
+    0 28px 55px -12px rgba(78, 13, 23, 0.15),
+    0 12px 24px -6px rgba(136, 19, 55, 0.12),
+    0 0 0 1.5px rgba(236, 172, 88, 0.75),
     inset 0 1.5px 2px 0 rgba(255, 255, 255, 1) !important;
 }
 
@@ -2556,7 +2568,7 @@ textarea.form-control {
   position: absolute !important;
   top: 0 !important; left: 0 !important; right: 0 !important;
   height: 4.5px !important;
-  background: linear-gradient(90deg, #EAA023 0%, #F59E0B 50%, #103466 100%) !important;
+  background: linear-gradient(90deg, #EAA023 0%, #F59E0B 50%, #6E1320 100%) !important;
   box-shadow: 0 0 14px rgba(234, 160, 35, 0.55) !important;
 }
 
@@ -2565,8 +2577,8 @@ textarea.form-control {
   position: absolute !important;
   top: 0 !important; left: 0 !important; right: 0 !important;
   height: 4.5px !important;
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 50%, #103466 100%) !important;
-  box-shadow: 0 0 14px rgba(2, 132, 199, 0.55) !important;
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 50%, #6E1320 100%) !important;
+  box-shadow: 0 0 14px rgba(136, 19, 55, 0.55) !important;
 }
 
 /* RTI Badge (Golden Glass Tag) */
@@ -2591,7 +2603,7 @@ textarea.form-control {
 .rti-act-card .nwp-subhead {
   font-size: 1.25rem !important;
   font-weight: 800 !important;
-  color: #07192F !important;
+  color: #3D0912 !important;
   margin-bottom: 12px !important;
   border-bottom: none !important;
   padding-bottom: 0 !important;
@@ -2600,7 +2612,7 @@ textarea.form-control {
 
 /* RTI Left Card Buttons */
 .rti-act-card .nwp-btn-gold {
-  background: linear-gradient(135deg, #07192F 0%, #103466 50%, #0284C7 100%) !important;
+  background: linear-gradient(135deg, #3D0912 0%, #6E1320 50%, #881337 100%) !important;
   color: #FFFFFF !important;
   font-weight: 700 !important;
   font-size: 0.92rem !important;
@@ -2608,7 +2620,7 @@ textarea.form-control {
   border-radius: 12px !important;
   padding: 12px 18px !important;
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  box-shadow: 0 8px 22px rgba(16, 52, 102, 0.25), 0 3px 8px rgba(2, 132, 199, 0.15) !important;
+  box-shadow: 0 8px 22px rgba(78, 13, 23, 0.25), 0 3px 8px rgba(136, 19, 55, 0.15) !important;
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -2618,23 +2630,23 @@ textarea.form-control {
 }
 
 .rti-act-card .nwp-btn-gold:hover {
-  background: linear-gradient(135deg, #0284C7 0%, #103466 60%, #07192F 100%) !important;
-  box-shadow: 0 12px 28px rgba(2, 132, 199, 0.35) !important;
+  background: linear-gradient(135deg, #881337 0%, #6E1320 60%, #3D0912 100%) !important;
+  box-shadow: 0 12px 28px rgba(136, 19, 55, 0.35) !important;
   transform: translateY(-2px) !important;
   color: #FFFFFF !important;
-  border-color: rgba(186, 230, 253, 0.5) !important;
+  border-color: rgba(254, 205, 211, 0.5) !important;
 }
 
 .rti-act-card .nwp-btn-outline {
   background: rgba(255, 255, 255, 0.75) !important;
-  border: 1.5px solid #0284C7 !important;
-  color: #0284C7 !important;
+  border: 1.5px solid #881337 !important;
+  color: #881337 !important;
   font-weight: 700 !important;
   font-size: 0.92rem !important;
   border-radius: 12px !important;
   padding: 12px 18px !important;
   backdrop-filter: blur(6px) !important;
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08) !important;
+  box-shadow: 0 4px 12px rgba(136, 19, 55, 0.08) !important;
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -2644,9 +2656,9 @@ textarea.form-control {
 }
 
 .rti-act-card .nwp-btn-outline:hover {
-  background: #0284C7 !important;
+  background: #881337 !important;
   color: #FFFFFF !important;
-  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.25) !important;
+  box-shadow: 0 8px 20px rgba(136, 19, 55, 0.25) !important;
   transform: translateY(-2px) !important;
 }
 
@@ -2654,7 +2666,7 @@ textarea.form-control {
 .rti-officer-card h3 {
   font-size: 1.25rem !important;
   font-weight: 800 !important;
-  color: #07192F !important;
+  color: #3D0912 !important;
   margin-bottom: 4px !important;
   letter-spacing: -0.2px !important;
 }
@@ -2672,48 +2684,48 @@ textarea.form-control {
   padding: 11px 15px !important;
   background: rgba(255, 255, 255, 0.65) !important;
   border: 1px solid rgba(226, 232, 240, 0.85) !important;
-  border-left: 3.5px solid #0284C7 !important;
+  border-left: 3.5px solid #881337 !important;
   border-radius: 12px !important;
   margin-bottom: 10px !important;
   backdrop-filter: blur(10px) !important;
   -webkit-backdrop-filter: blur(10px) !important;
-  box-shadow: 0 3px 10px -2px rgba(16, 52, 102, 0.04) !important;
+  box-shadow: 0 3px 10px -2px rgba(78, 13, 23, 0.04) !important;
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .rti-contact-line:hover {
   background: rgba(255, 255, 255, 0.95) !important;
-  border-color: #BAE6FD !important;
-  border-left-color: #0284C7 !important;
-  box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.15) !important;
+  border-color: #FECDD3 !important;
+  border-left-color: #881337 !important;
+  box-shadow: 0 8px 20px -4px rgba(136, 19, 55, 0.15) !important;
   transform: translateX(6px) !important;
 }
 
 .rti-contact-icon {
   font-size: 1.25rem !important;
   flex-shrink: 0 !important;
-  background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%) !important;
+  background: linear-gradient(135deg, #FFF5F6 0%, #FFE4E8 100%) !important;
   width: 40px !important;
   height: 40px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   border-radius: 10px !important;
-  border: 1.5px solid #BAE6FD !important;
-  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.12) !important;
+  border: 1.5px solid #FECDD3 !important;
+  box-shadow: 0 3px 10px rgba(136, 19, 55, 0.12) !important;
   transition: transform 0.25s ease !important;
 }
 
 .rti-contact-line:hover .rti-contact-icon {
   transform: scale(1.1) rotate(-3deg) !important;
-  border-color: #7DD3FC !important;
-  background: linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%) !important;
+  border-color: #FDA4AF !important;
+  background: linear-gradient(135deg, #FFE4E8 0%, #FECDD3 100%) !important;
 }
 
 .rti-contact-line strong {
   font-size: 0.74rem !important;
   font-weight: 800 !important;
-  color: #0284C7 !important;
+  color: #881337 !important;
   letter-spacing: 0.5px !important;
   text-transform: uppercase !important;
   display: block !important;
@@ -2722,7 +2734,7 @@ textarea.form-control {
 
 .rti-contact-line span {
   font-size: 0.90rem !important;
-  color: #07192F !important;
+  color: #3D0912 !important;
   font-weight: 600 !important;
 }
 
@@ -2738,7 +2750,7 @@ textarea.form-control {
   left: -20px;
   width: 420px;
   height: 420px;
-  background: radial-gradient(circle, rgba(2, 132, 199, 0.12) 0%, rgba(2, 132, 199, 0) 70%);
+  background: radial-gradient(circle, rgba(136, 19, 55, 0.12) 0%, rgba(136, 19, 55, 0) 70%);
   border-radius: 50%;
   pointer-events: none;
   z-index: 0;
@@ -2771,7 +2783,7 @@ textarea.form-control {
   background-color: rgba(255, 255, 255, 0.78) !important;
   background-image: 
     url('../images/leaf-pattern-light.svg'),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 248, 255, 0.78) 55%, rgba(224, 242, 254, 0.62) 100%) !important;
+    linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 248, 255, 0.78) 55%, rgba(255, 228, 232, 0.62) 100%) !important;
   background-repeat: repeat, no-repeat !important;
   background-size: 260px 260px, cover !important;
   background-position: center, center !important;
@@ -2781,9 +2793,9 @@ textarea.form-control {
   border-radius: 20px !important;
   padding: 32px 30px !important;
   box-shadow: 
-    0 20px 45px -10px rgba(16, 52, 102, 0.08),
-    0 8px 18px -4px rgba(2, 132, 199, 0.05),
-    0 0 0 1px rgba(186, 230, 253, 0.55),
+    0 20px 45px -10px rgba(78, 13, 23, 0.08),
+    0 8px 18px -4px rgba(136, 19, 55, 0.05),
+    0 0 0 1px rgba(254, 205, 211, 0.55),
     inset 0 1.5px 2px 0 rgba(255, 255, 255, 1) !important;
   position: relative !important;
   overflow: hidden !important;
@@ -2794,11 +2806,11 @@ textarea.form-control {
 .nwp-inquiry-glass-card:hover,
 #contact .nwp-card-white:hover {
   transform: translateY(-5px) !important;
-  border-color: rgba(186, 230, 253, 0.95) !important;
+  border-color: rgba(254, 205, 211, 0.95) !important;
   box-shadow: 
-    0 28px 55px -12px rgba(16, 52, 102, 0.15),
-    0 12px 24px -6px rgba(2, 132, 199, 0.12),
-    0 0 0 1.5px rgba(56, 189, 248, 0.75),
+    0 28px 55px -12px rgba(78, 13, 23, 0.15),
+    0 12px 24px -6px rgba(136, 19, 55, 0.12),
+    0 0 0 1.5px rgba(236, 172, 88, 0.75),
     inset 0 1.5px 2px 0 rgba(255, 255, 255, 1) !important;
 }
 
@@ -2809,8 +2821,8 @@ textarea.form-control {
   position: absolute !important;
   top: 0 !important; left: 0 !important; right: 0 !important;
   height: 4.5px !important;
-  background: linear-gradient(90deg, #0284C7 0%, #38BDF8 50%, #103466 100%) !important;
-  box-shadow: 0 0 14px rgba(2, 132, 199, 0.55) !important;
+  background: linear-gradient(90deg, #881337 0%, #ECAC58 50%, #6E1320 100%) !important;
+  box-shadow: 0 0 14px rgba(136, 19, 55, 0.55) !important;
 }
 
 .nwp-inquiry-glass-card::before,
@@ -2819,7 +2831,7 @@ textarea.form-control {
   position: absolute !important;
   top: 0 !important; left: 0 !important; right: 0 !important;
   height: 4.5px !important;
-  background: linear-gradient(90deg, #103466 0%, #0284C7 50%, #ECAC58 100%) !important;
+  background: linear-gradient(90deg, #6E1320 0%, #881337 50%, #ECAC58 100%) !important;
   box-shadow: 0 0 14px rgba(236, 172, 88, 0.50) !important;
 }
 
@@ -2829,7 +2841,7 @@ textarea.form-control {
 #contact .nwp-subhead {
   font-size: 1.25rem !important;
   font-weight: 800 !important;
-  color: #07192F !important;
+  color: #3D0912 !important;
   margin-bottom: 20px !important;
   display: flex !important;
   align-items: center !important;
@@ -2847,49 +2859,49 @@ textarea.form-control {
   padding: 13px 16px !important;
   background: rgba(255, 255, 255, 0.65) !important;
   border: 1px solid rgba(226, 232, 240, 0.85) !important;
-  border-left: 3.5px solid #0284C7 !important;
+  border-left: 3.5px solid #881337 !important;
   border-radius: 13px !important;
   margin-bottom: 12px !important;
   backdrop-filter: blur(10px) !important;
   -webkit-backdrop-filter: blur(10px) !important;
-  box-shadow: 0 4px 12px -3px rgba(16, 52, 102, 0.04) !important;
+  box-shadow: 0 4px 12px -3px rgba(78, 13, 23, 0.04) !important;
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .nwp-contact-item:hover {
   background: rgba(255, 255, 255, 0.95) !important;
-  border-color: #BAE6FD !important;
-  border-left-color: #0284C7 !important;
-  box-shadow: 0 10px 22px -4px rgba(2, 132, 199, 0.16), 0 3px 8px rgba(16, 52, 102, 0.05) !important;
+  border-color: #FECDD3 !important;
+  border-left-color: #881337 !important;
+  box-shadow: 0 10px 22px -4px rgba(136, 19, 55, 0.16), 0 3px 8px rgba(78, 13, 23, 0.05) !important;
   transform: translateX(6px) !important;
 }
 
 .nwp-contact-icon {
   font-size: 1.35rem !important;
   flex-shrink: 0 !important;
-  background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%) !important;
+  background: linear-gradient(135deg, #FFF5F6 0%, #FFE4E8 100%) !important;
   width: 44px !important;
   height: 44px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   border-radius: 11px !important;
-  border: 1.5px solid #BAE6FD !important;
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14) !important;
+  border: 1.5px solid #FECDD3 !important;
+  box-shadow: 0 4px 12px rgba(136, 19, 55, 0.14) !important;
   transition: transform 0.25s ease, border-color 0.25s ease !important;
 }
 
 .nwp-contact-item:hover .nwp-contact-icon {
   transform: scale(1.1) rotate(-3deg) !important;
-  border-color: #7DD3FC !important;
-  background: linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%) !important;
-  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22) !important;
+  border-color: #FDA4AF !important;
+  background: linear-gradient(135deg, #FFE4E8 0%, #FECDD3 100%) !important;
+  box-shadow: 0 6px 16px rgba(136, 19, 55, 0.22) !important;
 }
 
 .nwp-contact-label {
   font-size: 0.72rem !important;
   font-weight: 800 !important;
-  color: #0284C7 !important;
+  color: #881337 !important;
   letter-spacing: 0.6px !important;
   text-transform: uppercase !important;
   margin-bottom: 2px !important;
@@ -2897,7 +2909,7 @@ textarea.form-control {
 
 .nwp-contact-val {
   font-size: 0.90rem !important;
-  color: #07192F !important;
+  color: #3D0912 !important;
   font-weight: 600 !important;
   line-height: 1.45 !important;
 }
@@ -2916,10 +2928,10 @@ textarea.form-control {
   border-radius: 10px !important;
   padding: 10px 14px !important;
   font-size: 0.90rem !important;
-  color: #07192F !important;
+  color: #3D0912 !important;
   backdrop-filter: blur(6px) !important;
   -webkit-backdrop-filter: blur(6px) !important;
-  box-shadow: 0 2px 6px rgba(16, 52, 102, 0.03) !important;
+  box-shadow: 0 2px 6px rgba(78, 13, 23, 0.03) !important;
   transition: all 0.25s ease !important;
   outline: none !important;
 }
@@ -2933,8 +2945,8 @@ textarea.form-control {
 #contact select:focus,
 #contact textarea:focus {
   background: #FFFFFF !important;
-  border-color: #0284C7 !important;
-  box-shadow: 0 0 0 3.5px rgba(2, 132, 199, 0.2), 0 4px 14px rgba(2, 132, 199, 0.1) !important;
+  border-color: #881337 !important;
+  box-shadow: 0 0 0 3.5px rgba(136, 19, 55, 0.2), 0 4px 14px rgba(136, 19, 55, 0.1) !important;
 }
 
 .nwp-inquiry-glass-card .form-label,
@@ -2950,7 +2962,7 @@ textarea.form-control {
 .nwp-inquiry-glass-card .nwp-btn-gold,
 #contact .nwp-btn-gold,
 #contact button[type="submit"] {
-  background: linear-gradient(135deg, #07192F 0%, #103466 50%, #0284C7 100%) !important;
+  background: linear-gradient(135deg, #3D0912 0%, #6E1320 50%, #881337 100%) !important;
   color: #FFFFFF !important;
   font-weight: 700 !important;
   font-size: 0.95rem !important;
@@ -2958,7 +2970,7 @@ textarea.form-control {
   border-radius: 12px !important;
   padding: 13px 20px !important;
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  box-shadow: 0 8px 22px rgba(16, 52, 102, 0.28), 0 3px 8px rgba(2, 132, 199, 0.2) !important;
+  box-shadow: 0 8px 22px rgba(78, 13, 23, 0.28), 0 3px 8px rgba(136, 19, 55, 0.2) !important;
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -2970,8 +2982,8 @@ textarea.form-control {
 .nwp-inquiry-glass-card .nwp-btn-gold:hover,
 #contact .nwp-btn-gold:hover,
 #contact button[type="submit"]:hover {
-  background: linear-gradient(135deg, #0284C7 0%, #103466 60%, #07192F 100%) !important;
-  box-shadow: 0 12px 30px rgba(2, 132, 199, 0.38), 0 4px 14px rgba(16, 52, 102, 0.25) !important;
+  background: linear-gradient(135deg, #881337 0%, #6E1320 60%, #3D0912 100%) !important;
+  box-shadow: 0 12px 30px rgba(136, 19, 55, 0.38), 0 4px 14px rgba(78, 13, 23, 0.25) !important;
   transform: translateY(-2.5px) !important;
-  border-color: rgba(186, 230, 253, 0.6) !important;
+  border-color: rgba(254, 205, 211, 0.6) !important;
 }

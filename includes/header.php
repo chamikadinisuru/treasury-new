@@ -54,8 +54,8 @@ $current_short_lang = $short_lang_labels[$current_lang] ?? 'සිං';
             <?php
             $is_home = ($current_page === 'home');
             $home_url      = $is_home ? '#section-home' : base_url('');
-            $downloads_url = $is_home ? '#downloads'    : base_url('downloads.php');
-            $divisions_url = $is_home ? '#divisions'    : base_url('#divisions');
+            $downloads_url = base_url('downloads.php');
+            $divisions_url = base_url('divisions.php');
             $about_url     = $is_home ? '#about'        : base_url('#about');
             $rti_url       = $is_home ? '#rti'          : base_url('#rti');
             $contact_url   = $is_home ? '#contact'      : base_url('#contact');
@@ -72,11 +72,43 @@ $current_short_lang = $short_lang_labels[$current_lang] ?? 'සිං';
                 <li class="nav-item-dropdown">
                     <a href="<?php echo $divisions_url; ?>" class="nav-link <?php echo $current_page === 'divisions' ? 'active' : ''; ?>"><span class="nav-icon">🏛️</span><span data-i18n="navDivisions"><?php echo t('navDivisions'); ?></span><span class="nav-chevron">▾</span></a>
                     <ul class="dropdown-menu">
-                        <li><a href="<?php echo $divisions_url; ?>" data-i18n="divAll"><?php echo t('divAll'); ?></a></li>
-                        <li><a href="<?php echo $divisions_url; ?>" data-i18n="divRev"><?php echo t('divRev'); ?></a></li>
-                        <li><a href="<?php echo $divisions_url; ?>" data-i18n="divBud"><?php echo t('divBud'); ?></a></li>
-                        <li><a href="<?php echo $divisions_url; ?>" data-i18n="divAcc"><?php echo t('divAcc'); ?></a></li>
-                        <li><a href="<?php echo $divisions_url; ?>" data-i18n="divFin"><?php echo t('divFin'); ?></a></li>
+                        <li class="nav-has-submenu">
+                            <a href="<?php echo base_url('divisions.php#accounts'); ?>">
+                                <span data-i18n="divAcc"><?php echo t('divAcc'); ?></span>
+                                <span class="nav-sub-arrow" aria-hidden="true">▸</span>
+                            </a>
+                            <ul class="nav-submenu">
+                                <li><a href="<?php echo base_url('divisions.php#accounts-section'); ?>" data-i18n="divAccSub1"><?php echo t('divAccSub1'); ?></a></li>
+                                <li><a href="<?php echo base_url('divisions.php#revenue-license'); ?>" data-i18n="divAccSub2"><?php echo t('divAccSub2'); ?></a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-has-submenu">
+                            <a href="<?php echo base_url('divisions.php#revenue'); ?>">
+                                <span data-i18n="divRev"><?php echo t('divRev'); ?></span>
+                                <span class="nav-sub-arrow" aria-hidden="true">▸</span>
+                            </a>
+                            <ul class="nav-submenu">
+                                <li><a href="<?php echo base_url('divisions.php#revenue-section'); ?>" data-i18n="divRevSub1"><?php echo t('divRevSub1'); ?></a></li>
+                                <li><a href="<?php echo base_url('divisions.php#admin-treasury-section'); ?>" data-i18n="divRevSub2"><?php echo t('divRevSub2'); ?></a></li>
+                            </ul>
+                        </li>
+                        <li><a href="<?php echo base_url('divisions.php#budget'); ?>" data-i18n="divBud"><?php echo t('divBud'); ?></a></li>
+                        <?php
+                        try {
+                            $hdr_db = isset($db) && $db instanceof PDO ? $db : get_db_connection();
+                            $hdr_extra_divs = $hdr_db->query("SELECT * FROM treasury_divisions WHERE link NOT IN ('divisions.php#budget', 'divisions.php#revenue', 'divisions.php#accounts') ORDER BY division_order ASC, id ASC")->fetchAll(PDO::FETCH_ASSOC);
+                            foreach ($hdr_extra_divs as $hed):
+                                $hed_slug = 'div-' . (int)$hed['id'];
+                                if (!empty($hed['link']) && strpos($hed['link'], '#') !== false) {
+                                    $hh = trim(substr($hed['link'], strpos($hed['link'], '#') + 1));
+                                    if ($hh !== '') $hed_slug = preg_replace('/[^a-zA-Z0-9_-]/', '', $hh);
+                                }
+                        ?>
+                        <li><a href="<?php echo base_url('divisions.php#' . htmlspecialchars($hed_slug)); ?>"><?php echo htmlspecialchars($hed['title']); ?></a></li>
+                        <?php
+                            endforeach;
+                        } catch (Throwable $e) {}
+                        ?>
                     </ul>
                 </li>
                 <li>
@@ -90,8 +122,36 @@ $current_short_lang = $short_lang_labels[$current_lang] ?? 'සිං';
                 </li>
             </ul>
 
-            <!-- Right Actions Cluster (Dedicated Language Dropdown) -->
+            <!-- Right Actions Cluster (Desktop Font Size + Language Dropdown) -->
             <div class="nav-right-cluster">
+                <!-- Desktop-Only Font Size Selector -->
+                <div class="nav-font-dropdown" id="nav-font-dropdown">
+                    <button type="button" class="nav-font-trigger" aria-haspopup="true" aria-expanded="false" onclick="nwpToggleFontDropdown(event)" title="<?php echo $current_lang === 'si' ? 'අකුරු ප්‍රමාණය වෙනස් කරන්න' : ($current_lang === 'ta' ? 'எழுத்து அளவை மாற்றுக' : 'Adjust Font Size'); ?>">
+                        <span class="font-aa-icon" aria-hidden="true">Aa</span>
+                        <span class="font-chevron" aria-hidden="true">▾</span>
+                    </button>
+                    <div class="font-dropdown-menu" role="menu">
+                        <div class="font-menu-head">
+                            <span><?php echo $current_lang === 'si' ? 'අකුරු ප්‍රමාණය' : ($current_lang === 'ta' ? 'எழுத்து அளவு' : 'Font Size'); ?></span>
+                            <span class="font-size-badge" id="nwp-font-badge">100%</span>
+                        </div>
+                        <div class="font-preset-list">
+                            <button type="button" class="font-preset-item" data-size="15" onclick="nwpSetFontSize(15, event)">
+                                <span><?php echo $current_lang === 'si' ? 'කුඩා (Small)' : ($current_lang === 'ta' ? 'சிறியது (Small)' : 'Small'); ?></span>
+                                <span class="font-preset-val">A-</span>
+                            </button>
+                            <button type="button" class="font-preset-item active" data-size="17" onclick="nwpSetFontSize(17, event)">
+                                <span><?php echo $current_lang === 'si' ? 'සාමාන්‍ය (Medium)' : ($current_lang === 'ta' ? 'நடுத்தரம் (Medium)' : 'Medium'); ?></span>
+                                <span class="font-preset-val">A</span>
+                            </button>
+                            <button type="button" class="font-preset-item" data-size="19" onclick="nwpSetFontSize(19, event)">
+                                <span><?php echo $current_lang === 'si' ? 'විශාල (Large)' : ($current_lang === 'ta' ? 'பெரியது (Large)' : 'Large'); ?></span>
+                                <span class="font-preset-val">A+</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Dedicated Right Docked Language Dropdown -->
                 <div class="nav-lang-dropdown" id="nav-lang-dropdown">
                     <button type="button" class="nav-lang-trigger" aria-haspopup="true" aria-expanded="false" onclick="nwpToggleLangDropdown(event)" title="Select Language">
